@@ -58,7 +58,7 @@ NOTE: The cli tool defaults to working with a database in the current directory,
 
 NOTE: The following example commands are for Linux or MacOS, but with a few tweaks all these commands also work on Windows.
 
-**Scene: You want to create a media file database on your local computer in which you can store your media files in a corruption resistant way.**
+*Scene: You want to create a media file database on your local computer in which you can store your media files in a corruption resistant way.*
 
 Create an empty database:
 
