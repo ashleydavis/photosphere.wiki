@@ -42,9 +42,13 @@ Why I want to use Photosphere?
 
 ## Phase 1 Usage
 
-This is the earliest version of Photosphere, for technical users and early adopters. But my hope is that it will be user-friendly, but intended for a technical audience (you can use the command line and happy to configure your own storage).
+Phase 1 is the earliest phase of development for Photosphere: intended for technical users and early adopters. But my hope is that it will be user-friendly, but aimed at a technical audience (you can use the command line and are happy to configure your own storage).
 
-This all involves using the CLI tool and using the viewer/editor that is built into the CLI tool.
+Most of this involves using the CLI tool and using the viewer/editor that is built into the CLI tool.
+
+But you can also host the Photosphere frontend in a Docker container and connect it various storage options.
+
+You can see a demo of the Photosphere frontend here: https://photosphere-100k.codecapers.com.au/
 
 ### Creating your first database
 
