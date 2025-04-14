@@ -1,10 +1,6 @@
-This is a design document to determine how Photosphere should be used in the future. Photosphere doesn't currently work how it is described in this document. To understand how Photosphere will be used in reality (in the future, once these plans come to fruition) you will need to imagine using the software as you read this document. Please free free  to email to [Ashley Davis](mailto:ashley@codecaper.com.au) with any feedback.
+This is a design document to determine how Photosphere should be used in the future. Photosphere doesn't currently work how it is described in this document, so you can't run it as described below. To understand how Photosphere will be used in reality (in the future, once these plans come to fruition) you will need to imagine using the software as you read this document. Please free free  to email to [Ashley Davis](mailto:ashley@codecaper.com.au) with any feedback.
 
-I'm writing some instructions on how to use (future) Photosphere so that I can try to decide how it should work.
-
-Please note this software only presently only partially exists and you can't use it or actually do anything that is written in this document. I'm writing this to work out for myself how this software should ultimately be presented and also to find other people who might be interested in using it or helping to build it.
-
-This is software to manage a database of digital media files. It's a bit like Git but designed for immutable binary assets like photos and videos that have editable metadata.
+Photosphere is software to manage a database of digital media files. It's a bit like Git but designed for immutable binary assets like photos and videos that have editable metadata.
 
 A simple and easy to use user interface is important. But for practical purposes it's being done in two phases. The first phase is intended for more technical users, the second will be aimed at less technical users. This document describe what I would like to deliver in the first phase. Skip to the end for more details on what's planned for each phase.
 
@@ -12,14 +8,14 @@ A simple and easy to use user interface is important. But for practical purposes
 
 - Show examples of output for each command.
 
-## Motivations
+## Motivation
 
-Why do you want to use Photosphere?
+Why I want to use Photosphere?
 
 - You want to ensure you don't lose your media files (photos and videos) and that they remain corruption free.
-- You don't want to trust your files to someone else's system (yes for you Photosphere is someone else's system, but for me it's my system - and it's open source so you can vet the code for yourself and you can run it on whatever cloud/storage you want).
-- Any files you put in the cloud (or other potentially compromisable system) should be encrypted with a separately stored private key.
-- You want to be able to search your database for photos and videos.
+- You don't want to trust your files to someone else's system - you can store your data on your devices, your NAS box or in cloud storage of your choosing.
+- Any files you put in the cloud (or other potentially compromiseable system) should be encrypted with a separately stored private key.
+- You want to easily search and edit photos and videos in your database.
 
 ## Unique selling point
 
@@ -28,7 +24,7 @@ Why do you want to use Photosphere?
 - I provide the software.
     - The software is open source, so you can check for yourself to make sure it's safe and secure.
 - Files added to the database are immutable.
-    - Although the metadata for files can be edited, the files themselves are not changable (even though they can be deleted and removed from the database). 
+    - Although the metadata for files can be edited, the files themselves are not changeable (even though they can be deleted and removed from the database). 
     - Later on it might be possible to edit the content of a file, but that will work by creating a new immutable file with the changes and deleting (or marking for deletion) the old file.
 
 
@@ -38,15 +34,15 @@ Why do you want to use Photosphere?
 - Viewing and searching your files.
     - Viewing your (huge) database without downloading the entire thing (partial vs full replica).
 - Synchronizing uploads and edits between multiple database replicas (peer-to-peer local first).
-- Keeping terrabytes of files corruption free.
+- Keeping terabytes of files corruption free.
 - Maintaining multiple up-to-date and corruption free backups.
 - You want to ensure that one copy of your database is in the cloud (e.g. offsite).
-    - Any cloud-based (or potentially compromisable) version must be encrypted with a private key that is stored elsewhere.
+    - Any cloud-based (or potentially compromiseable) version must be encrypted with a private key that is stored elsewhere.
         - Files and metadata are both encrypted.
 
 ## Phase 1 Usage
 
-This is the earliest version of Photosphere, for technical users and early adopters. But my hope is that it will be user-friendly and easy to setup and work with for a technical audience.
+This is the earliest version of Photosphere, for technical users and early adopters. But my hope is that it will be user-friendly, but intended for a technical audience (you can use the command line and happy to configure your own storage).
 
 This all involves using the CLI tool and using the viewer/editor that is built into the CLI tool.
 
@@ -432,6 +428,11 @@ psi replicate s3:/my-cloud-backup /my-local-database
 ```
 
 Please note that if there any changes to your local database that were never "pushed" to the backup, these changes will now be lost (you really should have backed it up very soon after you made the changes).
+
+### Running the frontend for your database
+
+TODO: How to run the frontend for your database. Requires Docker.
+
 
 ## More details on each of the phases
 
