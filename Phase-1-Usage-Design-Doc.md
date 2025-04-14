@@ -62,7 +62,7 @@ NOTE: The following example commands are for Linux or MacOS, but with a few twea
 
 Create an empty database:
 
-```
+```bash
 mkdir ~/my-db
 cd ~/my-db
 psi init
@@ -70,17 +70,17 @@ psi init
 
 ### Adding local files to the database
 
-Scene: You have an empty database and you want to add your media files to it.
+*Scene: You have an empty database and you want to add your media files to it.*
 
 Stage a particular file to be added:
 
-```
+```bash
 psi add ~/some/file.jpg
 ```
 
 Scan for local files to stage:
 
-```
+```bash
 psi scan ~/my-photos --ext jpg,png
 ```
 
@@ -90,7 +90,7 @@ Staging creates a list that can be edited by hand if necessary before committing
 
 This shows the files that are currently staged to be added:
 
-```
+```bash
 psi status
 ```
 
@@ -98,7 +98,7 @@ This shows the staged files that are yet to be added to the database.
 
 Adding staged files to the database:
 
-```
+```bash
 psi commit
 ```
 
@@ -106,7 +106,7 @@ Committing media files (images and videos) verifies that they are not already co
 
 Show a summary of the database:
 
-```
+```bash
 psi summary
 ```
 
@@ -118,33 +118,29 @@ Show the files added to the database:
 psi list
 ```
 
-TODO: SHOW EXAMPLE OUTPUT.
-
 Get information on a particular file:
 
-```
+```bash
 psi info 123456
 ```
 
 Verify that all files in the database are corruption free:
 
 ```bash
-psi verify # This can take some time!
+psi verify # This can take some time for a large database!
 ```
 
 ### Search for files in your database
 
 Search for files against description, labels, original file name, etc:
 
-```
+```bash
 psi search "text to search for"
 ```
 
-TODO: EXAMPLE OUTPUT.
-
 ### Export files from your database
 
-```
+```bash
 psi export 1234
 ```
 
@@ -154,7 +150,7 @@ You can use the Photosphere frontend to view and edit your database.
 
 To start the Photosphere frontend:
 
-```
+```bash
 psi editor
 ```
 
@@ -164,14 +160,15 @@ You can use the frontend for the following tasks:
 - Viewing, searching and sorting media files
 - Editing metadata
 - Uploading new files
+- More features are planned
 
 TODO: SHOW A SCREENSHOT OF THE FE.
 
-Having the Photosphere frontend embeded in the CLI tool seems like a great stepping stone before the real desktop and mobile apps are ready for use.
+NOTE: Having the Photosphere frontend embeded in the CLI tool seems like a great stepping stone before the real desktop and mobile apps are ready for use (desktop and mobile apps to come in a later phase).
 
 ### Replicating your database to cloud storage
 
-Scene: You have created a media file database that contains your media files. Now you want to create a replica of it in Digital Ocean (DO) Spaces so that you can view and edit the database using the Photosphere frontend. AWS S3 is also supported, other clouds and storage solution will be supported via plugins.
+*Scene: You have created a media file database that contains your media files. Now you want to create a replica of it in Digital Ocean (DO) Spaces so that you can view and edit the database using the Photosphere frontend. AWS S3 is also supported, other clouds and storage solution will be supported via plugins.*
 
 NOTE: AWS S3 is already supported, but I don't recommend it because it's very expensive to retreive files from storage (unless retreived to a VM/container in the same data center). AWS S3 might be ok as a backup database, just don't use it as primary replica - unless you are accessing it from the same data center.
 
@@ -188,25 +185,24 @@ export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpo
 
 Replicate your local database to the cloud:
 
-```
+```bash
 psi replicate s3:my-bucket
 ```
 
 Or if you want to put it a subdirectory of your S3 bucket:
 
-```
+```bash
 psi replicate s3:my-bucket/a/sub/directory
 ```
 
 This can take a lot of time depending on the size of your database!
 
-`replicate` is resumable, so if it crashes, your network goes down or someone trips over the power cord, you can just start it again and it resume from where it left off.
-
+`replicate` is resumeable, so if it crashes, your network goes down or someone trips over the power cord, you can just start it again and it resume from where it left off.
 
 Verify your replica:
 
-```
-psi verify s3:my-bucket
+```bash
+psi verify s3:my-bucket # This can take a while for large databases! Running this in a VM in the same data-center speeds it up dramatically.
 ```
 
 This will verify that all the files in the destination replica are corruption free and that the hash tree is constructed correctly.
@@ -233,12 +229,11 @@ Backup a cloud database to a local drive (and so on):
 psi replicate s3:my-bucket/my-backup /local/database
 ```
 
-
 ### Update your back up
 
 When you make changes to your primary copy, just run `replicate` again, it will only copy new files and updated metadata:
 
-```
+```bash
 psi replicate /local/database s3:my-bucket/my-backup
 ```
 
@@ -250,69 +245,73 @@ We should encrypt sensitive files that we store in the cloud or on machines/devi
 
 Replicate a local database to an encrypted replica in cloud storage:
 
-```
+```bash
 psi replicate s3:/my-bucket --dest-key ~/.ssh/my-public-or-private-key
 ```
 
 If you ever want to access or decrypt that database you'll need your private key. Don't lose your private key or you won't be able to ever decrypt those files!
 
-By default replicating an unecrypted database results in an unencrypted replic. Replicating an encrypted database results in an encrypted replica.
+By default replicating an unencrypted database results in an unencrypted replica. Replicating an encrypted database results in an encrypted replica.
 
 If you already created a replica and want to encrypt it:
 
-```
+```bash
 psi encrypt s3:/my-bucket --key ~/.ssh/my-public-or-private-key 
 ```
 
 If you really want to you can even encrypt your local database:
 
-```
+```bash
 psi encrypt --key ~/.ssh/my-public-or-private-key 
 ```
 
 Whenever you access an encrypted database you must specify your private key. For example to list an encrypted remote replica:
 
-```
+```bash
 psi list s3:/my-bucket --key ~/.ssh/my-private-key 
 ```
 
-You easily encrypt and decrypt any local or remote database:
+You easily encrypt and decrypt any local or remote database. Encrypts the local database (in current working directory):
 
 ```bash
-# Encrypts local database (in current working directory)
 psi encrypt ~/.ssh/my-private-key 
 ```
 
+Decrypts the local database (in current working directory)
+
 ```bash
-# Decrypts local database (in current working directory)
 psi decrypt ~/.ssh/my-private-key 
 ```
 
+Encrypt any local database:
+
 ```bash
-# Encrypts any local database.
 psi encrypt path/to/database ~/.ssh/my-private-key 
 ```
 
+Decrypts any local database:
+
 ```bash
-# Decrypts any local database.
 psi decrypt path/to/database ~/.ssh/my-private-key 
 ```
 
+Encrypts any remote database:
+
 ```bash
-# Encrypts any remote database.
 psi encrypt s3:/my-bucket ~/.ssh/my-private-key 
 ```
 
+Decrypts any remote database:
+
 ```bash
-# Decrypts any remote database.
 psi decrypt s3:/my-bucket ~/.ssh/my-private-key 
 ```
 
 ### Starting from an existing database in the cloud
 
-Scene: You have a database in the cloud and you want to get a local copy to work on before pushing changes back to the cloud version.
+*Scene: You have a database in the cloud and you want to get a local copy to work on before pushing changes back to the cloud version.*
 
-```
+```bash
 psi replicate s3:/my-bucket path/to/local/database
 ```
 
@@ -320,24 +319,23 @@ Now you can make changes to the local database. Read on to learn how to push you
 
 ### Syncing to a backup
 
-Scene: You have a local database and you have replicated a backup copy to the cloud. You have edited your local database and need to update your backup copy.
+*Scene: You have a local database and you have replicated a backup copy to the cloud. You have edited your local database and need to update your backup copy.*
 
 If you have made a backup replica in the cloud from a local database, you can sync updates from local database to the cloud database by running the `replicate` command again. It will simply pick up where it left off and move only the changes to the remote database:
 
 ```bash
-# Any changes in the local database are "pushed" to the remote replica.
-psi replicate s3:/my-backup 
+psi replicate s3:/my-backup # Any changes in the local database are "pushed" to the remote replica.
 ```
 
 You have to be careful with this, because it will wipe out any changes there independently made to the cloud replica (it's a backup only in this case, so it shouldn't be changing independently).
 
 ### Syncing primary replicas
 
-Scene: You have two database replicas: a local one and a cloud one. Changes may have been made independantly to both of these and you need to sync changes between them.
+Scene: You have two database replicas: a local one and a cloud one. Changes may have been made independently to both of these and you need to sync changes between them.
 
 Use the sync command to exchange changes (new files, updated metadata) between two replicas:
 
-```
+```bash
 psi sync s3:/my-bucket path/to/local/database
 ```
 
@@ -351,15 +349,13 @@ psi sync s3:/my-bucket-1 s3:/my-bucket-2
 
 Stage the file for deletion:
 
-```
+```bash
 psi delete 1234 
 ```
 
-TODO: WANT REALISTIC ASSET ID 6 DIGIT SHORT VERSION.
-
 Commit the deletion:
 
-```
+```bash
 psi commit
 ```
 
@@ -367,13 +363,17 @@ psi commit
 
 Open the metadata for the file:
 
-```
+```bash
 psi edit 1234
 ```
 
-TODO: WANT REALISTIC ASSET ID 6 DIGIT SHORT VERSION.
+This opens the JSON data for editing in your favorite text editor. Save the file and exit the editor to update the metadata in the database.
 
-This opens the JSON data for editing in your faviourite text editor. Save the file and exit the editor to update the metadata in the database.
+You can also use the builtin editor to search for and edit assets:
+
+```
+psi editor
+```
 
 ### Verify your database
 
@@ -383,19 +383,19 @@ For image and video files, we also check that we can extract the resolution (wid
 
 For the database in the current directory:
 
-```
+```bash
 psi verify
 ```
 
 Or for some other local path:
 
-```
+```bash
 psi verify /some/local/path
 ```
 
 Or for a cloud database:
 
-```
+```bash
 psi verify s3:my-bucket/my-database
 ```
 
@@ -407,29 +407,29 @@ NOTE: A replica might be different because it hasn't yet been synced.
 
 Compare your local database against the cloud backup to see what's changed:
 
-```
+```bash
 psi compare s3:/my-bucket/my-database
 ```
 
 We can also compare two local databases:
 
-```
+```bash
 psi compare /local-db-1 /local-db-2
 ```
 
 And of course we can compare two cloud databases:
 
-```
+```bash
 psi compare s3:/bucket-1 s3:/bucket-2
 ```
 
 ### Repairing a corrupted database
 
-If you did a verify on your database to then realise something was not right (corruption does happen), you can use `replicate` to restore it from the backup.
+If you did a verify on your database to then realize something was not right (corruption does happen), you can use `replicate` to restore it from the backup.
 
 Say your local database has problems. Restore it from the cloud replica like this:
 
-```
+```bash
 psi replicate s3:/my-cloud-backup /my-local-database
 ```
 
@@ -439,7 +439,6 @@ Please note that if there any changes to your local database that were never "pu
 
 TODO: How to run the frontend for your database. Requires Docker.
 
-
 ## More details on each of the phases
 
 TODO: Be good to have some diagrams of what the software looks like at each of these phases.
@@ -448,7 +447,7 @@ TODO: Be good to have some diagrams of what the software looks like at each of t
     - For technical users and early adooters. CLI usage is required.
     - The CLI tool will be very important way to build and manage a database. There will be a simple viewer.
     - Deploy Photosphere to your favorite provider using Docker and attach it to your database in cloud storage to create a cloud-based version that you can access from any web browser.
-    - Run Photosphere from you NAS box to create an on-prem version that you can access from anywhere.
+    - Run Photosphere from your NAS box to create an on-prem version that you can access from anywhere.
 - **Phase 2: - Desktop app and mobile apps, plus peer-to-peer syncing**
     - For less technical users. No CLI usage required, just GUIs.
     - The GUI will become more important:
