@@ -54,11 +54,11 @@ You can see a demo of the Photosphere frontend here: https://photosphere-100k.co
 
 ### Creating your first database
 
-NOTE: The cli tool defaults to working with a database in the current directory.
+NOTE: The cli tool defaults to working with a database in the current directory, but you can point it any database (including those in cloud storage) by using an appropriate path.
 
 NOTE: The following example commands are for Linux or MacOS, but with a few tweaks all these commands also work on Windows.
 
-Scene: You want to create a media file database on your local computer in which you can store your media files in a corruption resistant way.
+**Scene: You want to create a media file database on your local computer in which you can store your media files in a corruption resistant way.**
 
 Create an empty database:
 
