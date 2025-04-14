@@ -9,6 +9,9 @@ Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers
 ## Todo 
 
 - Show examples of output for each command.
+- Add realistic asset IDs.
+- Add a frontend screen shot.
+- Add a diagram or two.
 
 ## Motivation
 
