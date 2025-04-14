@@ -15,7 +15,7 @@ Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers
 
 ## Motivation
 
-Why I want to use Photosphere?
+Why do I want to use Photosphere?
 
 - You want to ensure you don't lose your media files (photos and videos) and that they remain corruption free.
 - You don't want to trust your files to someone else's system - you can store your data on your devices, your NAS box or in cloud storage of your choosing.
