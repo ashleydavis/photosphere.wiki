@@ -1,4 +1,4 @@
-# Photosphere Usage Documentation
+This is a design document to determine how Photosphere should be used in the future. Photosphere doesn't currently work how it is described in this document. To understand how Photosphere will be used in reality (in the future, once these plans come to fruition) you will need to imagine using the software as you read this document. Please free free  to email to [Ashley Davis](mailto:ashley@codecaper.com.au) with any feedback.
 
 I'm writing some instructions on how to use (future) Photosphere so that I can try to decide how it should work.
 
