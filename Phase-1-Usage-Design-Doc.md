@@ -447,11 +447,11 @@ TODO: How to run the frontend for your database. Requires Docker.
 TODO: Be good to have some diagrams of what the software looks like at each of these phases.
 
 - **Phase 1: CLI tool and simple viewer/editor**
-    - For technical users and early adooters. CLI usage is required.
+    - For technical users and early adopters. CLI usage is required.
     - The CLI tool will be very important way to build and manage a database. There will be a simple viewer.
     - Deploy Photosphere to your favorite provider using Docker and attach it to your database in cloud storage to create a cloud-based version that you can access from any web browser.
     - Run Photosphere from your NAS box to create an on-prem version that you can access from anywhere.
-- **Phase 2: - Desktop app and mobile apps, plus peer-to-peer syncing**
+- **Phase 2: Desktop app and mobile apps, plus peer-to-peer syncing**
     - For less technical users. No CLI usage required, just GUIs.
     - The GUI will become more important:
         - Desktop app for viewing and editing your local and remote databases from your computer.
@@ -460,9 +460,9 @@ TODO: Be good to have some diagrams of what the software looks like at each of t
         - A public cloud-based version of Photosphere that you can use to access your storage (you have to bring your own storage still) from anywhere.
     - The GUI apps will each link to their local copy of the database and will automatically sync local changes to other clients in a distributed fashion.
         - Syncing can happen in one of the following ways:
-            - Via the public Photosphere data broker (data that passes thorugh is encrypted).
-            - Automatically when clieants are on the same local area network.
-            - Potentailly peer-to-peer directly from client to client using WebRTC over the public internet (again your data will be encrypted).
+            - Via the public Photosphere data broker (data that passes through is encrypted).
+            - Automatically when clients are on the same local area network.
+            - Potentially peer-to-peer directly from client to client using WebRTC over the public internet (again your data will be encrypted).
     - Storage peers (non GUI apps) will become important:
         - They will sync changes from the GUI apps and store their primary data in cloud storage
         - They will be responsible for regular automated and incremental backups to cloud storage.
