@@ -4,6 +4,8 @@ Photosphere is software to manage a database of digital media files. It's a bit 
 
 A simple and easy to use user interface is important. But for practical purposes it's being done in two phases. The first phase is intended for more technical users, the second will be aimed at less technical users. This document describe what I would like to deliver in the first phase. Skip to the end for more details on what's planned for each phase.
 
+Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers.com.au/
+
 ## Todo 
 
 - Show examples of output for each command.
