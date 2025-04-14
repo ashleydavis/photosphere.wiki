@@ -2,7 +2,7 @@ This is a design document to determine how Photosphere should be used in the fut
 
 Photosphere is software to manage a database of digital media files. It's a bit like Git but designed for immutable binary assets like photos and videos that have editable metadata.
 
-A simple and easy to use user interface is important. But for practical purposes it's being done in two phases. The first phase is intended for more technical users, the second will be aimed at less technical users. This document describe what I would like to deliver in the first phase. Skip to the end for more details on what's planned for each phase.
+A simple and easy to use user interface is important. But for practical purposes it's being done in two phases. The first phase is intended for more technical users, the second will be aimed at less technical users. This document describes what I would like to deliver in the first phase. Skip to the end for more details on what's planned for each phase.
 
 Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers.com.au/
 
