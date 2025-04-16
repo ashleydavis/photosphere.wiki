@@ -6,11 +6,10 @@ A simple and easy to use user interface is important. But for practical purposes
 
 Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers.com.au/
 
+![Screenshot of the Photosphere demo](./images/photosphere-editor.png)
+
 ## Todo 
 
-- Show examples of output for each command.
-- Add realistic asset IDs.
-- Add a frontend screen shot.
 - Add a diagram or two.
 
 ## Motivation
@@ -36,6 +35,7 @@ Why do I want to use Photosphere?
 ## What's it for?
 
 - Managing your digital media files (photos and videos).
+- Integrating media files from many sources (different devices, computers, drives, etc).
 - Viewing and searching your files.
     - Viewing your (huge) database without downloading the entire thing (partial vs full replica).
 - Synchronizing uploads and edits between multiple database replicas (peer-to-peer local first).
@@ -57,7 +57,9 @@ You can see a demo of the Photosphere frontend here: https://photosphere-100k.co
 
 ### Creating your first database
 
-NOTE: The cli tool defaults to working with a database in the current directory, but you can point it any database (including those in cloud storage) by using an appropriate path.
+NOTES: 
+- The cli tool defaults to working with a database in the current directory, but you can point it any database (including those in cloud storage) by using an appropriate path.
+- Output from the CLI tool can be in the following formats: human readable (default), JSON, YAML, CSV (where appropriate),
 
 NOTE: The following example commands are for Linux or MacOS, but with a few tweaks all these commands also work on Windows.
 
@@ -69,6 +71,12 @@ Create an empty database:
 mkdir ~/my-db
 cd ~/my-db
 psi init
+```
+
+Output:
+
+```bash
+Initalized empty database at ~/my-db
 ```
 
 ### Adding local files to the database
@@ -89,20 +97,38 @@ psi scan ~/my-photos --ext jpg,png
 
 Adding files or scanning for them, stages files to be added to the database.
 
-Staging creates a list that can be edited by hand if necessary before committing to the database.
+NOTES: 
+- Use the `--labels` and `--description` arguments to add labels and descriptions to files as they are added to the database.
+- Photosphere automatically labels files with the original file name and file path to make it easy to recover that information again later.
+- Photosphere automatically creates metadata for each file such as date, location, upload source, etc.
+- Staging creates a list and metadata that can be edited by hand if necessary before committing the files to the database (NOT ENTIRELY SURE ABOUT THIS YET).
 
-This shows the files that are currently staged to be added:
+Show the files that are currently staged to be added:
 
 ```bash
 psi status
 ```
 
-This shows the staged files that are yet to be added to the database.
+Output:
+
+```bash
+Staged for commit: 
+    ~/some/file.jpg
+
+Use "psi commit" to commit the changes to the database.
+```
 
 Adding staged files to the database:
 
 ```bash
 psi commit
+```
+
+Output:
+
+```bash
+Files commited:
+    ~/some/file.jpg: 7d8f3e21-9c6a-4b8d-b5f2-1a3e7d9c84f6 
 ```
 
 Committing media files (images and videos) verifies that they are not already corrupted (as far as possible), hashes them, produces thumbnails and metadata and updates the hash tree (which is used to detect future corruption).
@@ -113,7 +139,22 @@ Show a summary of the database:
 psi summary
 ```
 
-This shows the number of files in the database and hashes for the block graph and hash tree.
+```bash
+Files:      1
+Total size: 4.3mb
+Short hash: 8c2e-8b3d
+Full hash:  8c2e88042052f4f41103593ca31c1ef7b5c3ac98daf3461c9e3c06750f948b3d
+Verified:   2025/04/16 10:45
+Replicated: Never
+Encryption: None
+```
+
+This shows the latest details of the database, including:
+- The number of files.
+- The total size of all files.
+- The root hash for the hash tree (the hash that summerizes all content).
+- When the content was last verified as non-corrupt.
+- When the database was last replicated (backed up).
 
 Show the files added to the database:
 
@@ -121,16 +162,57 @@ Show the files added to the database:
 psi list
 ```
 
+Output:
+
+```bash
+┌──────────────────────────────────────┬───────────────────┬─────────────┬─────────┬───────────────┬─────────────────┐
+│ ID                                   │ Original Name     │ Content Type│ Size    │ Resolution    │ Date            │
+├──────────────────────────────────────┼───────────────────┼─────────────┼─────────┼───────────────┼─────────────────┤
+│ 7d8f3e21-9c6a-4b8d-b5f2-1a3e7d9c84f6 │ ~/some/file.jpg   │ image/jpeg  │ 4.3 MB  │ 3840 x 2160   │ 2025/04/16 10:45│
+└──────────────────────────────────────┴───────────────────┴─────────────┴─────────┴───────────────┴─────────────────┘
+```
+
 Get information on a particular file:
 
 ```bash
-psi info 123456
+psi info 7d8f3e21
+```
+
+Output:
+
+```bash
+┌───────────────┬────────────────────────────────────────────────────────────────────┐
+│ ID            │ 7d8f3e21-9c6a-4b8d-b5f2-1a3e7d9c84f6                               │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Original Name │ ~/some/file.jpg                                                    │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Content Type  │ image/jpeg                                                         │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Size          │ 4.3 MB                                                             │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Resolution    │ 3840 x 2160                                                        │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Date          │ 2025/04/16 10:45                                                   │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Description   │ Aerial drone shot of Mount Rainier at sunset with alpenglow        │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Location      │ Mount Rainier, Washington, USA (47.0250° N, 121.7517° W)           │
+├───────────────┼────────────────────────────────────────────────────────────────────┤
+│ Labels        │ landscape, mountains                                               │
+└───────────────┴────────────────────────────────────────────────────────────────────┘
 ```
 
 Verify that all files in the database are corruption free:
 
 ```bash
-psi verify # This can take some time for a large database!
+psi verify # Takes time for a large database!
+```
+
+Output:
+
+```bash
+Verified 1 files.
+All files match expected hashes.
 ```
 
 ### Search for files in your database
@@ -138,14 +220,31 @@ psi verify # This can take some time for a large database!
 Search for files against description, labels, original file name, etc:
 
 ```bash
-psi search "text to search for"
+psi search "Mount Rainier"
 ```
+
+```bash
+┌──────────────────────────────────────┬───────────────────┬─────────────┬─────────┬───────────────┬─────────────────┐
+│ ID                                   │ Original Name     │ Content Type│ Size    │ Resolution    │ Date            │
+├──────────────────────────────────────┼───────────────────┼─────────────┼─────────┼───────────────┼─────────────────┤
+│ 7d8f3e21-9c6a-4b8d-b5f2-1a3e7d9c84f6 │ ~/some/file.jpg   │ image/jpeg  │ 4.3 MB  │ 3840 x 2160   │ 2025/04/16 10:45│
+└──────────────────────────────────────┴───────────────────┴─────────────┴─────────┴───────────────┴─────────────────┘
+```
+
 
 ### Export files from your database
 
 ```bash
-psi export 1234
+psi export 7d8f3e21
 ```
+
+Output:
+
+```bash
+Exported 7d8f3e21-9c6a-4b8d-b5f2-1a3e7d9c84f6.jpg.
+```
+
+NOTE: I'm considering ways to search and export multiple files. Please let me know if you have feedback.
 
 ### Edit your database with the built-in Photosphere frontend
 
@@ -165,7 +264,7 @@ You can use the frontend for the following tasks:
 - Uploading new files
 - More features are planned
 
-TODO: SHOW A SCREENSHOT OF THE FE.
+![Screenshot of the Photosphere editor](./images/photosphere-editor.png)
 
 NOTE: Having the Photosphere frontend embeded in the CLI tool seems like a great stepping stone before the real desktop and mobile apps are ready for use (desktop and mobile apps to come in a later phase).
 
@@ -205,7 +304,9 @@ This can take a lot of time depending on the size of your database!
 Verify your replica:
 
 ```bash
-psi verify s3:my-bucket # This can take a while for large databases! Running this in a VM in the same data-center speeds it up dramatically.
+# Takes time for a large databases! 
+# Running it in a VM in the same data-center speeds it up dramatically.
+psi verify s3:my-bucket 
 ```
 
 This will verify that all the files in the destination replica are corruption free and that the hash tree is constructed correctly.
@@ -348,26 +449,12 @@ This works between local and cloud replicas, between two local replicas and even
 psi sync s3:/my-bucket-1 s3:/my-bucket-2
 ```
 
-### Deleting a file
-
-Stage the file for deletion:
-
-```bash
-psi delete 1234 
-```
-
-Commit the deletion:
-
-```bash
-psi commit
-```
-
 ### Editing metadata for a file
 
 Open the metadata for the file:
 
 ```bash
-psi edit 1234
+psi edit 7d8f3e21
 ```
 
 This opens the JSON data for editing in your favorite text editor. Save the file and exit the editor to update the metadata in the database.
@@ -376,6 +463,20 @@ You can also use the builtin editor to search for and edit assets:
 
 ```
 psi editor
+```
+
+### Deleting a file
+
+Stage the file for deletion:
+
+```bash
+psi delete 7d8f3e21 
+```
+
+Commit the deletion:
+
+```bash
+psi commit
 ```
 
 ### Verify your database
