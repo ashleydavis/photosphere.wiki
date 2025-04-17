@@ -551,7 +551,30 @@ Please note that if there any changes to your local database that were never "pu
 
 ### Running the frontend for your database
 
-TODO: How to run the frontend for your database. Requires Docker.
+You can self-host the Photosphere API and frontend using Docker. I recommend deploying it cheaply as a Digital Ocean "App" and using Digital Ocean Spaces (AWS S3 compatible) for storage.
+
+Following are some instructions for trying it out locally.
+
+Running it without configuration stores the media database within the container:
+
+```bash
+docker run -d codecapers/photosphere:1.0.1
+```
+
+In reality you'll want to connect the container to cloud storage so you can keep your files when the container exist:
+
+```bash
+docker run -d \
+  -e AWS_ACCESS_KEY_ID=<your-access-key-id> \
+  -e AWS_SECRET_ACCESS_KEY=<your-secret-key> \
+  -e AWS_DEFAULT_REGION=use-east-1 us-east-1 # Set this regardless of which DO data center you are using. \
+  -e AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpoint for your data center. \
+  codecapers/photosphere:1.0.1
+```
+
+AWS S3 and compatible storage solutions are currently supported (AWS is expensive though, so I choose Digital Ocean Spaces).
+
+Other storage solutions will be supported in the future.
 
 ## More details on each of the phases
 
