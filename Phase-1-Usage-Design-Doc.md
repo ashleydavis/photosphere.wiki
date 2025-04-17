@@ -595,6 +595,7 @@ Other storage solutions will be supported in the future.
             - Via the public Photosphere data broker (data that passes through is encrypted).
             - Automatically when clients are on the same local area network.
             - Potentially peer-to-peer directly from client to client using WebRTC over the public internet (again your data will be encrypted).
+            - Host your own instance of Photoshere (using Docker) on a publically available web server or VM.
     - Storage peers (non GUI apps) will become important:
         - They will sync changes from the GUI apps and store their primary data in cloud storage
         - They will be responsible for regular automated and incremental backups to cloud storage.
@@ -604,6 +605,7 @@ Other storage solutions will be supported in the future.
         - A partial replica is one that doesn't need to get a full copy of all files and metadata.
         - Files local to the device can automatically be deleted (to recover space on the device) when after they have been marked as received by a full replica and when they have not been accessed for a while (and not marked to be kept).
         - For this to work some other replica (hosted in the cloud, a personal computer or a NAS box) must be a "full replica". When it receives a new file or metadata update those changes are guaranteed never to be lost, so any clients that are a "partial replicas" are now free to delete those files from their local database to recover space.
+    - Authentication is currently implemented with auth0 but I'm looking into "authentication plugins" to allow different auth providers to be used.
 
 ## Phase 2 Architecture
 
