@@ -1,5 +1,7 @@
 This is a design document to illustrate how Photosphere will be used in the future. Photosphere doesn't currently work how it is described in this document, so you can't run it as described below. To understand how Photosphere will be used in reality (in the future, once these plans come to fruition) you will need to imagine using the software as you read this document. Please free free  to email to [Ashley Davis](mailto:ashley@codecaper.com.au) with any feedback.
 
+## What is it?
+
 Photosphere is software to manage a database of digital media files. I like to think of it as the spiritual successor to [Picasa](https://en.wikipedia.org/wiki/Picasa) but with a UI more like modern Google Photos and backed by a Git-style database for immutable binary assets like photos and videos that have editable metadata.
 
 A simple and easy to use user interface is important. But for practical purposes it's being done in two phases. The first phase is intended for more technical users, the second will be aimed at less technical users. This document describes what I would like to deliver in the first phase. Skip to the end for more details on what's planned for each phase.
@@ -10,13 +12,11 @@ Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers
 
 ## Phase 1 Architecture
 
-This diagram gives an idea of what kind of architecture you might build to manage your media library from Photosphere Phase 1 components.
+This diagram gives an idea of the kind of architecture for your digital media library from Photosphere Phase 1 components.
+
+Skip to the end to see what a Phase 2 architecture might look like.
 
 ![Potential Photosphere Phase 1 Architecture](./images/phase-1-architecture.png)
-
-## Todo 
-
-- Add a diagram or two.
 
 ## Motivation
 
@@ -278,7 +278,9 @@ NOTE: Having the Photosphere frontend embeded in the CLI tool seems like a great
 
 *Scene: You have created a media file database that contains your media files. Now you want to create a replica of it in Digital Ocean (DO) Spaces so that you can view and edit the database using the Photosphere frontend. AWS S3 is also supported, other clouds and storage solution will be supported via plugins.*
 
-NOTE: AWS S3 is already supported, but I don't recommend it because it's very expensive to retreive files from storage (unless retreived to a VM/container in the same data center). AWS S3 might be ok as a backup database, just don't use it as primary replica - unless you are accessing it from the same data center.
+NOTES: 
+- AWS S3 is already supported, but I don't recommend it because it's very expensive to retreive files from storage (unless retreived to a VM/container in the same data center). AWS S3 might be ok as a backup database, just don't use it as primary replica - unless you are accessing it from the same data center.
+- Other storage vendors to be supported in the future.
 
 You need to sign up for DO and create a Spaces bucket (other cloud vendors will be supported via plugins in the future).
 
@@ -290,6 +292,8 @@ export AWS_SECRET_ACCESS_KEY=<your-secret-key>
 export AWS_DEFAULT_REGION=us-east-1 # Set this regardless of which DO data center you are using.
 export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpoint for your data center.
 ```
+
+NOTE: I am looking for better ways to managed this configuration in Phase 2.
 
 Replicate your local database to the cloud:
 
@@ -551,8 +555,6 @@ TODO: How to run the frontend for your database. Requires Docker.
 
 ## More details on each of the phases
 
-TODO: Be good to have some diagrams of what the software looks like at each of these phases.
-
 - **Phase 1: CLI tool and simple viewer/editor**
     - For technical users and early adopters. CLI usage is required.
     - The CLI tool will be very important way to build and manage a database. There will be a simple viewer.
@@ -579,3 +581,9 @@ TODO: Be good to have some diagrams of what the software looks like at each of t
         - A partial replica is one that doesn't need to get a full copy of all files and metadata.
         - Files local to the device can automatically be deleted (to recover space on the device) when after they have been marked as received by a full replica and when they have not been accessed for a while (and not marked to be kept).
         - For this to work some other replica (hosted in the cloud, a personal computer or a NAS box) must be a "full replica". When it receives a new file or metadata update those changes are guaranteed never to be lost, so any clients that are a "partial replicas" are now free to delete those files from their local database to recover space.
+
+## Phase 2 Architecture
+
+This diagram gives an idea of the kind of architecture for your digital media library from Photosphere Phase 2 components.
+
+![Potential Photosphere Phase 2 Architecture](./images/phase-2-architecture.png)
