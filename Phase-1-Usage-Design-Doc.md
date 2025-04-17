@@ -8,6 +8,12 @@ Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers
 
 ![Screenshot of the Photosphere demo](./images/photosphere-editor.png)
 
+## Phase 1 Architecture
+
+This diagram gives an idea of what kind of architecture you might build to manage your media library from Photosphere Phase 1 components.
+
+![Potential Photosphere Phase 1 Architecture](./images/phase-1-architecture.png)
+
 ## Todo 
 
 - Add a diagram or two.
