@@ -549,7 +549,7 @@ psi replicate s3:/my-cloud-backup /my-local-database
 
 Please note that if there any changes to your local database that were never "pushed" to the backup, these changes will now be lost (you really should have backed it up very soon after you made the changes).
 
-### Running the frontend for your database
+### Running the frontend for your database using Docker
 
 You can self-host the Photosphere API and frontend using Docker. I recommend deploying it cheaply as a Digital Ocean "App" and using Digital Ocean Spaces (AWS S3 compatible) for storage.
 
