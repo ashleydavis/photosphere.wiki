@@ -276,15 +276,13 @@ NOTE: Having the Photosphere frontend embeded in the CLI tool seems like a great
 
 ### Replicating your database to cloud storage
 
-*Scene: You have created a media file database that contains your media files. Now you want to create a replica of it in Digital Ocean (DO) Spaces so that you can view and edit the database using the Photosphere frontend. AWS S3 is also supported, other clouds and storage solution will be supported via plugins.*
+*Scene: You have created a media file database that contains your media files. Now you want to create a replica of it in cloud storage.*
 
 NOTES: 
 - AWS S3 is already supported, but I don't recommend it because it's very expensive to retreive files from storage (unless retreived to a VM/container in the same data center). AWS S3 might be ok as a backup database, just don't use it as primary replica - unless you are accessing it from the same data center.
 - Other storage vendors to be supported in the future.
 
-You need to sign up for DO and create a Spaces bucket (other cloud vendors will be supported via plugins in the future).
-
-Set environment variables required to access DO Spaces:
+Set environment variables to connect Photosphere to your storage bucket in Digital Ocean Spaces (an S3 compatible storage provider):
 
 ```bash
 export AWS_ACCESS_KEY_ID=<your-access-key-id>
@@ -293,7 +291,7 @@ export AWS_DEFAULT_REGION=us-east-1 # Set this regardless of which DO data cente
 export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpoint for your data center.
 ```
 
-NOTE: I am looking for better ways to managed this configuration in Phase 2.
+NOTE: I am looking for better ways to manage this configuration in Phase 2.
 
 Replicate your local database to the cloud:
 
