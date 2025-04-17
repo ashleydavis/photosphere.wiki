@@ -12,7 +12,7 @@ Checkout the Photosphere frontend demo here: https://photosphere-100k.codecapers
 
 ## Phase 1 Architecture
 
-This diagram gives an idea of the kind of architecture for your digital media library from Photosphere Phase 1 components.
+This diagram gives an idea of the kind of architecture you can build for your digital media library from Photosphere Phase 1 components.
 
 Skip to the end to see what a Phase 2 architecture might look like.
 
@@ -584,6 +584,6 @@ TODO: How to run the frontend for your database. Requires Docker.
 
 ## Phase 2 Architecture
 
-This diagram gives an idea of the kind of architecture for your digital media library from Photosphere Phase 2 components.
+This diagram gives an idea of the kind of architecture you can build for your digital media library from Photosphere Phase 2 components.
 
 ![Potential Photosphere Phase 2 Architecture](./images/phase-2-architecture.png)
