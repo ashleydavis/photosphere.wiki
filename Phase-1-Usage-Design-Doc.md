@@ -57,7 +57,7 @@ Phase 1 is the earliest phase of development for Photosphere: intended for techn
 
 Most of this involves using the CLI tool and using the viewer/editor that is built into the CLI tool.
 
-But you can also host the Photosphere frontend in a Docker container and connect it various storage options.
+But you can also host the Photosphere frontend in a Docker container and connect it to cloud storage.
 
 You can see a demo of the Photosphere frontend here: https://photosphere-100k.codecapers.com.au/
 
