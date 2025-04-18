@@ -562,7 +562,7 @@ Running it without configuration stores the media database within the container:
 docker run -d codecapers/photosphere:1.0.1
 ```
 
-In reality you'll want to connect the container to cloud storage so you can keep your files when the container exist:
+In reality you'll want to connect the container to cloud storage so you can keep your files when the container exits:
 
 ```bash
 docker run -d \
