@@ -280,6 +280,7 @@ NOTE: Having the Photosphere frontend embeded in the CLI tool seems like a great
 
 NOTES: 
 - AWS S3 is already supported, but I don't recommend it because it's very expensive to retreive files from storage (unless retreived to a VM/container in the same data center). AWS S3 might be ok as a backup database, just don't use it as primary replica - unless you are accessing it from the same data center.
+- I currently recommend using Digital Ocean (DO) Spaces because it is cheap and it's S3 compatible.
 - Other storage vendors to be supported in the future.
 
 Set environment variables to connect Photosphere to your storage bucket in Digital Ocean Spaces (an S3 compatible storage provider):
@@ -288,7 +289,7 @@ Set environment variables to connect Photosphere to your storage bucket in Digit
 export AWS_ACCESS_KEY_ID=<your-access-key-id>
 export AWS_SECRET_ACCESS_KEY=<your-secret-key>
 export AWS_DEFAULT_REGION=us-east-1 # Set this regardless of which DO data center you are using.
-export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpoint for your data center.
+export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # Replace with the endpoint for your DO data center.
 ```
 
 NOTE: I am looking for better ways to manage this configuration in Phase 2.
