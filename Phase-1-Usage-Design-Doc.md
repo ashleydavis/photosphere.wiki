@@ -442,7 +442,9 @@ psi replicate s3:/my-backup # Any changes in the local database are "pushed" to 
 
 You have to be careful with this, because it will wipe out any changes there independently made to the cloud replica (it's a backup only in this case, so it shouldn't be changing independently).
 
-### Syncing primary replicas
+### Syncing primary replicas 
+
+NOTE: Syncing probably won't be available until phase 2.
 
 Scene: You have two database replicas: a local one and a cloud one. Changes may have been made independently to both of these and you need to sync changes between them.
 
@@ -512,7 +514,7 @@ Or for a cloud database:
 psi verify s3:my-bucket/my-database
 ```
 
-Be prepared to wait along time. Verification analyses each and every file to make sure there is corruption. Peace of mind is worth waiting for.
+Be prepared to wait a long time. Verification analyses each and every file to make sure there is corruption. Peace of mind is worth waiting for.
 
 ### Compare your database to a replica or backup
 
