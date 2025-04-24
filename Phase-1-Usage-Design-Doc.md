@@ -540,12 +540,12 @@ psi compare s3:/bucket-1 s3:/bucket-2
 
 ### Repairing a corrupted database
 
-If you did a verify on your database to then realize something was not right (corruption does happen), you can use `replicate` to restore it from the backup.
+If you did a verify on your database to then realize something was not right (corruption does happen), you can use `repair` to restore corrupted files from another replica.
 
 Say your local database has problems. Restore it from the cloud replica like this:
 
 ```bash
-psi replicate s3:/my-cloud-backup /my-local-database
+psi repair /my-local-database --src s3:/my-cloud-backup
 ```
 
 Please note that if there any changes to your local database that were never "pushed" to the backup, these changes will now be lost (you really should have backed it up very soon after you made the changes).
