@@ -10,9 +10,9 @@ All commands (except the last) should return a non-error exit code 0.
 ## Setup
 
 ```bash
-rm -rf ./test/test-db # Clean up previous test run.
-
 cd photosphere/apps/cli # Change to cli project.
+
+rm -rf ./test/test-db # Clean up previous test run.
 
 bun run build-fe-[linux|win|mac] # Build the frontend for your platform.
 ```
