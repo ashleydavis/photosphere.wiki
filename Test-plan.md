@@ -14,6 +14,8 @@ Setup:
 rm -rf ~/test/test-db # Clean up previous test run.
 
 cd photosphere/apps/cli # Change to cli project.
+
+bun run build-fe-[linux|win|mac] # Build the frontend for your platform.
 ```
 
 ## Create the database
