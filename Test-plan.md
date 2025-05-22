@@ -10,7 +10,7 @@ All commands (except the last) should return a non-error exit code 0.
 ## Setup
 
 ```bash
-rm -rf ~/test/test-db # Clean up previous test run.
+rm -rf ./test/test-db # Clean up previous test run.
 
 cd photosphere/apps/cli # Change to cli project.
 
@@ -23,7 +23,7 @@ bun run build-fe-[linux|win|mac] # Build the frontend for your platform.
 - The directory is empty or doesn't yet exist.
 
 ```bash
-bun run start -- init ~/test/test-db
+bun run start -- init ./test/test-db
 ```
 
 ### Check
@@ -31,30 +31,30 @@ bun run start -- init ~/test/test-db
 - README.txt is created in asset db directory and in .db folder.
 
 ```bash
-bun run start -- summary ~/test/test-db # No files
+bun run start -- summary ./test/test-db # No files
 
-bun run start -- ls ~/test/test-db # No files
+bun run start -- ls ./test/test-db # No files
 ```
 
 ## Add one file
 
 ```bash
-bun run start -- add ~/test/test-db ../../test/test.png # Adds 1 file.
+bun run start -- add ./test/test-db ../../test/test.png # Adds 1 file.
 ```
 
 ### Check
 - 1 file was added.
 
 ```bash
-bun run start -- summary ~/test/test-db # 1 file
+bun run start -- summary ./test/test-db # 1 file
 
-bun run start -- ls ~/test/test-db # 1 file
+bun run start -- ls ./test/test-db # 1 file
 ```
 
 ## Add same file
 
 ```bash
-bun run start -- add ~/test/test-db ../../test/test.png # Doesn't re-add the same file.
+bun run start -- add ./test/test-db ../../test/test.png # Doesn't re-add the same file.
 ```
 
 ### Check
@@ -62,46 +62,52 @@ bun run start -- add ~/test/test-db ../../test/test.png # Doesn't re-add the sam
 - No new copy of the file was added.
 
 ```bash
-bun run start -- summary ~/test/test-db # 1 file
+bun run start -- summary ./test/test-db # 1 file
 
-bun run start -- ls ~/test/test-db # 1 file
+bun run start -- ls ./test/test-db # 1 file
 ```
 
 ## Add multiple files
 
 ```bash
-bun run start -- add ~/test/test-db ../../test/multiple-images/ # Want to test with and without the trailing slash. Adds multiple files.
+bun run start -- add ./test/test-db ../../test/multiple-images/ # Want to test with and without the trailing slash. Adds multiple files.
 ```
 
 ### Check
 - Multiple new files were added.
 
 ```bash
-bun run start -- summary ~/test/test-db # Multiple files.
+bun run start -- summary ./test/test-db # Multiple files.
 
-bun run start -- ls ~/test/test-db # Multiple files.
+bun run start -- ls ./test/test-db # Multiple files.
 ```
 
 ## Add same files
 
 ```bash
-bun run start -- add ~/test/test-db ../../test/multiple-images/ # Doesn't re-add the same files.
+bun run start -- add ./test/test-db ../../test/multiple-images/ # Doesn't re-add the same files.
 ```
 
 ### Check
 - No new files were added.
 
 ```bash
-bun run start -- summary ~/test/test-db # Multiple files.
+bun run start -- summary ./test/test-db # Multiple files.
 
-bun run start -- ls ~/test/test-db # Multiple files.
+bun run start -- ls ./test/test-db # Multiple files.
 ```
 
 ## Can't create new database over existing
 
 ```bash
-bun run start -- init ~/test/test-db # Fails because asset db already exists.
+bun run start -- init ./test/test-db # Fails because asset db already exists.
 ```
 
 ### Check
 - Command files due to database already existing.
+
+## Run the UI
+
+```bash
+bun run start -- ui ./test/test-db
+```
