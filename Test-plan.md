@@ -7,8 +7,7 @@ Run the following commands from the CLI directory and verify expectations for:
 
 All commands (except the last) should return a non-error exit code 0.
 
-
-Setup:
+## Setup
 
 ```bash
 rm -rf ~/test/test-db # Clean up previous test run.
