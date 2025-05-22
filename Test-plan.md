@@ -1,6 +1,4 @@
-# Test plan
-
-## From repo smoke tests
+# From repo smoke tests
 
 Run the following commands from the CLI directory and verify expectations for:
 - Windows
@@ -18,16 +16,16 @@ rm -rf ~/test/test-db # Clean up previous test run.
 cd photosphere/apps/cli # Change to cli project.
 ```
 
-### Create the database
+## Create the database
 
-#### Assumes
+### Assumes
 - The directory is empty or doesn't yet exist.
 
 ```bash
 bun run start -- init ~/test/test-db
 ```
 
-#### Check
+### Check
 - Directory is created with .db folder and tree.dat
 - README.txt is created in asset db directory and in .db folder.
 
@@ -37,13 +35,13 @@ bun run start -- summary ~/test/test-db # No files
 bun run start -- ls ~/test/test-db # No files
 ```
 
-### Add one file
+## Add one file
 
 ```bash
 bun run start -- add ~/test/test-db ../../test/test.png # Adds 1 file.
 ```
 
-#### Check
+### Check
 - 1 file was added.
 
 ```bash
@@ -52,13 +50,13 @@ bun run start -- summary ~/test/test-db # 1 file
 bun run start -- ls ~/test/test-db # 1 file
 ```
 
-### Add same file
+## Add same file
 
 ```bash
 bun run start -- add ~/test/test-db ../../test/test.png # Doesn't re-add the same file.
 ```
 
-#### Check
+### Check
 - Still only 1 file.
 - No new copy of the file was added.
 
@@ -68,13 +66,13 @@ bun run start -- summary ~/test/test-db # 1 file
 bun run start -- ls ~/test/test-db # 1 file
 ```
 
-### Add multiple files
+## Add multiple files
 
 ```bash
 bun run start -- add ~/test/test-db ../../test/multiple-images/ # Want to test with and without the trailing slash. Adds multiple files.
 ```
 
-#### Check
+### Check
 - Multiple new files were added.
 
 ```bash
@@ -83,13 +81,13 @@ bun run start -- summary ~/test/test-db # Multiple files.
 bun run start -- ls ~/test/test-db # Multiple files.
 ```
 
-### Add same files
+## Add same files
 
 ```bash
 bun run start -- add ~/test/test-db ../../test/multiple-images/ # Doesn't re-add the same files.
 ```
 
-#### Check
+### Check
 - No new files were added.
 
 ```bash
@@ -98,11 +96,11 @@ bun run start -- summary ~/test/test-db # Multiple files.
 bun run start -- ls ~/test/test-db # Multiple files.
 ```
 
-### Can't create new database over existing
+## Can't create new database over existing
 
 ```bash
 bun run start -- init ~/test/test-db # Fails because asset db already exists.
 ```
 
-#### Check
+### Check
 - Command files due to database already existing.
