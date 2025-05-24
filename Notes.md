@@ -11,3 +11,4 @@
 - Sort indexes do need a metadata file because otherwise we have no way of knowing if an empty sort index has been created.
 - I considered simplifying the results of a query from the sort index, but decided against it because the information that comes back (e.g. totalRecords) could actually be really useful in the future.
 - After realizing that adding a record to a sort index and splitting a page file breaks the sorted order of the records I've had Claude convert the data structure to a b-tree.
+- The b-tree seems to make the k-way merge unecessary.
