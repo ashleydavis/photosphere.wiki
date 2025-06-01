@@ -46,6 +46,8 @@ bun run start -- add ./test/test-db ../../test/test.png # Adds 1 file.
 - 1 file was added.
 
 ```bash
+bun run start -- check ./test/test-db # 1 file.
+
 bun run start -- summary ./test/test-db # 1 file
 
 bun run start -- ls ./test/test-db # 1 file
@@ -62,6 +64,8 @@ bun run start -- add ./test/test-db ../../test/test.png # Doesn't re-add the sam
 - No new copy of the file was added.
 
 ```bash
+bun run start -- check ./test/test-db # 1 file.
+
 bun run start -- summary ./test/test-db # 1 file
 
 bun run start -- ls ./test/test-db # 1 file
@@ -77,6 +81,8 @@ bun run start -- add ./test/test-db ../../test/multiple-images/ # Want to test w
 - Multiple new files were added.
 
 ```bash
+bun run start -- check ./test/test-db # Multiple files.
+
 bun run start -- summary ./test/test-db # Multiple files.
 
 bun run start -- ls ./test/test-db # Multiple files.
@@ -92,6 +98,8 @@ bun run start -- add ./test/test-db ../../test/multiple-images/ # Doesn't re-add
 - No new files were added.
 
 ```bash
+bun run start -- check ./test/test-db # Multiple files.
+
 bun run start -- summary ./test/test-db # Multiple files.
 
 bun run start -- ls ./test/test-db # Multiple files.
