@@ -31,10 +31,13 @@ bun run start -- init ./test/test-db
 - README.txt is created in asset db directory and in .db folder.
 
 ```bash
+bun run start -- check ./test/test-db ../../test # No files have been added yet.
+
 bun run start -- summary ./test/test-db # No files
 
 bun run start -- ls ./test/test-db # No files
 ```
+
 
 ## Add one file
 
@@ -46,7 +49,7 @@ bun run start -- add ./test/test-db ../../test/test.png # Adds 1 file.
 - 1 file was added.
 
 ```bash
-bun run start -- check ./test/test-db # 1 file.
+bun run start -- check ./test/test-db ../../test/test.png # 1 file already added.
 
 bun run start -- summary ./test/test-db # 1 file
 
@@ -64,8 +67,6 @@ bun run start -- add ./test/test-db ../../test/test.png # Doesn't re-add the sam
 - No new copy of the file was added.
 
 ```bash
-bun run start -- check ./test/test-db # 1 file.
-
 bun run start -- summary ./test/test-db # 1 file
 
 bun run start -- ls ./test/test-db # 1 file
@@ -81,7 +82,7 @@ bun run start -- add ./test/test-db ../../test/multiple-images/ # Want to test w
 - Multiple new files were added.
 
 ```bash
-bun run start -- check ./test/test-db # Multiple files.
+bun run start -- check ./test/test-db ../../test/multiple-images/ # Multiple files already added.
 
 bun run start -- summary ./test/test-db # Multiple files.
 
@@ -98,8 +99,6 @@ bun run start -- add ./test/test-db ../../test/multiple-images/ # Doesn't re-add
 - No new files were added.
 
 ```bash
-bun run start -- check ./test/test-db # Multiple files.
-
 bun run start -- summary ./test/test-db # Multiple files.
 
 bun run start -- ls ./test/test-db # Multiple files.
