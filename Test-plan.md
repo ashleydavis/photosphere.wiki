@@ -1,4 +1,4 @@
-# From repo smoke tests
+# Testing directly from the repo
 
 Run the following commands from the CLI directory and verify expectations for:
 - Windows
