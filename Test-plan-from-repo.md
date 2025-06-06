@@ -38,6 +38,14 @@ bun run start -- summary ./test/test-db # No files
 bun run start -- ls ./test/test-db # No files
 ```
 
+## View local media files
+
+```bash
+bun run start -- info ../../test/
+```
+
+### Check
+- Should show the details for multiple image and video files.
 
 ## Add one file
 
@@ -118,3 +126,44 @@ bun run start -- init ./test/test-db # Fails because asset db already exists.
 ```bash
 bun run start -- ui ./test/test-db
 ```
+
+## Creating a database in the cloud
+
+Remove existing S3 configuration (if any):
+
+```bash
+rm -rf .photosphere.json
+```
+
+Remove the existing database in the cloud.
+
+Create a new database:
+
+```bash
+bun run start -- init s3:test-bucket-1234/my-test-database-1
+```
+
+### Check
+- Asks for configuration if there is none locally.
+- Database files are created in the S3 bucket.
+
+Create another database:
+
+```bash
+bun run start -- init s3:test-bucket-1234/my-test-database-2
+```
+
+### Check
+- This time it should remember the S3 configuration from before.
+
+
+## Fails to create existing database
+
+Attempt to create the same database:
+
+```bash
+bun run start -- init s3:test-bucket-1234/my-test-database-1
+```
+
+### Check
+- The command fails and displays an appropriate error message.
