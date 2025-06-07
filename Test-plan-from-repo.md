@@ -5,7 +5,85 @@ Run the following commands from the CLI directory and verify expectations for:
 - Linux
 - MacOS
 
-All commands (except the last) should return a non-error exit code 0.
+All commands (except those explicitly expected to fail) should return a non-error exit code 0.
+
+## Automated Execution
+
+An automated smoke test script is available at `apps/cli/smoke-tests.sh` that implements all the tests below.
+
+**Show usage help:**
+```bash
+cd photosphere/apps/cli
+./smoke-tests.sh                    # Shows usage information
+./smoke-tests.sh help               # Same as above
+```
+
+**Run all tests:**
+```bash
+./smoke-tests.sh all                # Run complete test suite (assumes executable built)
+./smoke-tests.sh setup,all          # Build frontend and run complete test suite
+```
+
+**Environment management:**
+```bash
+./smoke-tests.sh setup              # Setup environment and build frontend
+./smoke-tests.sh reset              # Clean up test artifacts and reset environment
+```
+
+**Reset command functionality:**
+The `reset` command provides comprehensive cleanup of test artifacts:
+- Removes test database directories (./test/test-db and variations)
+- Cleans up frontend build artifacts (pfe.zip)
+- Removes TypeScript build info (tsconfig.tsbuildinfo)
+- Shows directory contents after cleanup for verification
+- Safe operation - only removes known test artifacts
+
+Useful when:
+- Tests fail partway through and leave artifacts
+- You want to ensure a completely clean testing environment  
+- Debugging test issues that might be caused by leftover state
+- Switching between different test scenarios
+
+**Run individual tests:**
+```bash
+./smoke-tests.sh create-database    # Test database creation
+./smoke-tests.sh view-media         # Test media file analysis
+./smoke-tests.sh add-single         # Test adding single file
+./smoke-tests.sh 3                  # Same as above (by number)
+```
+
+**Run multiple commands in sequence:**
+```bash
+./smoke-tests.sh reset,setup,1,3    # Reset, setup, create DB, then test 3
+./smoke-tests.sh setup,create-database,add-single  # Chain specific commands
+./smoke-tests.sh 1,3,4,5            # Run tests 1, 3, 4, and 5 in sequence
+```
+
+**Multiple commands functionality:**
+- Use commas to separate commands (no spaces around commas)
+- Commands run in exact order specified
+- Each command must complete successfully before next command runs
+- Provides progress indication (Command 1/4, Command 2/4, etc.)
+- Shows comprehensive summary with total commands run and test results
+- Cannot use 'all' command in sequences (would be redundant)
+- Useful for custom workflows and debugging specific test combinations
+
+**Common multiple command patterns:**
+- `reset,setup,1` - Clean environment → prepare → create database
+- `setup,1,3,4,5` - Full file testing workflow
+- `reset,1,7` - Test database creation and overwrite protection
+- `1,3,4` - Database and file operations only (skip environment tests)
+
+This script:
+- Automatically detects the platform (Linux/Mac/Windows)
+- Runs all tests sequentially with proper error handling
+- Supports running individual tests for debugging
+- Supports running multiple commands in sequence with comma separation
+- Provides colored output for easy result interpretation
+- Cleans up test artifacts automatically
+- Returns appropriate exit codes for CI/CD integration
+
+## Manual Test Steps
 
 ## Setup
 
@@ -15,6 +93,38 @@ cd photosphere/apps/cli # Change to cli project.
 rm -rf ./test/test-db # Clean up previous test run.
 
 bun run build-fe-[linux|win|mac] # Build the frontend for your platform.
+```
+
+Note: Media processing tools (ImageMagick, ffmpeg, ffprobe) will be installed automatically when running commands with the `--yes` flag.
+
+## Enhanced Testing Workflow
+
+**CI/CD workflow (executable testing):**
+1. Build executable first (`bun run build-linux/win/mac`)
+2. `./smoke-tests.sh all` - Test the built executable
+
+**Development workflow:**
+1. `./smoke-tests.sh reset` - Clean up any previous test artifacts
+2. `./smoke-tests.sh setup,all` - Build frontend and run all tests
+3. `./smoke-tests.sh reset` - Clean up when done
+
+**Quick combined workflows:**
+```bash
+./smoke-tests.sh setup,all          # Build and test everything
+./smoke-tests.sh reset,setup,all    # Clean, build, and test everything
+```
+
+**Debugging specific issues:**
+```bash
+./smoke-tests.sh setup,1            # Build and create database
+./smoke-tests.sh 3                  # Test specific functionality
+./smoke-tests.sh reset              # Clean up
+```
+
+**Testing built executable:**
+```bash
+# After building with bun run build-linux/win/mac
+./smoke-tests.sh all                # Test the executable directly
 ```
 
 ## Create the database
@@ -119,7 +229,8 @@ bun run start -- init ./test/test-db # Fails because asset db already exists.
 ```
 
 ### Check
-- Command files due to database already existing.
+- Command fails due to database already existing.
+- Returns non-zero exit code.
 
 ## Run the UI
 
@@ -127,7 +238,15 @@ bun run start -- init ./test/test-db # Fails because asset db already exists.
 bun run start -- ui ./test/test-db
 ```
 
+### Check
+- UI server starts successfully
+- Web interface is accessible
+- Database files are served correctly
+- Note: This test requires manual verification and is typically skipped in automated CI/CD environments
+
 ## Creating a database in the cloud
+
+**Note**: These tests require valid AWS S3 credentials and are typically skipped in automated CI/CD environments.
 
 Remove existing S3 configuration (if any):
 
@@ -156,7 +275,6 @@ bun run start -- init s3:test-bucket-1234/my-test-database-2
 ### Check
 - This time it should remember the S3 configuration from before.
 
-
 ## Fails to create existing database
 
 Attempt to create the same database:
@@ -167,3 +285,11 @@ bun run start -- init s3:test-bucket-1234/my-test-database-1
 
 ### Check
 - The command fails and displays an appropriate error message.
+- Returns non-zero exit code.
+
+## Test Automation Notes
+
+- The automated smoke test script skips S3/cloud tests as they require AWS credentials
+- The UI test is skipped in automated runs as it requires manual verification
+- All other tests are fully automated and validate both success and failure scenarios
+- The script provides detailed logging and cleanup for CI/CD integration
