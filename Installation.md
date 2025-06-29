@@ -87,7 +87,7 @@ All commands should return version information without errors.
 
 ## Step 1: Download
 
-1. Go to the [Photosphere releases page](https://github.com/your-org/photosphere/releases)
+1. Go to the [Photosphere releases page](https://github.com/ashleydavis/photosphere/releases)
 2. Download the appropriate binary for your platform:
    - **Linux**: `psi-linux-x64` or `psi-linux-arm64`
    - **Windows**: `psi-windows-x64.exe`
