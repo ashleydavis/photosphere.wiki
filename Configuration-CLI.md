@@ -46,3 +46,8 @@ The CLI supports multiple storage backends:
 | Filesystem | `fs:path/to/directory` | `fs:/var/photosphere/data` |
 | Filesystem (implicit) | `path/to/directory` | `./my-photos` |
 | S3-compatible | `s3:bucket-name/path` | `s3:my-bucket/photos` |
+
+# Related Configuration
+
+- [[Configuration-Backend]] - Backend server configuration
+- [[Configuration-Auth0]] - Auth0 authentication setup for server deployments

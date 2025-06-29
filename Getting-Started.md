@@ -187,6 +187,10 @@ export AWS_DEFAULT_REGION=us-east-1 # Set this to us-east-1 for Digital Ocean.
 export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # If using Digital Ocean, replace with the endpoint for your DO data center.
 ```
 
+## Authentication Setup
+
+When running Photosphere as a server, you can configure Auth0 for user authentication. For detailed instructions on setting up Auth0 and configuring the necessary environment variables, see [[Configuration-Auth0]].
+
 ## Using S3 Storage
 
 Once configured, you can use S3 paths directly in commands:

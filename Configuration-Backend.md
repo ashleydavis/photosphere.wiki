@@ -51,6 +51,8 @@ Required when `AUTH_TYPE=auth0`:
 | `AUTH0_CLIENT_ID` | Auth0 client ID | `a1b2c3d4e5f6...` |
 | `AUTH0_REDIRECT_URL` | Auth0 redirect URL after login | `https://myapp.com/callback` |
 
+For detailed instructions on setting up Auth0 and configuring these environment variables, see [[Configuration-Auth0]].
+
 # Storage Connections
 
 Storage connection strings define where assets and database files are stored.

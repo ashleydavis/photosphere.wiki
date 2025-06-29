@@ -117,6 +117,8 @@ psi ui --db ~/photos --no-open
 - Runs in read-write mode with no authentication
 - Press Ctrl+C to stop the server
 
+**Note:** The CLI UI runs with no authentication. For Auth0-protected deployments, see [[Configuration-Auth0]].
+
 ---
 
 ## `configure` - Configure Cloud Storage
