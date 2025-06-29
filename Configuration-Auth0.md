@@ -1,5 +1,3 @@
-# Auth0 Configuration for Photosphere Backend
-
 This guide explains how to create an Auth0 account and configure the necessary environment variables for running the Photosphere backend.
 
 ## Creating an Auth0 Account

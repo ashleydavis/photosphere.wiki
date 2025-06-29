@@ -40,6 +40,8 @@ Required when using S3 storage:
 | `AWS_DEFAULT_REGION` | AWS region | `us-east-1` |
 | `AWS_ENDPOINT` | Custom S3 endpoint (for S3-compatible services) | `https://nyc3.digitaloceanspaces.com` |
 
+For detailed instructions on setting up Digital Ocean Spaces (S3-compatible storage), see [[Configuration-Digital-Ocean-Spaces]].
+
 ### Auth0 Configuration
 
 Required when `AUTH_TYPE=auth0`:

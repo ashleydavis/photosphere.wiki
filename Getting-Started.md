@@ -169,6 +169,8 @@ To protect your media with encryption:
 
 Photosphere supports S3-compatible storage for both local and cloud deployments. You can use AWS S3, DigitalOcean Spaces, MinIO, or any S3-compatible service.
 
+For detailed instructions on setting up Digital Ocean Spaces, see [[Configuration-Digital-Ocean-Spaces]].
+
 ## Configuring S3 Credentials
 
 Use the `configure` command to set up your AWS credentials and set your Google API key for reverse geocoding:

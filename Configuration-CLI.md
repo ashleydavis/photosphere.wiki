@@ -51,3 +51,4 @@ The CLI supports multiple storage backends:
 
 - [[Configuration-Backend]] - Backend server configuration
 - [[Configuration-Auth0]] - Auth0 authentication setup for server deployments
+- [[Configuration-Digital-Ocean-Spaces]] - Digital Ocean Spaces setup for S3-compatible storage
