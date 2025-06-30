@@ -37,9 +37,11 @@ This is required because macOS Gatekeeper automatically quarantines downloaded b
 
 ## Building from Source
 
+You need to install [Bun](https://bun.sh/docs/installation) to build from source code.
+
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone git@github.com:ashleydavis/photosphere.git
 cd photosphere
 
 # Install dependencies
@@ -99,7 +101,7 @@ Check that your files haven't been corrupted or modified:
 psi verify
 ```
 
-This compares file hashes to detect any changes since they were added.
+This compares file lengths, modification times and ultimately file hashes to detect any changes since the files were added.
 
 ## 5. Create a Backup
 
@@ -119,7 +121,7 @@ Verify that your backup matches the original:
 psi compare --dest ~/backup/my-photos
 ```
 
-This analyzes the Merkle trees to identify any differences between databases.
+This uses the merkle tree to quickly identify any differences between databases.
 
 ## 7. Launch the Web UI
 
@@ -165,6 +167,15 @@ To protect your media with encryption:
    psi ui --key ~/my-key.pem
    ```
 
+3. Encrypt on replication:
+   ```bash
+   psi replicate --key ~/my-key --generate-key --dest s3:my-bucket/my-photos
+   ```
+
+If you use encryption please don't lose your encryption key. If you lose it you lose access to your encrypted database.
+
+My advice: As soon as you generate a key store it safely in your password manager.
+
 # Cloud Storage (S3)
 
 Photosphere supports S3-compatible storage for both local and cloud deployments. You can use AWS S3, DigitalOcean Spaces, MinIO, or any S3-compatible service.
@@ -173,7 +184,7 @@ For detailed instructions on setting up Digital Ocean Spaces, see [[Configuratio
 
 ## Configuring S3 Credentials
 
-Use the `configure` command to set up your AWS credentials and set your Google API key for reverse geocoding:
+Use the `config` command to set up your AWS credentials and set your Google API key for reverse geocoding:
 
 ```bash
 # Configure credentials
@@ -201,7 +212,7 @@ Once configured, you can use S3 paths directly in commands:
 # Replicate a local database to S3
 psi replicate --db my-photos --dest s3:my-bucket/photos
 
-# Initialize an empty database on S3
+# Initialize an empty database in S3
 psi init --db s3:my-bucket/photos
 
 # Add files to S3-backed database
