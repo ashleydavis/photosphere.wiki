@@ -5,9 +5,9 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 Get the latest release from GitHub: 
 - https://github.com/ashleydavis/photosphere/releases
 
-## Using Pre-built Binaries
+Find the latest numbered version or if you are feeling lucky find the latest nightly build.
 
-Download the appropriate binary for your platform:
+Download the appropriate tar or zip for your platform, unpack it and put the `psi` executable in your path:
 - Linux: `psi`
 - Windows: `psi.exe`
 - macOS: `psi`
