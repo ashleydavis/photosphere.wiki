@@ -182,7 +182,7 @@ psi export abc123-def4-5678-9012-345678901234 ./output.jpg --type display
 psi export abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
 ```
 
-**Finding Asset IDs**: Asset IDs can be found through the web UI when viewing asset details, or through database queries.
+**Finding Asset IDs**: Asset IDs can be found through the web UI when viewing asset details, or using `psi list`.
 
 # Database Structure
 
