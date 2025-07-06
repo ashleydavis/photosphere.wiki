@@ -93,7 +93,17 @@ psi summary
 
 This shows total files, size, and database hash for verification.
 
-## 4. Verify Database Integrity
+## 4. List Database Contents
+
+Browse the files in your database with interactive pagination:
+
+```bash
+psi list
+```
+
+This shows all files sorted by date (newest first) with their asset IDs, filenames, dimensions, and other metadata. Use Enter to see more files or Escape to exit. The asset IDs shown can be used with the export command.
+
+## 5. Verify Database Integrity
 
 Check that your files haven't been corrupted or modified:
 
@@ -103,7 +113,7 @@ psi verify
 
 This compares file lengths, modification times and ultimately file hashes to detect any changes since the files were added.
 
-## 5. Create a Backup
+## 6. Create a Backup
 
 Replicate your database to create a backup:
 
@@ -113,7 +123,7 @@ psi replicate --dest ~/backup/my-photos
 
 This creates an exact copy that can be used for backup or migration.
 
-## 6. Compare Databases
+## 7. Compare Databases
 
 Verify that your backup matches the original:
 
@@ -123,7 +133,28 @@ psi compare --dest ~/backup/my-photos
 
 This uses the merkle tree to quickly identify any differences between databases.
 
-## 7. Launch the Web UI
+## 8. Repair Database Issues
+
+If files become corrupted or missing, you can repair them from a backup database:
+
+```bash
+# Repair corrupted files from a backup
+psi repair --source ~/backup/my-photos
+
+# Force full verification and repair
+psi repair --source ~/backup/my-photos --full
+
+```
+
+The repair command will:
+- Compare files between your database and the source backup
+- Restore any missing files from the backup
+- Replace corrupted files with clean versions from the backup
+- Verify file integrity after repair
+
+**Important**: Always create regular backups with `psi replicate` so you have a clean source to repair from.
+
+## 9. Launch the Web UI
 
 View and manage your media through a local version of the web interface:
 
@@ -132,6 +163,26 @@ psi ui
 ```
 
 The UI will automatically open in your default browser. Use `--no-open` to prevent auto-opening.
+
+## 10. Export Specific Assets
+
+Export individual assets from your database by their unique ID:
+
+```bash
+# Export original file
+psi export abc123-def4-5678-9012-345678901234 ./exported-photo.jpg
+
+# Export to directory (keeps original filename)  
+psi export abc123-def4-5678-9012-345678901234 ./exports/
+
+# Export web-optimized display version
+psi export abc123-def4-5678-9012-345678901234 ./output.jpg --type display
+
+# Export thumbnail version
+psi export abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
+```
+
+**Finding Asset IDs**: Asset IDs can be found through the web UI when viewing asset details, or through database queries.
 
 # Database Structure
 
@@ -165,6 +216,7 @@ To protect your media with encryption:
    ```bash
    psi add ~/new-photos/ --key ~/my-key.pem
    psi ui --key ~/my-key.pem
+   psi export abc123-def4-5678-9012-345678901234 ./output.jpg --key ~/my-key.pem
    ```
 
 3. Encrypt on replication:

@@ -201,6 +201,66 @@ psi verify --db ~/photos --output verification-report.json
 
 ---
 
+## `repair` - Database Repair
+**Purpose:** Repair database integrity by restoring corrupted or missing files from a source database. This command can fix issues detected by the verify command.
+
+**Usage:**
+```bash
+psi repair [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database to repair (defaults to current directory)
+- `--source <path>` - The source database directory to repair from (required)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-s, --source-meta <dir>` - Source metadata directory override
+- `--sk, --source-key <keyfile>` - Path to source encryption key file
+- `--full` - Force full verification (bypass cached hash optimization)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+# Repair corrupted files from a backup database
+psi repair --db ~/photos --source ~/backup/photos
+
+# Force full repair verification of all files
+psi repair --db ~/photos --source ~/backup/photos --full
+
+
+# Repair with encryption keys
+psi repair --db ~/photos --source ~/backup/photos --key target.key --source-key backup.key
+```
+
+**Repair Process:**
+The repair command will:
+1. **Compare files** between target and source databases
+2. **Detect missing files** and restore them from source
+3. **Identify corrupted files** (using hash comparison) and replace them
+4. **Verify repairs** by computing hashes of restored files
+5. **Update metadata** to reflect repaired state
+
+**Output Information:**
+- **Files processed** - Total number of files checked
+- **Unmodified** - Files that were already correct
+- **Modified** - Files that had metadata changes but correct content
+- **New** - Files found in target but not tracked in database
+- **Removed** - Files missing from target storage
+- **Repaired** - Files successfully restored from source
+- **Unrepaired** - Files that could not be repaired
+
+**Prerequisites:**
+- Source database must be accessible and contain the files to restore
+- Source database should be verified as intact before using for repair
+- Both databases should have compatible structure and metadata
+
+**Exit Codes:**
+- `0` - Repair completed successfully
+- `1` - Repair failed or had errors
+
+---
+
 ## `replicate` - Database Replication
 **Purpose:** Replicate an media file database from source to destination location with incremental sync capabilities.
 
@@ -296,6 +356,113 @@ For each file, displays:
 - **GPS coordinates** (if available)
 - **Frame rate** (for videos)
 - **Audio presence** (for videos)
+
+---
+
+## `export` - Export Asset by ID
+**Purpose:** Export a specific asset from the database by its unique ID to a specified path. Supports exporting original files, display versions, or thumbnails.
+
+**Usage:**
+```bash
+psi export <asset-id> <output-path> [options]
+```
+
+**Arguments:**
+- `<asset-id>` - The unique ID of the asset to export (required)
+- `<output-path>` - The path where the asset should be exported (required)
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-t, --type <type>` - Type of asset to export: `original`, `display`, or `thumb` (default: `original`)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Asset Types:**
+- **`original`** - The original uploaded file (default)
+- **`display`** - Web-optimized version for viewing
+- **`thumb`** - Thumbnail version for previews
+
+**Examples:**
+```bash
+# Export original asset to specific file
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exported-photo.jpg
+
+# Export original asset to directory (keeps original filename)
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exports/
+
+# Export display version
+psi export --db ~/photos xyz789-abc1-2345-6789-012345678901 ~/Downloads/my-photo.jpg --type display
+
+# Export thumbnail to directory (creates filename_thumb.jpg)
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
+
+# Export from encrypted database
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./output.jpg --key my-key.pem
+```
+
+**Output Behavior:**
+- **File destination:** If output path is a file, exports directly to that location
+- **Directory destination:** If output path is a directory:
+  - `original` type: Uses original filename
+  - `display`/`thumb` types: Adds suffix to filename (e.g., `photo_display.jpg`, `photo_thumb.jpg`)
+
+**Finding Asset IDs:**
+Asset IDs can be found through:
+- The web UI (in asset details)
+- Database queries via API
+- The `psi list` command
+
+**Exit Codes:**
+- `0` - Export completed successfully
+- `1` - Export failed (asset not found, storage error, etc.)
+
+---
+
+## `list` - List Database Files
+**Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
+
+**Usage:**
+```bash
+psi list [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--page-size <size>` - Number of files to display per page (default: 20)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi list --db .
+psi list --db ~/photos
+psi list --db ~/photos --page-size 10
+```
+
+**Interactive Controls:**
+- **Enter** - Show next page of results
+- **Escape** - Exit the list view
+- **Ctrl+C** - Exit the list view
+
+**Output Information:**
+For each file, displays:
+- **Asset ID** (for use with export and other commands)
+- **Original filename**
+- **Date taken** (from metadata, newest first)
+- **File size** (if available)
+- **Content type** (image/jpeg, video/mp4, etc.)
+- **Dimensions** (width × height for images/videos)
+- **Original path** (where the file was imported from)
+
+**Usage Notes:**
+- Files are automatically sorted by photo date in descending order (newest first)
+- Use the asset IDs shown in the output with the `psi export` command
+- Page size can be adjusted for better viewing on different terminal sizes
+- Works with encrypted databases when provided with the appropriate key
 
 ---
 
@@ -431,10 +598,12 @@ The CLI automatically checks for required tools (ImageMagick, FFmpeg) and prompt
 1. **Initialize a database:** `psi init --db ~/my-photos`
 2. **Add media files:** `psi add --db ~/my-photos ~/source-photos`
 3. **View database summary:** `psi summary --db ~/my-photos`
-4. **Verify database integrity:** `psi verify --db ~/my-photos`
-5. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos`
-6. **Configure cloud storage (optional):** `psi configure`
-7. **Start the web UI:** `psi ui --db ~/my-photos`
-8. **Analyze specific files:** `psi info photo.jpg`
+4. **List database contents:** `psi list --db ~/my-photos`
+5. **Verify database integrity:** `psi verify --db ~/my-photos`
+6. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos`
+7. **Configure cloud storage (optional):** `psi configure`
+8. **Start the web UI:** `psi ui --db ~/my-photos`
+9. **Analyze specific files:** `psi info photo.jpg`
+10. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/`
 
-This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis and web viewing.
+This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and web viewing.
