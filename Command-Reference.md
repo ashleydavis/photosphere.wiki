@@ -420,6 +420,68 @@ Asset IDs can be found through:
 
 ---
 
+## `remove` - Remove Asset by ID
+**Purpose:** Remove a specific asset from the database by its unique ID. This command deletes the asset files (original, display, thumbnail) from storage and marks them as deleted in the merkle tree.
+
+**Usage:**
+```bash
+psi remove <asset-id> [options]
+```
+
+**Arguments:**
+- `<asset-id>` - The unique ID of the asset to remove (required)
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+# Remove asset from database
+psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890
+
+# Remove asset from current directory database
+psi remove --db . f1e2d3c4-b5a6-7890-cdef-ab1234567890
+
+# Remove asset with verbose output
+psi remove --db ~/photos 12345678-9abc-def0-1234-567890abcdef --verbose
+
+# Remove asset from encrypted database
+psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890 --key my-key.pem
+```
+
+**What Gets Removed:**
+- **Original file** - The original uploaded asset
+- **Display file** - Web-optimized version (if exists)
+- **Thumbnail file** - Thumbnail version (if exists)
+- **Metadata file** - BSON metadata file
+- **Database entry** - Asset record from metadata collection
+
+**Merkle Tree Updates:**
+- All removed files are marked as deleted in the merkle tree
+- Tree integrity is maintained for verification and synchronization
+- Deleted entries remain in the tree for audit trail purposes
+
+**Finding Asset IDs:**
+Asset IDs can be found through:
+- The web UI (in asset details)
+- The `psi list` command
+- Database queries via API
+
+**Safety Notes:**
+- **Irreversible operation** - Removed assets cannot be recovered unless restored from backup
+- **No confirmation prompt** - The command executes immediately
+- **Backup recommended** - Consider using `psi replicate` to create backups before removal
+
+**Exit Codes:**
+- `0` - Removal completed successfully
+- `1` - Removal failed (asset not found, storage error, etc.)
+
+---
+
 ## `list` - List Database Files
 **Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
 
@@ -605,5 +667,6 @@ The CLI automatically checks for required tools (ImageMagick, FFmpeg) and prompt
 8. **Start the web UI:** `psi ui --db ~/my-photos`
 9. **Analyze specific files:** `psi info photo.jpg`
 10. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/`
+11. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>`
 
 This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and web viewing.
