@@ -11,12 +11,12 @@ These options are available for most commands:
 
 # Commands
 
-## `init` - Initialize Database
+## `init` (alias: `i`) - Initialize Database
 **Purpose:** Creates a new Photosphere media file database.
 
 **Usage:**
 ```bash
-psi init [options]
+psi init [options]  # or psi i [options]
 ```
 
 **Options:**
@@ -35,12 +35,12 @@ psi init --db ~/photos --generate-key --verbose
 
 ---
 
-## `add` - Add Media Files
+## `add` (alias: `a`) - Add Media Files
 **Purpose:** Add files and directories to the Photosphere media file database.
 
 **Usage:**
 ```bash
-psi add <files...> [options]
+psi add <files...> [options]  # or psi a <files...> [options]
 ```
 
 **Arguments:**
@@ -62,12 +62,12 @@ psi add --db . /path/to/photos --verbose
 
 ---
 
-## `check` - Check Media Files
+## `check` (alias: `chk`) - Check Media Files
 **Purpose:** Check which files have already been added to the media file database to avoid duplicates.
 
 **Usage:**
 ```bash
-psi check <files...> [options]
+psi check <files...> [options]  # or psi chk <files...> [options]
 ```
 
 **Arguments:**
@@ -121,12 +121,12 @@ psi ui --db ~/photos --no-open
 
 ---
 
-## `configure` - Configure Cloud Storage
+## `configure` (alias: `cfg`) - Configure Cloud Storage
 **Purpose:** Configure S3 credentials for cloud storage.
 
 **Usage:**
 ```bash
-psi configure [options]
+psi configure [options]  # or psi cfg [options]
 ```
 
 **Options:**
@@ -136,9 +136,9 @@ psi configure [options]
 
 **Examples:**
 ```bash
-psi configure
-psi configure --profile production
-psi configure --clear
+psi configure (or psi cfg)
+psi configure --profile production (or psi cfg --profile production)
+psi configure --clear (or psi cfg --clear)
 ```
 
 **Post-configuration usage:**
@@ -148,12 +148,12 @@ Once configured, you can use S3 storage paths like:
 
 ---
 
-## `summary` - Database Summary
+## `summary` (alias: `sum`) - Database Summary
 **Purpose:** Display a summary of the Photosphere media file database including total files, size, and tree hash.
 
 **Usage:**
 ```bash
-psi summary [options]
+psi summary [options]  # or psi sum [options]
 ```
 
 **Options:**
@@ -172,12 +172,12 @@ psi summary --db ~/photos --verbose
 
 ---
 
-## `verify` - Database Verification
+## `verify` (alias: `ver`) - Database Verification
 **Purpose:** Verify the integrity of the Photosphere media file database by checking file hashes against cached values.
 
 **Usage:**
 ```bash
-psi verify [options]
+psi verify [options]  # or psi ver [options]
 ```
 
 **Options:**
@@ -261,12 +261,12 @@ The repair command will:
 
 ---
 
-## `replicate` - Database Replication
+## `replicate` (alias: `rep`) - Database Replication
 **Purpose:** Replicate an media file database from source to destination location with incremental sync capabilities.
 
 **Usage:**
 ```bash
-psi replicate [options]
+psi replicate [options]  # or psi rep [options]
 ```
 
 **Options:**
@@ -295,12 +295,12 @@ psi replicate --db ~/photos --dest ~/backup --generate-key
 
 ---
 
-## `compare` - Database Comparison
+## `compare` (alias: `cmp`) - Database Comparison
 **Purpose:** Compare two media file databases by analyzing their Merkle trees to identify differences
 
 **Usage:**
 ```bash
-psi compare [options]
+psi compare [options]  # or psi cmp [options]
 ```
 
 **Options:**
@@ -325,12 +325,12 @@ psi compare --db ~/photos --dest ~/backup --output comparison-report.json
 
 ---
 
-## `info` - Analyze Media Files
+## `info` (alias: `inf`) - Analyze Media Files
 **Purpose:** Display detailed information about media files including EXIF data, metadata, and technical specifications.
 
 **Usage:**
 ```bash
-psi info <files...> [options]
+psi info <files...> [options]  # or psi inf <files...> [options]
 ```
 
 **Arguments:**
@@ -359,12 +359,12 @@ For each file, displays:
 
 ---
 
-## `export` - Export Asset by ID
+## `export` (alias: `exp`) - Export Asset by ID
 **Purpose:** Export a specific asset from the database by its unique ID to a specified path. Supports exporting original files, display versions, or thumbnails.
 
 **Usage:**
 ```bash
-psi export <asset-id> <output-path> [options]
+psi export <asset-id> <output-path> [options]  # or psi exp <asset-id> <output-path> [options]
 ```
 
 **Arguments:**
@@ -420,12 +420,12 @@ Asset IDs can be found through:
 
 ---
 
-## `remove` - Remove Asset by ID
+## `remove` (alias: `rm`) - Remove Asset by ID
 **Purpose:** Remove a specific asset from the database by its unique ID. This command deletes the asset files (original, display, thumbnail) from storage and marks them as deleted in the merkle tree.
 
 **Usage:**
 ```bash
-psi remove <asset-id> [options]
+psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
 ```
 
 **Arguments:**
@@ -482,12 +482,12 @@ Asset IDs can be found through:
 
 ---
 
-## `list` - List Database Files
+## `list` (alias: `ls`) - List Database Files
 **Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
 
 **Usage:**
 ```bash
-psi list [options]
+psi list [options]  # or psi ls [options]
 ```
 
 **Options:**
@@ -657,16 +657,16 @@ The CLI automatically checks for required tools (ImageMagick, FFmpeg) and prompt
 
 # Typical Workflow
 
-1. **Initialize a database:** `psi init --db ~/my-photos`
-2. **Add media files:** `psi add --db ~/my-photos ~/source-photos`
-3. **View database summary:** `psi summary --db ~/my-photos`
-4. **List database contents:** `psi list --db ~/my-photos`
-5. **Verify database integrity:** `psi verify --db ~/my-photos`
-6. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos`
-7. **Configure cloud storage (optional):** `psi configure`
+1. **Initialize a database:** `psi init --db ~/my-photos` (or `psi i --db ~/my-photos`)
+2. **Add media files:** `psi add --db ~/my-photos ~/source-photos` (or `psi a --db ~/my-photos ~/source-photos`)
+3. **View database summary:** `psi summary --db ~/my-photos` (or `psi sum --db ~/my-photos`)
+4. **List database contents:** `psi list --db ~/my-photos` (or `psi ls --db ~/my-photos`)
+5. **Verify database integrity:** `psi verify --db ~/my-photos` (or `psi ver --db ~/my-photos`)
+6. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos` (or `psi rep --db ~/my-photos --dest ~/backup/photos`)
+7. **Configure cloud storage (optional):** `psi configure` (or `psi cfg`)
 8. **Start the web UI:** `psi ui --db ~/my-photos`
-9. **Analyze specific files:** `psi info photo.jpg`
-10. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/`
-11. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>`
+9. **Analyze specific files:** `psi info photo.jpg` (or `psi inf photo.jpg`)
+10. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/` (or `psi exp --db ~/my-photos <asset-id> ./exports/`)
+11. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>` (or `psi rm --db ~/my-photos <asset-id>`)
 
 This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and web viewing.
