@@ -2,6 +2,12 @@
 
 Various notes on design descisions for Photosphere.
 
+## Testing
+
+### Deterministic code
+
+- I've made a big effort to make the code deterministic but have hit a wall that I don't think is worth working through. When `NODE_ENV` is set to `testing` UUIDs and dates are allocated deterministically which is a bit part of it. But running the smoke tests and having `psi` generate thumbnails works a little bit differently on each platform and produces different files and thus different databases hashes. It would be possible to mock things like thumbnails and make the smoke tests operate entirely the same (same database hash after every test) on each platform. But I'm not sure it's worth continuing to invest in deterministic code beyound the easiest stuff that I've already done.
+
 ## CLI design
 
 - I've decided to not have separate staging and commits. If this turns out to be useful in the future it won't be difficult to add. For now though I'm merging the indended `add`, `scan` and `commit` commands into just one `add` command that can directly add files and folders to Photosphere.
