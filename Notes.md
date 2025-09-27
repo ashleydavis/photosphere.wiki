@@ -41,7 +41,7 @@ Various notes on design descisions for Photosphere.
 
 - I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. server/ui and cli tool) from writing shared data at the same time and corrupting the database.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
-
+- Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
 
 ### Orphaned assets
 
