@@ -43,6 +43,13 @@ Various notes on design descisions for Photosphere.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
 - Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
 - I realized that only processes on the same machine need to use the write lock. For processes on differnent machines contributing to a shared database, they will have their own "pidgeon holes" for submitting database changes without conflict. Process on the same machine will however contribute changes to shared files and therefore need write locking. Because these processes are on the same machine they have access to the same filesystem, therefore write locking can always be done in the local file system (removing it from the database) and can be done in the Photosphere temporary directory. This means we don't have to polute the database with lock files and that even remote databases can have local files. This simplifies the code for the write locks and means that I don't have to get write locks working with cloud storage (AWS S3 supports conditional writes, Digital Ocean Spaces doesn't) and network storage (it could be difficult to enable write locking with network storage).
+- Each database has a "local identifier" that is used to create lock files for it in the Photosphere temporary directory. 
+- Some examples of local identifiers:
+    - /home/ash/my-db => fs/home/ash/my-db
+    - D:\something\my-db => fs/d/something/my-db
+    - s3:/bucket-name/path/my-db => s3/bucket-name/path/my-db
+- A temporary directory is created for each database, for example the database /home/ash/my-db has a temporary directory /tmp/photosphere/locks/fs/home/ash/my-db. Lock files for that database are written to this directory.
+
 
 ### Orphaned assets
 
