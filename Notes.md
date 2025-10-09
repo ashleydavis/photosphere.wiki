@@ -15,6 +15,10 @@ Various notes on design descisions for Photosphere.
 
 ## Database design
 
+### Protected files
+
+"Protected files" are those files that are protected from corruption by the merkle tree. These includes all media files and database blocks. It doesn't include anything under the `metadata/` directory as these files are generated from database blocks. Only protected files are replicated/synchronized, other files are generated on device.
+
 ### Database write lock
 
 - It might have been useful to create a write lock on a media file database to stop multiple processes (e.g. the Photosphere server and the Photosphere cli tool) from being able to write the database at the same time. I was considering this because the current implementation will cause all sorts of problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" would have fixed this to stop two or more processes from taking a lock and writing to the database at the same time. 
