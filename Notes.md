@@ -19,6 +19,12 @@ Various notes on design descisions for Photosphere.
 
 "Protected files" are those files that are protected from corruption by the merkle tree. These includes all media files and database blocks. It doesn't include anything under the `metadata/` directory as these files are generated from database blocks. Only protected files are replicated/synchronized, other files are generated on device.
 
+### Block graph
+
+- BSON database records and the sort indexes are constructed from the block graph, a graph of blocks where each block contains a series of key,value updates to make to the database. 
+- Because this is a graph it means that multiple devices can submit databases simultaneously. Traversing the block graph to build or update the database resolves conflicts automatically by ordering the updates chronologically.
+- It's a bit like a "block chain", but each block can build on multiple other blocks which is what makes it a graph rather than just a chain.
+
 ### Database write lock
 
 - It might have been useful to create a write lock on a media file database to stop multiple processes (e.g. the Photosphere server and the Photosphere cli tool) from being able to write the database at the same time. I was considering this because the current implementation will cause all sorts of problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" would have fixed this to stop two or more processes from taking a lock and writing to the database at the same time. 
@@ -53,7 +59,8 @@ Various notes on design descisions for Photosphere.
     - D:\something\my-db => fs/d/something/my-db
     - s3:/bucket-name/path/my-db => s3/bucket-name/path/my-db
 - A temporary directory is created for each database, for example the database /home/ash/my-db has a temporary directory /tmp/photosphere/locks/fs/home/ash/my-db. Lock files for that database are written to this directory.
-
+- It's a good idea to have only one write lock for writing to any files in the local database.
+    - If there were multiple write locks (on for each file we might want to write) it's going to be much more complex and much more likely to get race conditions and deadlocks between locks.
 
 ### Orphaned assets
 
