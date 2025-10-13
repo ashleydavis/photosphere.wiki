@@ -25,6 +25,10 @@ Various notes on design descisions for Photosphere.
 - Because this is a graph it means that multiple devices can submit databases simultaneously. Traversing the block graph to build or update the database resolves conflicts automatically by ordering the updates chronologically.
 - It's a bit like a "block chain", but each block can build on multiple other blocks which is what makes it a graph rather than just a chain.
 
+### Head hashes (head blocks)
+
+- The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the device-specific pidgeon hole for each device.
+
 ### Database write lock
 
 - It might have been useful to create a write lock on a media file database to stop multiple processes (e.g. the Photosphere server and the Photosphere cli tool) from being able to write the database at the same time. I was considering this because the current implementation will cause all sorts of problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" would have fixed this to stop two or more processes from taking a lock and writing to the database at the same time. 
