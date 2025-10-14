@@ -27,7 +27,8 @@ Various notes on design descisions for Photosphere.
 
 ### Head hashes (head blocks)
 
-- The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the device-specific pidgeon hole for each device.
+- The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the metadata/ for the local database.
+- The head hashes are only useful to record where the local database has been updated to, it's not necessary to push head hashes to remote databases.
 
 ### Database write lock
 
