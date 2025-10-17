@@ -52,13 +52,9 @@ Various notes on design descisions for Photosphere.
 - I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. server/ui and cli tool) from writing shared data at the same time and corrupting the database.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
 - Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
-- I realized that only processes on the same machine need to use the write lock. For processes on differnent machines contributing to a shared database, they will have their own "pidgeon holes" for submitting database changes without conflict. Process on the same machine will however contribute changes to shared files and therefore need write locking. Because these processes are on the same machine they have access to the same filesystem, therefore write locking can always be done in the local file system (removing it from the database) and can be done in the Photosphere temporary directory. This means we don't have to polute the database with lock files and that even remote databases can have local files. This simplifies the code for the write locks and means that I don't have to get write locks working with cloud storage (AWS S3 supports conditional writes, Digital Ocean Spaces doesn't) and network storage (it could be difficult to enable write locking with network storage).
-- Each database has a "local identifier" that is used to create lock files for it in the Photosphere temporary directory. 
-- Some examples of local identifiers:
-    - /home/ash/my-db => fs/home/ash/my-db
-    - D:\something\my-db => fs/d/something/my-db
-    - s3:/bucket-name/path/my-db => s3/bucket-name/path/my-db
-- A temporary directory is created for each database, for example the database /home/ash/my-db has a temporary directory /tmp/photosphere/locks/fs/home/ash/my-db. Lock files for that database are written to this directory.
+- I had a good idea that I've since abandoned. When I was experimenting with device-specific pidgeon holes there was no need to write lock access to a cloud/shared database. Because devices were submitting files to their own subdatabases there was no chance they could conflict and no need for a write lock. 
+    - With process on separate devices not able to conflict I only had to focus on processes on the same device and because they share a file system I was able to get away with implenting write locking in the local file system. It was nice to not have to worry about write locking in cloud storage.
+    - However, the device specific merkle trees made things to complicated and completely broke the ability to do a simple whole database upgrade. So I've stopped moving in that direction. So now I'm supporting write locking in both the file system and cloud storage.
 - It's a good idea to have only one write lock for writing to any files in the local database.
     - If there were multiple write locks (on for each file we might want to write) it's going to be much more complex and much more likely to get race conditions and deadlocks between locks.
 
@@ -71,4 +67,20 @@ Various notes on design descisions for Photosphere.
 ### Replicate vs sync
 
 - The `replicate` command is only for creating a new database backup. It can't update an existing backup because it will overwrite any changes that have been made in the backup (not that you should be editing a backup database, but you know mistakes happen and we don't want to every lose data by accident),.
-- The `sync` command will be for swapping differences between two databases. It's possible that it should support both "one way" and "bidirectional" sync to support various use cases..
+- The `sync` command will be for swapping differences between two databases. It's possible that it should support both "one way" and "bidirectional" sync to support various use cases.
+
+### Merkle tree
+
+- The merkle tree allows two database to be quickly compared for differences (no matter how many files) and is good for:
+    - Detecting corrupted or missing files.
+    - Knowing which files need to be sync'd.
+        - Two databases can be sync'd by exchanging files unilt we get the same root hash for both.
+- The merkle tree was originally packed into an array in memory, but it turned out that splitting the array and repacking it to add files in sorted order was very expensive. So I changed it so that the the merkle tree is stored in memory as nodes with left/right children. Inserting into the merkle tree in this format is a lot cheaper.
+- The merkle tree is now ordered alphabetically by file name. It used to be ordered by the order of files added to it with later files added to the end. The new ordered merkle tree has the following advantages:
+    - It's fast to find a file (using a binary search) without having to have the extra sorted array of node refs (which has since been removed).
+    - Every copy of the database will have an equivalent ordered database so we can easily compare node for node to find differences.
+- There is a single merkle tree for a whole database.
+    - I considered the idea of having device specific merkle trees (device specific "pidgeon holes" or sub databases). This would have made for less write locking as separate devices could contribute to a shared database without conflicting. 
+        - The problem is that it was making things too complicated (e.g. verify has to iterate all device specific merkle trees) and it fully broke the idea of being able to do a daatabase upgrade. Because each device could only access it's own merkle tree a database upgrade on a particular device could only upgrade that devices files. So there would have been no way to do a full database upgrade.
+        - I've abanndoned the device specific merlke trees in a favor of the original merkle tree, having a single tree just makes things so much simpler. 
+        - Now that multiple devices are accessing the same merkle tree in a shared database, write locking in the file system and in cloud storage is very important.
