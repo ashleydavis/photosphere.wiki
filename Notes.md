@@ -52,9 +52,6 @@ Various notes on design descisions for Photosphere.
 - I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. server/ui and cli tool) from writing shared data at the same time and corrupting the database.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
 - Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
-- I had a good idea that I've since abandoned. When I was experimenting with device-specific pidgeon holes there was no need to write lock access to a cloud/shared database. Because devices were submitting files to their own subdatabases there was no chance they could conflict and no need for a write lock. 
-    - With process on separate devices not able to conflict I only had to focus on processes on the same device and because they share a file system I was able to get away with implenting write locking in the local file system. It was nice to not have to worry about write locking in cloud storage.
-    - However, the device specific merkle trees made things to complicated and completely broke the ability to do a simple whole database upgrade. So I've stopped moving in that direction. So now I'm supporting write locking in both the file system and cloud storage.
 - It's a good idea to have only one write lock for writing to any files in the local database.
     - If there were multiple write locks (on for each file we might want to write) it's going to be much more complex and much more likely to get race conditions and deadlocks between locks.
 
@@ -80,7 +77,17 @@ Various notes on design descisions for Photosphere.
     - It's fast to find a file (using a binary search) without having to have the extra sorted array of node refs (which has since been removed).
     - Every copy of the database will have an equivalent ordered database so we can easily compare node for node to find differences.
 - There is a single merkle tree for a whole database.
-    - I considered the idea of having device specific merkle trees (device specific "pidgeon holes" or sub databases). This would have made for less write locking as separate devices could contribute to a shared database without conflicting. 
-        - The problem is that it was making things too complicated (e.g. verify has to iterate all device specific merkle trees) and it fully broke the idea of being able to do a daatabase upgrade. Because each device could only access it's own merkle tree a database upgrade on a particular device could only upgrade that devices files. So there would have been no way to do a full database upgrade.
-        - I've abanndoned the device specific merlke trees in a favor of the original merkle tree, having a single tree just makes things so much simpler. 
-        - Now that multiple devices are accessing the same merkle tree in a shared database, write locking in the file system and in cloud storage is very important.
+
+### Device specific pidgeon holes: idea rejected
+
+- I considered the idea of having device specific merkle trees (device specific "pidgeon holes" or sub databases). This would have made for less write locking as separate devices could contribute to a shared database without conflicting. 
+- The problems:
+    - It was making things too complicated (e.g. verify has to iterate all device specific merkle trees).
+    - It fully broke the idea of being able to do a daatabase upgrade. Because each device could only access it's own merkle tree a database upgrade on a particular device could only upgrade that devices files. So there would have been no way to do a full database upgrade.
+    - A database required a root hash for each subdatabase.
+- I've abanndoned the device specific merlke trees in a favor of the original merkle tree, having a single tree just makes things so much simpler. 
+- Now that multiple devices are accessing the same merkle tree in a shared database, write locking in the file system and in cloud storage is very important.
+- Now I have a one single root hash that describes an entire database.
+- When I was experimenting with device-specific pidgeon holes there was no need to write lock access to a cloud/shared database. Because devices were submitting files to their own subdatabases there was no chance they could conflict and no need for a write lock. 
+    - With process on separate devices not able to conflict I only had to focus on processes on the same device and because they share a file system I was able to get away with implenting write locking in the local file system. It was nice to not have to worry about write locking in cloud storage.
+    - However, the device specific merkle trees made things to complicated and completely broke the ability to do a simple whole database upgrade. So I've stopped moving in that direction. So now I'm supporting write locking in both the file system and cloud storage.
