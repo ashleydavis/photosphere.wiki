@@ -30,13 +30,6 @@ Various notes on design descisions for Photosphere.
 - The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the metadata/ for the local database.
 - The head hashes are only useful to record where the local database has been updated to, it's not necessary to push head hashes to remote databases.
 
-### Database write lock
-
-- It might have been useful to create a write lock on a media file database to stop multiple processes (e.g. the Photosphere server and the Photosphere cli tool) from being able to write the database at the same time. I was considering this because the current implementation will cause all sorts of problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" would have fixed this to stop two or more processes from taking a lock and writing to the database at the same time. 
-- However I've decided not to implement the locking mechanism because I think the future design of the system will make the lock less useful. If each process has its own "snapshot database" and they are synchronizing using a "synchronizing database" there will be much less need for locking.
-- Although now that I think about it, database locking might still be useful because it will always be possible to connect two process to a "snapshot database" by accident and allow the database to be corrupted. 
-- Not worth thinking about more at this point, but maybe in the future.
-
 ### Sort indexes
 
 - The sort index embeds entire records making it very fast to retreive the set of media files page by page in sorted order. It's fast to retreive sorted files, but it's a bit more expensive to update a record because it means copying all record data from the database shard and in all sort indexes, using a binary search to find the and update the record in each sort index. An alternative way to do this is just store the record id in the sorted index but this would mean an indirection that makes loading sorted records very expensive.
@@ -54,6 +47,8 @@ Various notes on design descisions for Photosphere.
 
 ### Write locking
 
+- Acquiring a write lock on a media file database prevents multiple processes from being able to write to a database at the same time. 
+- Not having a write locking mechansim can cause problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" stops two or more processes from writing to the database at the same time. 
 - I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. server/ui and cli tool) from writing shared data at the same time and corrupting the database.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
 - Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
