@@ -68,7 +68,7 @@ Various notes on design descisions for Photosphere.
 
 ### Merkle tree
 
-- The merkle tree allows two database to be quickly compared for differences (no matter how many files) and is good for:
+- The merkle tree allows two databases to be quickly compared for differences (no matter how many files) and is good for:
     - Detecting corrupted or missing files.
     - Knowing which files need to be sync'd.
         - Two databases can be sync'd by exchanging files unilt we get the same root hash for both.
@@ -76,7 +76,15 @@ Various notes on design descisions for Photosphere.
 - The merkle tree is now ordered alphabetically by file name. It used to be ordered by the order of files added to it with later files added to the end. The new ordered merkle tree has the following advantages:
     - It's fast to find a file (using a binary search) without having to have the extra sorted array of node refs (which has since been removed).
     - Every copy of the database will have an equivalent ordered database so we can easily compare node for node to find differences.
-- There is a single merkle tree for a whole database.
+- There is a single merkle tree for a whole database. Therefore write locking is important when updating a merkle tree whichever database it is in.
+- To be comparible, the merkle tree for a set of files needs to have the same structure regardless of the insertion order of leaf nodes. 
+    - This doesn't seem possible by rebalancing and the merkle tree must be rebuilt after inserting one or more files.
+    - This means we need two data structures:
+        1. An AVL btree that's fast to insert, can remain balanced or almost balanced, but the tree structure doesn't matter only that the files order ordered.
+        2. The actual merkle tree (tree of hashes) that is rebuilt from the btree when ever files are inserted. The merkle tree must have the same tree structure for the same set of files, no matter what order the files are added in.
+- To be integrable (from databases on different devices that have added different files to the merkle tree), the merkle tree must be ordered by file name in alphabetical order.
+- Replication needs to walk the source merkle tree and reproduce a new merkle tree that has the exact same structure. This is only possiole when the merkle tree is rebuilt from the btree.
+    - It's possible that we can optimize replication so that it doesn't actually rebuild the dest merkle tree until all files have been copied (or at least it only rebuilds it every 100 files or so).
 
 ### Proposed changes to merkle tree
 
