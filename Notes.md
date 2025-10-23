@@ -78,6 +78,20 @@ Various notes on design descisions for Photosphere.
     - Every copy of the database will have an equivalent ordered database so we can easily compare node for node to find differences.
 - There is a single merkle tree for a whole database.
 
+### Proposed changes to merkle tree
+
+- After rejecting the device-specific pidgeon holes idea which results in many merkle trees per database and lot of extra complexity, I realized that the merkle tree has to be sorted in the order of file names. This is because now we have only a single merkle tree that needs to integrate changes from multiple devices. The old regime of appending files to the end merkle tree doesn't work anymore and I need to keep the merkle tree leave nodes in order of files to get a consistent result when comparing merkle trees from different devices and when replicating a merkle tree (the replica needs to come out in the same structure as the original)! So that's the first thing the merkle tree needs to be order alphabetically by file name.
+- Unfortunately you can't build the same merkle tree with different insert orders and have it come out structurally the same. I tried various rebalancing techniques to ensure that every permutation of insert orders comes out with the same structured merkle tree, but this is very difficult, if not impossible to achieve.
+- I also realized the current approach of splice arrays to insert new elements is actually very expensive.
+- So some kind of tree for fast insertion is required.
+- So here is the proposed change that I have landed on:
+    - The tree.dat file contains both a balanced btree for sorted files and a merkle tree that is pretty much just hashes.
+    - The btree makes it fast to insert new files and it doesn't matter if the btree has the same structure from device to device because it's not used for comparisons.
+    - The merkle tree is then built from the btree and stored in tree.dat.
+    - The merkle tree must be rebuilt after every batch of insertions (multiple insertions can be batched to make it a bit faster).
+    - I've done performance tests and surprisingly it's very fast to rebuild a merkle tree, especially if the internal node hashes are cached and reused during the rebuild.
+
+
 ### Device specific pidgeon holes: idea rejected
 
 - I considered the idea of having device specific merkle trees (device specific "pidgeon holes" or sub databases). This would have made for less write locking as separate devices could contribute to a shared database without conflicting. 
