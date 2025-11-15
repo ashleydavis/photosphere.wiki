@@ -15,20 +15,19 @@ Various notes on design descisions for Photosphere.
 
 ## Database design
 
+### Database identity
+
+Each new database (created by the `init`) commmand has it's own identity represented by randomly allocated uuid. The database uuid is stored in the files merkle tree in `.db/tree.dat`.
+
+Creating a new database replica with the `replicate` command the new database inherits the database uuid of the source database. This is how we can know these two databases are related and have the same identity.
+
+Using `replicate` or `sync` between two existing databases requires that they have the same identity. You can't update or sync an existing replica when it is unrelated to the source database.
+
 ### Protected files
 
-"Protected files" are those files that are protected from corruption by the merkle tree. These includes all media files and database blocks. It doesn't include anything under the `metadata/` directory as these files are generated from database blocks. Only protected files are replicated/synchronized, other files are generated on device.
+"Protected files" are those files that are protected from corruption by a merkle tree. These includes all media files. BSON database files under the `metadata/` directory have their own merkle trees.
 
-### Block graph
-
-- BSON database records and the sort indexes are constructed from the block graph, a graph of blocks where each block contains a series of key,value updates to make to the database. 
-- Because this is a graph it means that multiple devices can submit databases simultaneously. Traversing the block graph to build or update the database resolves conflicts automatically by ordering the updates chronologically.
-- It's a bit like a "block chain", but each block can build on multiple other blocks which is what makes it a graph rather than just a chain.
-
-### Head hashes (head blocks)
-
-- The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the metadata/ for the local database.
-- The head hashes are only useful to record where the local database has been updated to, it's not necessary to push head hashes to remote databases.
+Only protected files are replicated/synchronized, other files are generated on device.
 
 ### Sort indexes
 
@@ -42,7 +41,9 @@ Various notes on design descisions for Photosphere.
 ### Hash cache removal
 
 - A v2 Photosphere database had two files, one for the merkle tree and the other for the hash cache. Both files redundantly included hashes for files in the database. The hash cache also included the size and date of each file in the database. I found an issue where the hash for a file was out of sync between the hash cache and the merkle tree. This made me think that there should be only one source of truth in the database for file hashes and because these hashes have to be in the merkle tree (it being the central data structure of the database). So the hash cache had to be removed to simplify and bullet proof the database design. This only required moving the file date into the merkle tree (for leaf nodes only) so it wasn't a big deal. The `psi upgrade` command takes care of the data rewrite and deletes the old hash cache file. 
-- I think earlier the hash cache was the write choice for fast mapping of file name to its precomputed hash, the hash caching being sorted and able to be binary searched. But since then the merkle tree was upgraded to include a sorted index on the merkle tree, so although the tree itself doesn't list files in sorted order (files appended to the tree in an order determined by the user) the sorted file data structure that is after the tree makes the tree indexed and provides fast mapping of file name to both its hash and its location in the merkle tree. This makes the fast lookup provided by the hash cache no longer useful.
+- I think earlier the hash cache was the write choice for fast mapping of file name to its precomputed hash, the hash caching being sorted and able to be binary searched. But since then the merkle tree was upgraded to include a sorted index on the merkle tree, so although the tree itself doesn't list files in sorted order (fil- Databases have multiple merkle trees.
+    - Show hashes in summary.
+es appended to the tree in an order determined by the user) the sorted file data structure that is after the tree makes the tree indexed and provides fast mapping of file name to both its hash and its location in the merkle tree. This makes the fast lookup provided by the hash cache no longer useful.
 - I have kept the local hash cache which has nothing to do with the database now. Its only purpose is to record hashes and provide fast lookup for local files that haven't yet been added to the database. This makes it extremely fast to subsquently validate and rehash a file that has been seen before (but not necessarily have been added to the database).
 
 ### Write locking
@@ -63,12 +64,13 @@ Various notes on design descisions for Photosphere.
 
 ### Replicate vs sync
 
-- The `replicate` command is only for creating a new database backup. It can't update an existing backup because it will overwrite any changes that have been made in the backup (not that you should be editing a backup database, but you know mistakes happen and we don't want to every lose data by accident),.
-- The `sync` command will be for swapping differences between two databases. It's possible that it should support both "one way" and "bidirectional" sync to support various use cases.
+- The `replicate` command is for creating or update a replica (backup) database. When updating an existing database, that database must have the same identity as the source database.
+- The `sync` command is for exchanging differences between two databases that have the same identity.
 
-### Merkle tree
+### Merkle trees
 
-- The merkle tree allows two databases to be quickly compared for differences (no matter how many files) and is good for:
+- Photosphere uses one merkle tree for protected files (`.db/tree.dat`) and multiple merkle trees for the BSON database (under the `metadata/` diretory).
+- A merkle tree allows two databases to be quickly compared for differences (no matter how many files) and is good for:
     - Detecting corrupted or missing files.
     - Knowing which files need to be sync'd.
         - Two databases can be sync'd by exchanging files unilt we get the same root hash for both.
@@ -99,8 +101,26 @@ Various notes on design descisions for Photosphere.
     - The merkle tree must be rebuilt after every batch of insertions (multiple insertions can be batched to make it a bit faster).
     - I've done performance tests and surprisingly it's very fast to rebuild a merkle tree, especially if the internal node hashes are cached and reused during the rebuild.
 
+## Aborted ideas
 
-### Device specific pidgeon holes: idea rejected
+### Block graph
+
+- Abandoned: Using merkle trees to sync the BSON database turned out to be way simpler than using a block graph.
+
+- BSON database records and the sort indexes are constructed from the block graph, a graph of blocks where each block contains a series of key,value updates to make to the database. 
+- Because this is a graph it means that multiple devices can submit databases simultaneously. Traversing the block graph to build or update the database resolves conflicts automatically by ordering the updates chronologically.
+- It's a bit like a "block chain", but each block can build on multiple other blocks which is what makes it a graph rather than just a chain.
+
+### Head hashes (head blocks)
+
+- Abandoned: Using merkle trees to sync the BSON database turned out to be way simpler than using a block graph.
+
+- The database records how many blocks from the block graph have been applied to the BSON database by recording the hashes of the latest blocks applied (head hashes) in the metadata/ for the local database.
+- The head hashes are only useful to record where the local database has been updated to, it's not necessary to push head hashes to remote databases.
+
+### Device specific pidgeon holes
+
+- Abandoned: To complex. Using a write lock to modify a remote database is much simpler.
 
 - I considered the idea of having device specific merkle trees (device specific "pidgeon holes" or sub databases). This would have made for less write locking as separate devices could contribute to a shared database without conflicting. 
 - The problems:
