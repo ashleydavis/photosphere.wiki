@@ -1,6 +1,6 @@
-# Photosphere Database Format
+# Photosphere Database Format (Legacy)
 
-This document describes the on-disk layout and binary formats used by the Photosphere media database.
+This document describes the **legacy** on-disk layout and binary formats used by the Photosphere media database. This is **database version 5**. The database version is stored in the **version field** of `.db/tree.dat`. For the current format (version 6), see [Database-Format.md](Database-Format.md). To migrate a version 5 database to version 6, use **`psi upgrade`**.
 
 **Important:** Do not modify database files manually. Use the Photosphere CLI (`psi`) for all operations.
 
