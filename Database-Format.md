@@ -149,11 +149,11 @@ Every serialized file (Merkle trees, BSON shards, sort index trees and pages, et
 **Layout (always used):**
 
 - `[4 bytes]` — Version (uint32 LE).
-- `[4 bytes]` — Type code (uint32 LE). Identifies the kind of file (e.g. files Merkle tree, BSON DB tree, collection shard, sort index tree, sort index page).
+- `[4 bytes]` — **Type code** (4-character ASCII, 32 bits). Identifies the kind of file. Each file kind has a distinct 4-byte ASCII code (e.g. `FTRE` = files Merkle tree, `BDBT` = BSON database tree, `SHAR` = collection shard, `COLT` = collection Merkle tree, `IDXT` = index B-tree metadata, `IDXP` = index leaf page). Stored in the same byte order as the rest of the file (e.g. little-endian as a uint32). Writers and readers use the same code for each kind. Readers use the type code to route to the correct deserializer or reject unknown types.
 - `[payload]` — Version- and type-specific payload.
 - `[32 bytes]` — SHA-256 checksum of the concatenation: version + type + payload.
 
-Primitives are little-endian (uint32, int32, uint64, int64); strings and buffers are length-prefixed; documents use BSON (lengths 32-bit where length-prefixed). Type codes are assigned centrally so that all readers can reject unknown types or route to the correct deserializer.
+Primitives are little-endian (uint32, int32, uint64, int64); strings and buffers are length-prefixed; documents use BSON (lengths 32-bit where length-prefixed).
 
 ---
 
@@ -250,14 +250,14 @@ The following changes are applied when converting a database from version 5 to v
 - **BSON database location:** Move the entire BSON tree from `metadata/` at the database root to `.db/bson/`. That is:
   - Move `metadata/db.dat` → `.db/bson/db.dat`
   - Create `.db/bson/collections/` and move collection data from `metadata/metadata/`: create `.db/bson/collections/metadata/shards/`, move shard files and `<shardId>.dat` into `shards/`, move `collection.dat` to `.db/bson/collections/metadata/collection.dat`.
-  - Create `.db/bson/indexes/` and move `metadata/sort_indexes/` (legacy name in v5) → `.db/bson/indexes/`
+  - Create `.db/bson/indexes/` and rebuild the sort index from the collection data (do **not** move `metadata/sort_indexes/`; delete and rebuild so no sort-index format conversion is needed).
   - Remove the now-empty `metadata/` directory.
 - **Files Merkle tree:** Already under `.db/files.dat`; no path change, but re-serialize using the new versioned format (version, type, checksum) and, if the DB is encrypted, wrap in the new encrypted file format (header + encrypted payload).
 
 ### 10.2 Serialized file format changes
 
 - **Versioned serialized files:** For every serialized file (Merkle trees, BSON shards, index trees and pages under `.db/bson/indexes/`):
-  - Add a **type** field (4 bytes, uint32 LE) after the version field. Assign and use a stable type code per kind of file.
+  - Add a **type** field (4 bytes: 4-character ASCII type code, 32 bits) after the version field. Use a distinct 4-character ASCII code per kind of file (e.g. FTRE, BDBT, SHAR, COLT, IDXT, IDXP).
   - Ensure a **checksum** is always present: 32 bytes SHA-256(version + type + payload) after the payload. Legacy files that were stored without checksum must be read with the legacy deserializer, then re-serialized with the new layout (version, type, payload, checksum).
 - **Legacy “no checksum” option:** No longer used. All new serialized files have a checksum.
 
@@ -273,11 +273,11 @@ The following changes are applied when converting a database from version 5 to v
 ### 10.4 New and optional data
 
 - **Origin / config:** If the database was replicated from another, create or update `.db/config.json` with an `origin` field set to the path (or URI) of the source database. If not replicated, `.db/config.json` may be omitted or may exist without an `origin` field. Other configuration can be added to this JSON file as needed.
-- **Type codes:** Maintain a central registry of type codes for all serialized file kinds (files Merkle tree, BSON db tree, collection shard, index tree, index leaf page, etc.) and use them consistently in both serialization and deserialization. Note: `.db/config.json` is plain JSON, not versioned serialized, so it does not use type codes.
+- **Type codes:** Use a **4-character ASCII code** (4 bytes, fits in 32 bits) per serialized file kind: e.g. `FTRE` (files Merkle tree), `BDBT` (BSON database tree), `SHAR` (collection shard), `COLT` (collection Merkle tree), `IDXT` (index B-tree metadata), `IDXP` (index leaf page). Use the same codes in writers and readers. Note: `.db/config.json` is plain JSON, not versioned serialized, so it does not use type codes.
 
 ### 10.5 Order of operations (high level)
 
-1. Create `.db/bson/`, `.db/bson/collections/`, and `.db/bson/indexes/`; move/copy all BSON data from `metadata/` to `.db/bson/` (db.dat at bson root; collection dirs under `collections/`, each with shards under `shards/` and `collection.dat` at collection root; index dirs under `indexes/`). Re-serialize each file to the new versioned format (version, type, payload, checksum) if not already.
+1. Create `.db/bson/`, `.db/bson/collections/`; move/copy db.dat and collection data from `metadata/` to `.db/bson/` (db.dat at bson root; collection dirs under `collections/`, each with shards under `shards/` and `collection.dat` at collection root). Do **not** move `metadata/sort_indexes/`; create `.db/bson/indexes/` and rebuild the sort index from the collection data. Re-serialize each moved file to the new versioned format (version, type, payload, checksum); index files are built in v6 and need no conversion.
 2. Re-serialize `.db/files.dat` to the new versioned format (version, type, payload, checksum), and set the database version in that file to **6**.
 3. If encryption is enabled, re-wrap every file (including under `.db/`) in the new encrypted format: clear header (version, encryption type, public key hash) + existing encrypted payload. Ensure `.db/` is no longer written in the clear.
 4. Optionally write or update `.db/config.json` with an `origin` field if the DB has a known replication source.
@@ -309,27 +309,31 @@ The **`psi upgrade`** command is the only `psi` command that runs against databa
    - Create the `.db/bson/` directory and the `.db/bson/collections/` subdirectory.
    - Move (or copy then delete) `metadata/db.dat` → `.db/bson/db.dat`.
    - For the collection: create `.db/bson/collections/metadata/shards/`; move shard files and `<shardId>.dat` from `metadata/metadata/` into `shards/`; move `metadata/metadata/collection.dat` → `.db/bson/collections/metadata/collection.dat`.
-   - Create `.db/bson/indexes/` and move `metadata/sort_indexes/` → `.db/bson/indexes/`.
-   - Remove the now-empty `metadata/` directory. All BSON data is now under `.db/bson/` (db.dat at root; collections under `.db/bson/collections/` with shards under `<collectionName>/shards/`; indexes under `.db/bson/indexes/`).
+   - Do **not** move `metadata/sort_indexes/`; the sort index will be deleted and rebuilt in the next step so nothing relating to the sort index format needs to be converted.
+   - Remove the now-empty `metadata/` directory.
 
-4. **Re-serialize all serialized files into the v6 format (version, type, checksum):**
-   - For every file under `.db/bson/` (db.dat at root; under `collections/<name>/shards/`: shard files and `<shardId>.dat`; at `collections/<name>/`: collection.dat; under `indexes/<collectionName>/<fieldName>_<direction>/`: index tree.dat and leaf page files): read with the legacy deserializer (no type field, optional checksum), then write using the new layout: 4 bytes version, 4 bytes type code, payload, 32 bytes SHA-256(version + type + payload). Use a stable type code per kind of file (see §10.4).
+4. **Delete and rebuild BSON sort index:** Create `.db/bson/indexes/` and rebuild the sort index(es) from the collection data (e.g. open the metadata collection at `.db/bson/collections/metadata/`, build the index into `.db/bson/indexes/<collectionName>/<fieldName>_<direction>/` using the v6 index writer). The old sort index is not converted; it is discarded and rebuilt, so no legacy index format handling is required.
+
+5. **Re-serialize all serialized files into the v6 format (version, type, checksum):**
+   - For every file under `.db/bson/` that was moved (db.dat at root; under `collections/<name>/shards/`: shard files and `<shardId>.dat`; at `collections/<name>/`: collection.dat): read with the legacy deserializer (no type field, optional checksum), then write using the new layout: 4 bytes version, 4 bytes type code (4-char ASCII), payload, 32 bytes SHA-256(version + type + payload). Use the 4-character ASCII type code for each file kind (see §10.4). Index files under `indexes/` were just built in v6 format and need no conversion.
    - Re-serialize `.db/files.dat` in the new format (version, type, payload, checksum). Set the **database version** in the saved tree to **6** (so the first 4 bytes of the serialized tree file, or the `version` property when written, are 6).
 
-5. **Encryption (when the database is encrypted):**
+6. **Encryption (when the database is encrypted):**
+   - Upgrade reads **unencrypted** data from the `.db/` directory during the conversion (in v5, `.db/tree.dat`, `.db/write.lock`, etc. are unencrypted). Only after moving and re-serializing does it apply v6 encryption.
    - Switch to a **single** storage backend for the whole database root (no separate unencrypted metadataStorage). All reads and writes for the rest of the upgrade must go through the encrypted backend.
+   - The **metadata** moved to `.db/bson/` must **maintain its encryption** (it was encrypted in v5; when written under `.db/bson/` for v6, it is written through the single encrypted backend). **All other files under `.db/`** (`.db/files.dat`, `.db/config.json`, `.db/write.lock`, etc.) were unencrypted in v5 and must be **encrypted** for v6.
    - For **every** file under the database root (asset, display, thumb, README, and the entire `.db/` tree including `.db/files.dat`, `.db/bson/**`, `.db/config.json`, `.db/write.lock`, `.db/encryption.pub`): ensure it is stored in the v6 encrypted format. That is: **clear header** (4 bytes format version, 1 byte encryption type code, 32 bytes SHA-256 of public key) followed by the existing encrypted payload (RSA-wrapped key + IV + AES-256-CBC ciphertext). Files that were previously unencrypted (e.g. under `.db/` in v5) must be encrypted and given this header; files that were already encrypted need the header prepended and the payload left as-is.
    - After this, the database has no mixed encrypted/unencrypted layout: all files are encrypted when a key is in use.
 
-6. **Origin / config (optional):** If the database has a known replication source (e.g. passed in or recorded elsewhere), create or update `.db/config.json` with an `origin` field set to the path (or URI) of that source. If not replicated, omit the file or leave it without an `origin` field.
+7. **Origin / config (optional):** If the database has a known replication source (e.g. passed in or recorded elsewhere), create or update `.db/config.json` with an `origin` field set to the path (or URI) of that source. If not replicated, omit the file or leave it without an `origin` field.
 
-7. **Rebuild BSON database Merkle tree:** Rebuild the BSON database Merkle tree (e.g. `buildDatabaseMerkleTree`) using the **new** BSON root `.db/bson/`, with collections under `.db/bson/collections/` and indexes under `.db/bson/indexes/` (not `metadata/` at database root). Save the result to `.db/bson/db.dat` in the v6 serialized format. If encryption is enabled, this write goes through the single encrypted storage backend.
+8. **Rebuild BSON database Merkle tree:** Rebuild the BSON database Merkle tree (e.g. `buildDatabaseMerkleTree`) using the **new** BSON root `.db/bson/`, with collections under `.db/bson/collections/` and indexes under `.db/bson/indexes/` (not `metadata/` at database root). Save the result to `.db/bson/db.dat` in the v6 serialized format. If encryption is enabled, this write goes through the single encrypted storage backend.
 
-8. **Update files Merkle tree metadata:** Set `databaseMetadata.filesImported` from the actual count of files under `asset/` (or equivalent). Ensure the tree’s `version` property is 6 before saving.
+9. **Update files Merkle tree metadata:** Set `databaseMetadata.filesImported` from the actual count of files under `asset/` (or equivalent). Ensure the tree’s `version` property is 6 before saving.
 
-9. **Save the files Merkle tree:** Write `.db/files.dat` in the v6 serialized format (version, type, payload, checksum), with version **6**. If encryption is enabled, write through the encrypted backend so `.db/files.dat` is stored in the v6 encrypted file format (clear header + encrypted payload).
+10. **Save the files Merkle tree:** Write `.db/files.dat` in the v6 serialized format (version, type, payload, checksum), with version **6**. If encryption is enabled, write through the encrypted backend so `.db/files.dat` is stored in the v6 encrypted file format (clear header + encrypted payload).
 
-10. **Release the write lock.**
+11. **Release the write lock.**
 
 After a successful run, the database version in `.db/files.dat` is 6, all BSON data lives under `.db/bson/` (db.dat, `collections/`, `indexes/`), all serialized files use version+type+checksum, and (when encryption is used) all files are encrypted with the v6 encrypted file header. Other `psi` commands can then operate on the database.
 
@@ -342,13 +346,13 @@ The following code changes allow the application to **load** (and, as needed, cr
 ### 11.1 Storage paths and BSON root
 
 - **BSON root:** Stop using a root-level `metadata/` directory for the BSON database. Use `.db/bson/` as the BSON storage root. Collection data lives under `.db/bson/collections/<collectionName>/` (shard files and shard Merkle trees under `<collectionName>/shards/`, collection Merkle tree `collection.dat` at collection root); index data lives under `.db/bson/indexes/<collectionName>/<fieldName>_<direction>/`. All call sites that open the BSON database, a collection, or an index should use the appropriate prefix (e.g. `.db/bson/` for the DB, `.db/bson/collections/metadata` for the metadata collection with shards at `metadata/shards/`, `.db/bson/indexes/metadata/hash_asc` for an index) instead of `metadata/` and `metadata/sort_indexes/`.
-- **Single storage backend:** When opening a database, pass a single storage instance that represents the database root. All paths (asset, display, thumb, `.db/bson/`, `.db/files.dat`, `.db/config.json`, etc.) are resolved under that root. Encryption, when enabled, applies to this single backend so that every file read/write goes through the same encrypted layer.
+- **Single storage backend:** When opening a database, pass a single storage instance that represents the database root. All paths (asset, display, thumb, `.db/bson/`, `.db/files.dat`, `.db/config.json`, etc.) are resolved under that root. Encryption, when enabled, applies to this single backend so that every file read/write goes through the same encrypted layer. The storage that serves `.db/` (often exposed as `metadataStorage` to commands) must have **encryption applied** for v6 and above when the database is encrypted—there is no separate unencrypted metadata storage for v6.
 
 ### 11.2 Versioned serialized format (version, type, checksum)
 
-- **Serialization layer:** Extend the serialization library (or the layer that writes Merkle trees, BSON shards, index tree and leaf page files under `.db/bson/indexes/`) so that every serialized file is written as: `[version (4)][type (4)][payload][checksum (32)]`. Add a **type code** parameter (or constant per call site) so each kind of file has a distinct type. On read, read version and type first; verify checksum after reading the payload; dispatch to the correct deserializer based on type (and version if needed).
+- **Serialization layer:** Extend the serialization library (or the layer that writes Merkle trees, BSON shards, index tree and leaf page files under `.db/bson/indexes/`) so that every serialized file is written as: `[version (4)][type (4)][payload][checksum (32)]`. The type is a **4-character ASCII code** (4 bytes, 32 bits) per file kind (e.g. FTRE, BDBT, SHAR, COLT, IDXT, IDXP). On read, read version and type first; verify checksum after reading the payload; dispatch to the correct deserializer based on type (and version if needed).
 - **Checksum:** Always compute and verify the SHA-256 checksum for serialized files. Remove or bypass the “no checksum” code path for the current format.
-- **Type registry:** Introduce a central registry of type codes (e.g. enum or constants) for: files Merkle tree, BSON database tree, collection shard, index tree, index leaf page, etc. Use the same codes in writers and readers. Config (`.db/config.json`) is JSON, not versioned serialized, so it does not use type codes.
+- **Type codes:** Use the same 4-character ASCII type codes in writers and readers (see §11.2). Config (`.db/config.json`) is JSON, not versioned serialized, so it does not use type codes.
 
 ### 11.3 Encryption
 
