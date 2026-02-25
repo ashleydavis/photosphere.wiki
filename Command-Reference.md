@@ -89,38 +89,6 @@ psi check --db ~/photos ~/Downloads/photos
 
 ---
 
-## `ui` - Start Web Interface
-**Purpose:** Starts the Photosphere web user interface to view, search, and edit photos and videos.
-
-**Usage:**
-```bash
-psi ui [options]
-```
-
-**Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `--no-open` - Disables opening the UI in the default browser
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-m, --meta <db-metadata-dir>` - The directory containing database metadata
-- `-y, --yes` - Non-interactive mode
-
-**Examples:**
-```bash
-psi ui --db .
-psi ui --db ~/photos
-psi ui --db ~/photos --no-open
-```
-
-**Behavior:**
-- Starts a web server on http://localhost:3000
-- Automatically opens the browser (unless `--no-open` is specified)
-- Runs in read-write mode with no authentication
-- Press Ctrl+C to stop the server
-
-**Note:** The CLI UI runs with no authentication. For Auth0-protected deployments, see [[Configuration-Auth0]].
-
----
-
 ## `configure` (alias: `cfg`) - Configure Cloud Storage
 **Purpose:** Configure S3 credentials for cloud storage.
 
@@ -143,8 +111,9 @@ psi configure --clear (or psi cfg --clear)
 
 **Post-configuration usage:**
 Once configured, you can use S3 storage paths like:
-- `psi ui s3:my-bucket/photos`
-- `psi ui s3:my-bucket/photos --profile production` (for non-default profiles)
+- `psi replicate --dest s3:my-bucket/photos`
+- `psi init --db s3:my-bucket/photos`
+- `psi add --db s3:my-bucket/photos ~/Pictures/` (for non-default profiles, add `--profile production`)
 
 ---
 
@@ -664,9 +633,8 @@ The CLI automatically checks for required tools (ImageMagick, FFmpeg) and prompt
 5. **Verify database integrity:** `psi verify --db ~/my-photos` (or `psi ver --db ~/my-photos`)
 6. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos` (or `psi rep --db ~/my-photos --dest ~/backup/photos`)
 7. **Configure cloud storage (optional):** `psi configure` (or `psi cfg`)
-8. **Start the web UI:** `psi ui --db ~/my-photos`
-9. **Analyze specific files:** `psi info photo.jpg` (or `psi inf photo.jpg`)
-10. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/` (or `psi exp --db ~/my-photos <asset-id> ./exports/`)
-11. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>` (or `psi rm --db ~/my-photos <asset-id>`)
+8. **Analyze specific files:** `psi info photo.jpg` (or `psi inf photo.jpg`)
+9. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/` (or `psi exp --db ~/my-photos <asset-id> ./exports/`)
+10. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>` (or `psi rm --db ~/my-photos <asset-id>`)
 
-This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and web viewing.
+This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and removal.

@@ -135,6 +135,5 @@ Common issues and solutions:
 
 ## Related Documentation
 
-- [[Configuration-Backend]] - Full backend configuration options
 - [[Configuration-CLI]] - CLI configuration details
 - [[Getting-Started]] - Getting started with Photosphere

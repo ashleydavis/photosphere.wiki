@@ -66,10 +66,7 @@ cd my-photos
 psi init
 ```
 
-With encryption:
-```bash
-psi init --key ~/my-key --generate-key
-```
+For encrypting your database, see [[Encryption]].
 
 ## 2. Add Media Files
 
@@ -111,7 +108,15 @@ Check that your files haven't been corrupted or modified:
 psi verify
 ```
 
-This compares file lengths, modification times and ultimately file hashes to detect any changes since the files were added.
+This is the quickest option: it checks file size and timestamp first, and only verifies file content (hashes) if those don't match the expected values.
+
+To rehash and compare every media file against its expected hash:
+
+```bash
+psi verify --full
+```
+
+This is the longest option: it reads each media file, rehashes the content, and compares against the expected hash for the valid version of the file.
 
 ## 6. Create a Backup
 
@@ -154,17 +159,7 @@ The repair command will:
 
 **Important**: Always create regular backups with `psi replicate` so you have a clean source to repair from.
 
-## 9. Launch the Web UI
-
-View and manage your media through a local version of the web interface:
-
-```bash
-psi ui
-```
-
-The UI will automatically open in your default browser. Use `--no-open` to prevent auto-opening.
-
-## 10. Export Specific Assets
+## 9. Export Specific Assets
 
 Export individual assets from your database by their unique ID:
 
@@ -182,105 +177,9 @@ psi export abc123-def4-5678-9012-345678901234 ./output.jpg --type display
 psi export abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
 ```
 
-**Finding Asset IDs**: Asset IDs can be found through the web UI when viewing asset details, or using `psi list`.
-
-# Database Structure
-
-Photosphere organizes your media into:
-
-- **Original files**: Full resolution originals
-- **Display versions**: Web-optimized versions
-- **Thumbnails**: Small preview images
-- **Metadata**: EXIF data, timestamps, and custom tags
-
-The database directory structure:
-```
-my-photos/
-├── .db/           # Database metadata
-├── assets/        # Original media files
-├── display/       # Optimized versions
-├── thumb/         # Thumbnails
-└── metadata/      # BSON metadata for media files.
-```
-
-# Encryption
-
-To protect your media with encryption:
-
-1. Generate a key on first init:
-   ```bash
-   psi init --key ~/my-key --generate-key
-   ```
-
-2. Use the same key for all operations:
-   ```bash
-   psi add ~/new-photos/ --key ~/my-key.pem
-   psi ui --key ~/my-key.pem
-   psi export abc123-def4-5678-9012-345678901234 ./output.jpg --key ~/my-key.pem
-   ```
-
-3. Encrypt on replication:
-   ```bash
-   psi replicate --key ~/my-key --generate-key --dest s3:my-bucket/my-photos
-   ```
-
-If you use encryption please don't lose your encryption key. If you lose it you lose access to your encrypted database.
-
-My advice: As soon as you generate a key store it safely in your password manager.
+**Finding Asset IDs**: Use `psi list` to see asset IDs.
 
 # Cloud Storage (S3)
 
-Photosphere supports S3-compatible storage for both local and cloud deployments. You can use AWS S3, DigitalOcean Spaces, MinIO, or any S3-compatible service.
-
-For detailed instructions on setting up Digital Ocean Spaces, see [[Configuration-Digital-Ocean-Spaces]].
-
-## Configuring S3 Credentials
-
-Use the `config` command to set up your AWS credentials and set your Google API key for reverse geocoding:
-
-```bash
-# Configure credentials
-psi config
-```
-
-You can also set AWS credentials using environment variables:
-
-```bash
-export AWS_ACCESS_KEY_ID=<your-access-key-id>
-export AWS_SECRET_ACCESS_KEY=<your-secret-key>
-export AWS_DEFAULT_REGION=us-east-1 # Set this to us-east-1 for Digital Ocean.
-export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # If using Digital Ocean, replace with the endpoint for your DO data center.
-```
-
-## Authentication Setup
-
-When running Photosphere as a server, you can configure Auth0 for user authentication. For detailed instructions on setting up Auth0 and configuring the necessary environment variables, see [[Configuration-Auth0]].
-
-## Using S3 Storage
-
-Once configured, you can use S3 paths directly in commands:
-
-```bash
-# Replicate a local database to S3
-psi replicate --db my-photos --dest s3:my-bucket/photos
-
-# Initialize an empty database in S3
-psi init --db s3:my-bucket/photos
-
-# Add files to S3-backed database
-psi add --db s3:my-bucket/photos ~/Pictures/*.jpg
-
-# Launch UI for S3 database
-psi ui --db s3:my-bucket/photos
-```
-
-## Clearing Configuration
-
-To remove all configuration files:
-
-```bash
-psi config --clear
-```
-
-This will prompt for confirmation before deleting all credential files.
+For setup and configuration of S3-compatible cloud storage (AWS S3, DigitalOcean Spaces, MinIO, credentials, and usage), see [[Configuration-Cloud-Storage]].
 

@@ -170,6 +170,4 @@ psi ui ~/my-photos
 # Next Steps
 
 - [[Getting-Started]] - Detailed guide for using Photosphere
-- [[Configuration-Backend]] - Configure the Photosphere backend
-- [[Configuration-Auth0]] - Set up Auth0 authentication for server deployments
 - [[Command-Reference]] - Complete list of CLI commands

@@ -1,9 +1,9 @@
 Photosphere is a cross-platform application for managing your database of digital media files (photos and videos). I like to think of it as the spiritual successor to [Picasa](https://en.wikipedia.org/wiki/Picasa) but with a UI more like modern Google Photos and backed by a Git-style database for immutable binary files like photos and videos that have editable metadata.
 
 Important features:
-- Local first so you own it and you control.
+- Local first so you own it and you control it.
 - Open source so you can understand what it does with your files.
-- Maintain data sovereignty: the storage and privacy of your files in under your control.
+- Maintain data sovereignty: the storage and privacy of your files are under your control.
 - Build a corruption resistant database of your digital media files.
 - Backup your database and keep your backup updated.
 - Detect and repair corrupt files.
