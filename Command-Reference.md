@@ -5,7 +5,7 @@ These options are available for most commands:
 
 - `--db <path>` - The directory that contains the media file database (defaults to current directory) 
 - `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-k, --key <keyfile>` - Path(s) to private key file(s) for encryption; comma-separated list (first key is the default/write key). Same for `--dest-key` and `--source-key` where used.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -277,6 +277,8 @@ psi compare [options]  # or psi cmp [options]
 - `--dest <path>` - Destination database directory (required)
 - `-s, --src-meta <dir>` - Source metadata directory override
 - `-d, --dest-meta <dir>` - Destination metadata directory override
+- `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
+- `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -291,6 +293,67 @@ psi compare --db ~/photos --dest ~/backup --output comparison-report.json
 
 **Exit Codes:**
 - `0` - Comparison completed successfully (regardless of differences found)
+
+---
+
+## `decrypt` - Decrypt Database in Place
+**Purpose:** Decrypt the database at `--db` in place. Reads the encrypted database, rewrites all files as plain, and removes `.db/encryption.pub`. There is no destination path.
+
+**Usage:**
+```bash
+psi decrypt [options]
+```
+
+**Options:**
+- `--db <path>` - Database directory to decrypt (defaults to current directory)
+- `-k, --key <keyfile>` - Key path(s) for reading the encrypted database; comma-separated list
+- `--sk, --source-key <keyfile>` - Additional source key path(s); merged with `--key`
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (required for scripted use)
+
+**Examples:**
+```bash
+psi decrypt --db ~/encrypted-photos --key my-photos.key --yes
+psi decrypt --db ~/encrypted --key key1.key,key2.key --yes
+```
+
+**Exit Codes:**
+- `0` - Decrypt completed successfully
+- `1` - Decrypt failed (missing key, I/O error, etc.)
+
+---
+
+## `encrypt` - Encrypt or Re-encrypt Database in Place
+**Purpose:** Encrypt or re-encrypt the database at `--db` in place. Use for: (1) plain database → encrypted, (2) re-encrypt an already encrypted database with a new key. If re-encrypting with the **same** key, the command exits early (nothing to do). The new public key is written to `.db/encryption.pub` only after the entire database has been re-encrypted. There is no destination path.
+
+**Usage:**
+```bash
+psi encrypt [options]
+```
+
+**Options:**
+- `--db <path>` - Database directory to encrypt or re-encrypt (defaults to current directory)
+- `-k, --key <keyfile>` - Destination key path(s); comma-separated; first key is the write key
+- `--sk, --source-key <keyfile>` - Source key path(s) when the database is already encrypted; comma-separated
+- `-g, --generate-key` - Generate destination key(s) if they don't exist (for plain→encrypted)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (required for scripted use)
+
+**Examples:**
+```bash
+# Plain database → encrypted (in place)
+psi encrypt --db ~/photos --key my.key --generate-key --yes
+
+# Re-encrypt with a new key (in place)
+psi encrypt --db ~/photos --key new.key --source-key old.key --yes
+
+# Same key: exits early, no changes
+psi encrypt --db ~/photos --key my.key --source-key my.key --yes
+```
+
+**Exit Codes:**
+- `0` - Encrypt completed successfully (or same key, nothing to do)
+- `1` - Encrypt failed (key mismatch, I/O error, etc.)
 
 ---
 

@@ -162,17 +162,24 @@ Primitives are little-endian (uint32, int32, uint64, int64); strings and buffers
 
 **Encrypted file format:**
 
-Each encrypted file consists of a **header** (unencrypted, so the app can identify format and key without decrypting), followed by the **encrypted payload**.
+Each encrypted file uses one of two formats:
 
-**Header:**
+- **Current format:** A fixed **header** (unencrypted), then the **encrypted payload**. The header lets the app identify the format and which key was used without decrypting.
+- **Legacy format:** No header; the file starts directly with the encrypted payload. Readers treat such files as encrypted with the **default** key (see [[Encryption]]).
 
-- `[4 bytes]` — Encrypted file format version (uint32 LE).
-- `[1 byH
-**Encrypted payload** (after the header):
+**Current-format header (44 bytes):**
 
-- Payload is encrypted with the same scheme as the legacy format: per-file RSA-encrypted AES-256 key, IV, then AES-256-CBC ciphertext. The **plaintext** that is encrypted is the full serialized content (e.g. the versioned serialized blob with version, type, payload, and checksum, or a raw media blob).
+- `[4 bytes]` — **Tag** (e.g. `PSEN`), 4-character ASCII. If the first 4 bytes are not this tag, the file is treated as legacy format.
+- `[4 bytes]` — **Format version** (uint32 LE).
+- `[4 bytes]` — **Encryption type** (4-character ASCII, e.g. `A2CB`).
+- `[32 bytes]` — **Key hash** (SHA-256 of the public key used to encrypt this file, for key lookup).
 
-So a reader can: (1) read the header to see format version, encryption type, and public-key hash; (2) select the correct private key (if any); (3) decrypt the payload; (4) if the payload is a serialized file, verify checksum and dispatch on type.
+**Encrypted payload:**
+
+- For **current format**, the payload immediately follows the 44-byte header. For **legacy format**, the payload starts at byte 0.
+- Payload layout is the same in both cases: **RSA-wrapped AES key** (512 bytes), **IV** (16 bytes), then **AES-256-CBC ciphertext**. The **plaintext** that is encrypted is the full serialized content (e.g. the versioned serialized blob with version, type, payload, and checksum, or a raw media blob).
+
+**Reading:** (1) If file length &lt; 4 bytes → error. (2) If first 4 bytes ≠ tag → legacy format: decrypt payload with the default key. (3) If first 4 bytes = tag: if length &lt; 44 → error; else read version, type, and 32-byte key hash; look up the private key by hash in the key map; decrypt the payload. (4) If the payload is a serialized file, verify checksum and dispatch on type.
 
 
 ## 6. Config (`.db/config.json`)
