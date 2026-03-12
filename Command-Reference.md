@@ -307,7 +307,6 @@ psi decrypt [options]
 **Options:**
 - `--db <path>` - Database directory to decrypt (defaults to current directory)
 - `-k, --key <keyfile>` - Key path(s) for reading the encrypted database; comma-separated list
-- `--sk, --source-key <keyfile>` - Additional source key path(s); merged with `--key`
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (required for scripted use)
 
@@ -324,7 +323,7 @@ psi decrypt --db ~/encrypted --key key1.key,key2.key --yes
 ---
 
 ## `encrypt` - Encrypt or Re-encrypt Database in Place
-**Purpose:** Encrypt or re-encrypt the database at `--db` in place. Use for: (1) plain database → encrypted, (2) re-encrypt an already encrypted database with a new key. If re-encrypting with the **same** key, the command exits early (nothing to do). The new public key is written to `.db/encryption.pub` only after the entire database has been re-encrypted. There is no destination path.
+**Purpose:** Encrypt or re-encrypt the database at `--db` in place. Use for: (1) plain database → encrypted, (2) re-encrypt an already encrypted database with a new default key, or (3) rewrite an already encrypted database with the same key list to convert files to the current format. The new public key is written to `.db/encryption.pub` only after the entire database has been re-encrypted. There is no destination path.
 
 **Usage:**
 ```bash
@@ -333,9 +332,8 @@ psi encrypt [options]
 
 **Options:**
 - `--db <path>` - Database directory to encrypt or re-encrypt (defaults to current directory)
-- `-k, --key <keyfile>` - Destination key path(s); comma-separated; first key is the write key
-- `--sk, --source-key <keyfile>` - Source key path(s) when the database is already encrypted; comma-separated
-- `-g, --generate-key` - Generate destination key(s) if they don't exist (for plain→encrypted)
+- `-k, --key <keyfile>` - Key path(s); comma-separated; first key is the default write key and legacy-read key, all keys are available for reading current-format files
+- `-g, --generate-key` - Generate key(s) if they don't exist
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (required for scripted use)
 
@@ -345,14 +343,14 @@ psi encrypt [options]
 psi encrypt --db ~/photos --key my.key --generate-key --yes
 
 # Re-encrypt with a new key (in place)
-psi encrypt --db ~/photos --key new.key --source-key old.key --yes
+psi encrypt --db ~/photos --key new.key,old.key --yes
 
-# Same key: exits early, no changes
-psi encrypt --db ~/photos --key my.key --source-key my.key --yes
+# Rewrite in place using the same key
+psi encrypt --db ~/photos --key my.key --yes
 ```
 
 **Exit Codes:**
-- `0` - Encrypt completed successfully (or same key, nothing to do)
+- `0` - Encrypt completed successfully
 - `1` - Encrypt failed (key mismatch, I/O error, etc.)
 
 ---

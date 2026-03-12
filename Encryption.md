@@ -19,7 +19,7 @@ New writes always use the new format. Reading supports both formats so existing 
 
 ## Multiple keys (key map)
 
-Commands that accept `--key`, `--dest-key`, or `--source-key` accept a **comma-separated list** of key file paths. These are merged into a single **key map**:
+Commands that accept `--key` or `--dest-key` accept a **comma-separated list** of key file paths. These are merged into a single **key map**:
 
 - The **first** key in the list is the default key (used for writing and for reading legacy-format files).
 - Every key is also registered under the SHA-256 hash of its public key, so files encrypted with different keys in the same database can be decrypted as long as you provide all the relevant keys.
@@ -66,22 +66,22 @@ psi replicate --db ~/photos --dest s3:my-bucket/my-photos --dest-key backup.key 
 
 `psi encrypt` transforms the database **in place** at `--db` (there is no destination path). Use it to:
 
-- **Plain → encrypted:** Turn a plain database into an encrypted one. Use `--key` (and optionally `--generate-key`). Omit `--source-key`.
-- **Re-encrypt with a new key:** The database is already encrypted; you want to re-encrypt everything with a different key. Use `--key` for the new key and `--source-key` for the key(s) that can read the current database. The new public key is written to `.db/encryption.pub` **only after** the entire database has been re-encrypted.
-- **Same key:** If you run encrypt with the same key as the source (e.g. `--key my.key --source-key my.key`), the command exits early—nothing to do. The database is already encrypted with that key.
+- **Plain → encrypted:** Turn a plain database into an encrypted one. Use `--key` (and optionally `--generate-key`).
+- **Re-encrypt with a new key:** The database is already encrypted; put the new default key first in `--key`, followed by any existing keys needed to read the current database. The new public key is written to `.db/encryption.pub` **only after** the entire database has been re-encrypted.
+- **Same key / format conversion:** You can also run `psi encrypt` with the same key to rewrite older encrypted files into the current format.
 
 ```bash
 # Plain → encrypted (in place)
 psi encrypt --db ~/photos --key my-photos.key --generate-key --yes
 
 # Re-encrypt with a new key (in place)
-psi encrypt --db ~/photos --key new.key --source-key old.key --yes
+psi encrypt --db ~/photos --key new.key,old.key --yes
 
-# Same key: exits early, no changes
-psi encrypt --db ~/photos --key my.key --source-key my.key --yes
+# Rewrite using the same key (for example, to convert to the current format)
+psi encrypt --db ~/photos --key my.key --yes
 ```
 
-Options: `--db`, `--key` (destination key(s), comma-separated), `--source-key` (source key(s) when the database is already encrypted), `--generate-key`, `--yes`. No `--dest`.
+Options: `--db`, `--key` (comma-separated key list; first key is the write/default key), `--generate-key`, `--yes`. No `--dest`.
 
 ### 5. Decrypt in place (`psi decrypt`)
 
@@ -91,7 +91,7 @@ To make an encrypted database **plain in place** (remove encryption from the dat
 psi decrypt --db ~/encrypted-photos --key my-photos.key --yes
 ```
 
-All files are rewritten as plain; `.db/encryption.pub` is removed. Use `--key` (and optionally `--source-key`) to supply the key(s) needed to read the encrypted database. There is no destination path; the database at `--db` is decrypted in place.
+All files are rewritten as plain; `.db/encryption.pub` is removed. Use `--key` to supply the key(s) needed to read the encrypted database. There is no destination path; the database at `--db` is decrypted in place.
 
 ## Key file locations
 
