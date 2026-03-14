@@ -21,7 +21,7 @@ A database is a single root directory. All paths below are relative to that root
 
 The directories `asset`, `display` and `thumb`) contain media files (photos and videos). The `.db/` directory contains data to verify the database and the metadata for media files.
 
-When the database is encrypted - it means all files under the database root are are stored in the **encrypted file format** (see §5).
+When the database is encrypted — all files under the database root are stored in the **encrypted file format** (see §5).
 
 #### Example database structure
 
@@ -67,7 +67,7 @@ The `.db/` directory contains all control and structured data: the BSON database
 | Path | Description |
 |------|-------------|
 | `.db/bson/` | **BSON database root** — all structured metadata and indexes (see §3). |
-| `.db/files.dat` | **Files Merkle tree** — hashes of asset/display/thumb files; Used to verify the integrity of files and compare databases. |
+| `.db/files.dat` | **Files Merkle tree** — For each file under `asset/`, `display/`, and `thumb/` only (the tree does not include an entry for itself or other `.db/` files), stores **hash**, **length**, and **lastModified** of the **logical** (plain/decrypted) content. Used to verify integrity and compare databases; plain and encrypted databases with the same content compare equal. |
 | `.db/config.json` | **Configuration file** — JSON object with an `origin` field (path to the database this copy was replicated from) and room for other settings (see §6). Used for sync, repair, and fulfilling missing files. |
 | `.db/write.lock` | Write lock (when held). |
 | `.db/encryption.pub` | Optional marker: copy of the public key used for encryption (enables “this DB is encrypted” detection). |
