@@ -181,6 +181,8 @@ Each encrypted file uses one of two formats:
 
 **Reading:** (1) If file length &lt; 4 bytes → error. (2) If first 4 bytes ≠ tag → legacy format: decrypt payload with the default key. (3) If first 4 bytes = tag: if length &lt; 44 → error; else read version, type, and 32-byte key hash; look up the private key by hash in the key map; decrypt the payload. (4) If the payload is a serialized file, verify checksum and dispatch on type.
 
+**Raw storage:** When the application needs to inspect the on-disk bytes of a file *before* decryption — for example, to read the encryption header to determine which key was used — it uses a **raw storage** instance. Raw storage is a storage object created *without* an encryption layer: it returns the exact bytes stored on disk, including any encryption header. This is in contrast to the normal (encrypted) storage instance, which transparently decrypts file content on read. Raw storage is used exclusively for header inspection and must never be used to read or interpret file payloads that require decryption.
+
 
 ## 6. Config (`.db/config.json`)
 
