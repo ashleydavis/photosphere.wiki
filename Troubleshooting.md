@@ -17,3 +17,12 @@ For more detailed usage instructions, see the [Getting Started Guide](Getting-St
 - Make sure you have write permissions to the database directory
 - Run with `sudo` only if absolutely necessary
 
+## Bun segmentation fault
+If running `psi` triggers a "Bun segmentation fault", it can be caused by using too many workers. Try limiting parallelism by setting workers to one:
+
+```bash
+psi <command> --workers=1
+```
+
+Replace `<command>` with the command you were running (e.g. `add`, `check`, `index`, etc.).
+
