@@ -130,7 +130,7 @@ This creates an exact copy that can be used for backup or migration.
 
 ## 7. Compare Databases
 
-Verify that your backup matches the original:
+Verify that your local database matches the replica:
 
 ```bash
 psi compare --dest ~/backup/my-photos

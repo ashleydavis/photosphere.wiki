@@ -56,7 +56,7 @@ DATABASE_CONNECTION=s3:your-space-name/database
 # AWS/S3 Credentials (works with Digital Ocean Spaces)
 AWS_ACCESS_KEY_ID=your-spaces-access-key
 AWS_SECRET_ACCESS_KEY=your-spaces-secret-key
-AWS_DEFAULT_REGION=us-east-1  # Always use us-east-1 for Digital Ocean
+AWS_REGION=us-east-1 # Always use us-east-1 for Digital Ocean
 AWS_ENDPOINT=https://nyc3.digitaloceanspaces.com  # Replace nyc3 with your region
 ```
 
@@ -69,7 +69,7 @@ You can configure the CLI in two ways:
 ```bash
 export AWS_ACCESS_KEY_ID=your-spaces-access-key
 export AWS_SECRET_ACCESS_KEY=your-spaces-secret-key
-export AWS_DEFAULT_REGION=us-east-1
+export AWS_REGION=us-east-1 # Always use us-east-1 for Digital Ocean
 export AWS_ENDPOINT=https://nyc3.digitaloceanspaces.com
 ```
 
@@ -83,7 +83,7 @@ psi config
 Or manually edit `~/.config/photosphere/photosphere.conf`:
 ```ini
 [s3]
-region=us-east-1
+region=us-east-1 # Always use us-east-1 for Digital Ocean
 accessKeyId=your-spaces-access-key
 secretAccessKey=your-spaces-secret-key
 endpoint=https://nyc3.digitaloceanspaces.com

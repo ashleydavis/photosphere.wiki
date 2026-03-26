@@ -18,7 +18,7 @@ You can also set AWS credentials using environment variables:
 ```bash
 export AWS_ACCESS_KEY_ID=<your-access-key-id>
 export AWS_SECRET_ACCESS_KEY=<your-secret-key>
-export AWS_DEFAULT_REGION=us-east-1 # Set this to us-east-1 for Digital Ocean.
+export AWS_REGION=us-east-1 # Set this to us-east-1 for Digital Ocean.
 export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # If using Digital Ocean, replace with the endpoint for your DO data center.
 ```
 

@@ -10,11 +10,21 @@ Important features:
 - Securely encrypt files that you store in the cloud vendor or your choice.
 - Use the GUI to search, view and edit your photos and videos.
 
+Photosphere is a local-first application available as:
+- A CLI tool (build and manage databases from the command line).
+- A desktop application (Electron-based app for Windows, macOS, and Linux - COMING SOON).
+- A mobile application (Android and iOS apps - COMING SOON).
+
+Note: The self-hosted server option has been discontinued for now, but may be reinstated later if there's demand for it.
+
+Early development of Photosphere was covered in the book [The Feedback-Driven Developer](https://tfdd.codecapers.com.au/).
+
 ## Quick Links
 
 - **Source Code**: [Photosphere GitHub Repository](https://github.com/ashleydavis/photosphere)
 - **Releases**: [Latest Photosphere releases](https://github.com/ashleydavis/photosphere/releases)
 - **Getting Started**: [[Getting Started]]
+- **Installation**: [[Installation]]
 
 
 ## Dependencies
@@ -23,4 +33,3 @@ Photosphere depends on the following software:
 - **ImageMagick** - for image processing and manipulation
 - **FFmpeg** - for video processing and encoding
 
-Please refer to the [[Installation]] for detailed setup instructions.

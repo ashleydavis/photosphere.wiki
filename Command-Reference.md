@@ -1,39 +1,15 @@
-The Photosphere CLI (`psi`) is a command-line tool for managing your media file database. 
+The Photosphere CLI (`psi`) is a command-line tool for managing your media file database.
 
 # Global Options
 These options are available for most commands:
 
-- `--db <path>` - The directory that contains the media file database (defaults to current directory) 
+- `--db <path>` - The directory that contains the media file database (defaults to current directory)
 - `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path(s) to private key file(s) for encryption; comma-separated list (first key is the default/write key). Same for `--dest-key` and `--source-key` where used.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
 # Commands
-
-## `init` (alias: `i`) - Initialize Database
-**Purpose:** Creates a new Photosphere media file database.
-
-**Usage:**
-```bash
-psi init [options]  # or psi i [options]
-```
-
-**Options:**
-- `--db <path>` - The directory that will contain the media file database (defaults to current directory)
-- `-g, --generate-key` - Generate encryption keys if they don't exist
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-
-**Example:**
-```bash
-psi init --db ~/photos
-psi init --db ~/photos --generate-key --verbose
-```
-
----
 
 ## `add` (alias: `a`) - Add Media Files
 **Purpose:** Add files and directories to the Photosphere media file database.
@@ -58,6 +34,27 @@ psi add <files...> [options]  # or psi a <files...> [options]
 psi add --db ~/photos ~/my-photos
 psi add --db ~/photos ~/vacation-pics ~/family-photos
 psi add --db . /path/to/photos --verbose
+```
+
+---
+
+## `bug-report` - Generate Bug Report
+**Purpose:** Generate a bug report for GitHub with system information and logs.
+
+**Usage:**
+```bash
+psi bug-report [options]
+```
+
+**Options:**
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+- `--no-browser` - Don't open the browser automatically
+
+**Examples:**
+```bash
+psi bug-report
+psi bug-report --no-browser
 ```
 
 ---
@@ -89,6 +86,38 @@ psi check --db ~/photos ~/Downloads/photos
 
 ---
 
+## `compare` (alias: `cmp`) - Database Comparison
+**Purpose:** Compare two media file databases by analyzing their Merkle trees to identify differences
+
+**Usage:**
+```bash
+psi compare [options]  # or psi cmp [options]
+```
+
+**Options:**
+- `--db <path>` - Source database directory (required)
+- `--dest <path>` - Destination database directory (required)
+- `-s, --src-meta <dir>` - Source metadata directory override
+- `-d, --dest-meta <dir>` - Destination metadata directory override
+- `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
+- `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi compare --db ~/photos --dest ~/backup/photos
+psi compare --db ~/photos --dest s3:backup-bucket/photos
+psi compare --db s3:source-bucket/photos --dest ~/local-copy
+psi compare --db ~/photos --dest ~/backup --sk source.key --dk backup.key
+psi compare --db ~/photos --dest ~/backup --output comparison-report.json
+```
+
+**Exit Codes:**
+- `0` - Comparison completed successfully (regardless of differences found)
+
+---
+
 ## `configure` (alias: `cfg`) - Configure Cloud Storage
 **Purpose:** Configure S3 credentials for cloud storage.
 
@@ -117,12 +146,37 @@ Once configured, you can use S3 storage paths like:
 
 ---
 
-## `summary` (alias: `sum`) - Database Summary
-**Purpose:** Display a summary of the Photosphere media file database including total files, size, and tree hash.
+## `database-id` - Show Database ID
+**Purpose:** Print the unique UUID of the database. Each database is assigned a UUID when initialised; this ID is stored in the merkle tree and can be used to distinguish databases from one another.
 
 **Usage:**
 ```bash
-psi summary [options]  # or psi sum [options]
+psi database-id [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi database-id --db ~/photos
+psi database-id --db .
+```
+
+**Output:**
+Prints the database UUID to stdout.
+
+---
+
+## `debug hash-cache` - Display Hash Cache Information
+**Purpose:** Display information about the local and database hash caches for debugging purposes.
+
+**Usage:**
+```bash
+psi debug hash-cache [options]
 ```
 
 **Options:**
@@ -131,27 +185,27 @@ psi summary [options]  # or psi sum [options]
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+- `-t, --type <type>` - Cache type to display: 'local', 'database', or 'both' (default: 'both')
 
 **Examples:**
 ```bash
-psi summary --db .
-psi summary --db ~/photos
-psi summary --db ~/photos --verbose
+psi debug hash-cache --db .
+psi debug hash-cache --db . -t local
+psi debug hash-cache --db ~/photos -t database
 ```
 
 ---
 
-## `verify` (alias: `ver`) - Database Verification
-**Purpose:** Verify the integrity of the Photosphere media file database by checking file hashes against cached values.
+## `debug merkle-tree` - Visualize Merkle Tree
+**Purpose:** Visualize the merkle tree structure of the media file database for debugging purposes.
 
 **Usage:**
 ```bash
-psi verify [options]  # or psi ver [options]
+psi debug merkle-tree [options]
 ```
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `--full` - Force full verification (bypass cached hash optimization)
 - `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
@@ -159,14 +213,369 @@ psi verify [options]  # or psi ver [options]
 
 **Examples:**
 ```bash
-psi verify --db .
-psi verify --db ~/photos
-psi verify --db ~/photos --full
-psi verify --db ~/photos --output verification-report.json
+psi debug merkle-tree --db .
+psi debug merkle-tree --db ~/photos
 ```
+
+---
+
+## `decrypt` - Decrypt Database in Place
+**Purpose:** Decrypt the database at `--db` in place. Reads the encrypted database, rewrites all files as plain, and removes `.db/encryption.pub`. There is no destination path.
+
+**Usage:**
+```bash
+psi decrypt [options]
+```
+
+**Options:**
+- `--db <path>` - Database directory to decrypt (defaults to current directory)
+- `-k, --key <keyfile>` - Key path(s) for reading the encrypted database; comma-separated list
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (required for scripted use)
+
+**Examples:**
+```bash
+psi decrypt --db ~/encrypted-photos --key my-photos.key --yes
+psi decrypt --db ~/encrypted --key key1.key,key2.key --yes
+```
+
 **Exit Codes:**
-- `0` - Verification completed successfully
-- `1` - Verification failed or errors encountered
+- `0` - Decrypt completed successfully
+- `1` - Decrypt failed (missing key, I/O error, etc.)
+
+---
+
+## `encrypt` - Encrypt or Re-encrypt Database in Place
+**Purpose:** Encrypt or re-encrypt the database at `--db` in place. Use for: (1) plain database → encrypted, (2) re-encrypt an already encrypted database with a new default key, or (3) rewrite an already encrypted database with the same key list to convert files to the current format. The new public key is written to `.db/encryption.pub` only after the entire database has been re-encrypted. There is no destination path.
+
+**Usage:**
+```bash
+psi encrypt [options]
+```
+
+**Options:**
+- `--db <path>` - Database directory to encrypt or re-encrypt (defaults to current directory)
+- `-k, --key <keyfile>` - Key path(s); comma-separated; first key is the default write key and legacy-read key, all keys are available for reading current-format files
+- `-g, --generate-key` - Generate key(s) if they don't exist
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (required for scripted use)
+
+**Examples:**
+```bash
+# Plain database → encrypted (in place)
+psi encrypt --db ~/photos --key my.key --generate-key --yes
+
+# Re-encrypt with a new key (in place)
+psi encrypt --db ~/photos --key new.key,old.key --yes
+
+# Rewrite in place using the same key
+psi encrypt --db ~/photos --key my.key --yes
+```
+
+**Exit Codes:**
+- `0` - Encrypt completed successfully
+- `1` - Encrypt failed (key mismatch, I/O error, etc.)
+
+---
+
+## `examples` - Show Usage Examples
+**Purpose:** Display usage examples for all CLI commands categorized by command type.
+
+**Usage:**
+```bash
+psi examples [options]
+```
+
+**Options:**
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi examples
+```
+
+---
+
+## `export` (alias: `exp`) - Export Asset by ID
+**Purpose:** Export a specific asset from the database by its unique ID to a specified path. Supports exporting original files, display versions, or thumbnails.
+
+**Usage:**
+```bash
+psi export <asset-id> <output-path> [options]  # or psi exp <asset-id> <output-path> [options]
+```
+
+**Arguments:**
+- `<asset-id>` - The unique ID of the asset to export (required)
+- `<output-path>` - The path where the asset should be exported (required)
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-t, --type <type>` - Type of asset to export: `original`, `display`, or `thumb` (default: `original`)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Asset Types:**
+- **`original`** - The original uploaded file (default)
+- **`display`** - Web-optimized version for viewing
+- **`thumb`** - Thumbnail version for previews
+
+**Examples:**
+```bash
+# Export original asset to specific file
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exported-photo.jpg
+
+# Export original asset to directory (keeps original filename)
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exports/
+
+# Export display version
+psi export --db ~/photos xyz789-abc1-2345-6789-012345678901 ~/Downloads/my-photo.jpg --type display
+
+# Export thumbnail to directory (creates filename_thumb.jpg)
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
+
+# Export from encrypted database
+psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./output.jpg --key my-key.pem
+```
+
+**Output Behavior:**
+- **File destination:** If output path is a file, exports directly to that location
+- **Directory destination:** If output path is a directory:
+  - `original` type: Uses original filename
+  - `display`/`thumb` types: Adds suffix to filename (e.g., `photo_display.jpg`, `photo_thumb.jpg`)
+
+**Finding Asset IDs:**
+Asset IDs can be found through:
+- The web UI (in asset details)
+- Database queries via API
+- The `psi list` command
+
+**Exit Codes:**
+- `0` - Export completed successfully
+- `1` - Export failed (asset not found, storage error, etc.)
+
+---
+
+## `hash` - Compute File Hash
+**Purpose:** Compute the hash of a file using the same algorithm as the database. Useful for verifying file integrity or checking whether a file matches a known hash value.
+
+**Usage:**
+```bash
+psi hash <file-path> [options]
+```
+
+**Arguments:**
+- `<file-path>` - Path to the file to hash (supports local filesystem, `s3:` URIs, and encrypted storage)
+
+**Options:**
+- `-k, --key <keyfile>` - Path to the private key file for encrypted storage
+- `-v, --verbose` - Enables verbose logging (shows storage type and normalized path)
+- `-y, --yes` - Non-interactive mode
+
+**Examples:**
+```bash
+psi hash photo.jpg
+psi hash s3:my-bucket/photos/photo.jpg
+psi hash encrypted-photo.jpg --key my-photos.key
+```
+
+**Output Information:**
+- **File** - The file path
+- **Hash** - Hex-encoded hash of the file contents
+- **Date** - Last modified timestamp
+- **Size** - File size in bytes
+
+---
+
+## `info` (alias: `inf`) - Analyze Media Files
+**Purpose:** Display detailed information about media files including EXIF data, metadata, and technical specifications.
+
+**Usage:**
+```bash
+psi info <files...> [options]  # or psi inf <files...> [options]
+```
+
+**Arguments:**
+- `<files...>` - Media files to analyze (required)
+
+**Options:**
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi info photo.jpg video.mp4
+psi info /path/to/media/* --verbose
+```
+
+**Output Information:**
+For each file, displays:
+- **File path and database status** (✓ In database / ○ Not in database)
+- **Media type** (IMAGE/VIDEO)
+- **Dimensions** (width × height for images/videos)
+- **Duration** (MM:SS format for videos)
+- **Date taken** (from EXIF data)
+- **GPS coordinates** (if available)
+- **Frame rate** (for videos)
+- **Audio presence** (for videos)
+
+---
+
+## `init` (alias: `i`) - Initialize Database
+**Purpose:** Creates a new Photosphere media file database.
+
+**Usage:**
+```bash
+psi init [options]  # or psi i [options]
+```
+
+**Options:**
+- `--db <path>` - The directory that will contain the media file database (defaults to current directory)
+- `-g, --generate-key` - Generate encryption keys if they don't exist
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Example:**
+```bash
+psi init --db ~/photos
+psi init --db ~/photos --generate-key --verbose
+```
+
+---
+
+## `list` (alias: `ls`) - List Database Files
+**Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
+
+**Usage:**
+```bash
+psi list [options]  # or psi ls [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--page-size <size>` - Number of files to display per page (default: 20)
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi list --db .
+psi list --db ~/photos
+psi list --db ~/photos --page-size 10
+```
+
+**Interactive Controls:**
+- **Enter** - Show next page of results
+- **Escape** - Exit the list view
+- **Ctrl+C** - Exit the list view
+
+**Output Information:**
+For each file, displays:
+- **Asset ID** (for use with export and other commands)
+- **Original filename**
+- **Date taken** (from metadata, newest first)
+- **File size** (if available)
+- **Content type** (image/jpeg, video/mp4, etc.)
+- **Dimensions** (width × height for images/videos)
+- **Original path** (where the file was imported from)
+
+**Usage Notes:**
+- Files are automatically sorted by photo date in descending order (newest first)
+- Use the asset IDs shown in the output with the `psi export` command
+- Page size can be adjusted for better viewing on different terminal sizes
+- Works with encrypted databases when provided with the appropriate key
+
+---
+
+## `origin` - Show Origin Database
+**Purpose:** Display the origin database path stored in the database config (`.db/config.json`). The origin is used as the default destination for `sync`, `replicate`, `repair`, and `compare` when `--dest` is not provided.
+
+**Usage:**
+```bash
+psi origin [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi origin --db ~/photos
+psi origin --db .
+```
+
+**Output:**
+Prints the origin path, or `(not set)` if no origin has been configured.
+
+---
+
+## `remove` (alias: `rm`) - Remove Asset by ID
+**Purpose:** Remove a specific asset from the database by its unique ID. This command deletes the asset files (original, display, thumbnail) from storage and marks them as deleted in the merkle tree.
+
+**Usage:**
+```bash
+psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
+```
+
+**Arguments:**
+- `<asset-id>` - The unique ID of the asset to remove (required)
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+# Remove asset from database
+psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890
+
+# Remove asset from current directory database
+psi remove --db . f1e2d3c4-b5a6-7890-cdef-ab1234567890
+
+# Remove asset with verbose output
+psi remove --db ~/photos 12345678-9abc-def0-1234-567890abcdef --verbose
+
+# Remove asset from encrypted database
+psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890 --key my-key.pem
+```
+
+**What Gets Removed:**
+- **Original file** - The original uploaded asset
+- **Display file** - Web-optimized version (if exists)
+- **Thumbnail file** - Thumbnail version (if exists)
+- **Metadata file** - BSON metadata file
+- **Database entry** - Asset record from metadata collection
+
+**Merkle Tree Updates:**
+- All removed files are marked as deleted in the merkle tree
+- Tree integrity is maintained for verification and synchronization
+- Deleted entries remain in the tree for audit trail purposes
+
+**Finding Asset IDs:**
+Asset IDs can be found through:
+- The web UI (in asset details)
+- The `psi list` command
+- Database queries via API
+
+**Safety Notes:**
+- **Irreversible operation** - Removed assets cannot be recovered unless restored from backup
+- **No confirmation prompt** - The command executes immediately
+- **Backup recommended** - Consider using `psi replicate` to create backups before removal
+
+**Exit Codes:**
+- `0` - Removal completed successfully
+- `1` - Removal failed (asset not found, storage error, etc.)
 
 ---
 
@@ -264,202 +673,63 @@ psi replicate --db ~/photos --dest ~/backup --generate-key
 
 ---
 
-## `compare` (alias: `cmp`) - Database Comparison
-**Purpose:** Compare two media file databases by analyzing their Merkle trees to identify differences
+## `root-hash` - Show Root Hash
+**Purpose:** Print the aggregate root hash of the database. The root hash is a single hash that summarises the entire contents of the merkle tree; it changes whenever any file is added, removed, or modified.
 
 **Usage:**
 ```bash
-psi compare [options]  # or psi cmp [options]
+psi root-hash [options]
 ```
-
-**Options:**
-- `--db <path>` - Source database directory (required)
-- `--dest <path>` - Destination database directory (required)
-- `-s, --src-meta <dir>` - Source metadata directory override
-- `-d, --dest-meta <dir>` - Destination metadata directory override
-- `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
-- `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-
-**Examples:**
-```bash
-psi compare --db ~/photos --dest ~/backup/photos
-psi compare --db ~/photos --dest s3:backup-bucket/photos
-psi compare --db s3:source-bucket/photos --dest ~/local-copy
-psi compare --db ~/photos --dest ~/backup --sk source.key --dk backup.key
-psi compare --db ~/photos --dest ~/backup --output comparison-report.json
-```
-
-**Exit Codes:**
-- `0` - Comparison completed successfully (regardless of differences found)
-
----
-
-## `decrypt` - Decrypt Database in Place
-**Purpose:** Decrypt the database at `--db` in place. Reads the encrypted database, rewrites all files as plain, and removes `.db/encryption.pub`. There is no destination path.
-
-**Usage:**
-```bash
-psi decrypt [options]
-```
-
-**Options:**
-- `--db <path>` - Database directory to decrypt (defaults to current directory)
-- `-k, --key <keyfile>` - Key path(s) for reading the encrypted database; comma-separated list
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (required for scripted use)
-
-**Examples:**
-```bash
-psi decrypt --db ~/encrypted-photos --key my-photos.key --yes
-psi decrypt --db ~/encrypted --key key1.key,key2.key --yes
-```
-
-**Exit Codes:**
-- `0` - Decrypt completed successfully
-- `1` - Decrypt failed (missing key, I/O error, etc.)
-
----
-
-## `encrypt` - Encrypt or Re-encrypt Database in Place
-**Purpose:** Encrypt or re-encrypt the database at `--db` in place. Use for: (1) plain database → encrypted, (2) re-encrypt an already encrypted database with a new default key, or (3) rewrite an already encrypted database with the same key list to convert files to the current format. The new public key is written to `.db/encryption.pub` only after the entire database has been re-encrypted. There is no destination path.
-
-**Usage:**
-```bash
-psi encrypt [options]
-```
-
-**Options:**
-- `--db <path>` - Database directory to encrypt or re-encrypt (defaults to current directory)
-- `-k, --key <keyfile>` - Key path(s); comma-separated; first key is the default write key and legacy-read key, all keys are available for reading current-format files
-- `-g, --generate-key` - Generate key(s) if they don't exist
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (required for scripted use)
-
-**Examples:**
-```bash
-# Plain database → encrypted (in place)
-psi encrypt --db ~/photos --key my.key --generate-key --yes
-
-# Re-encrypt with a new key (in place)
-psi encrypt --db ~/photos --key new.key,old.key --yes
-
-# Rewrite in place using the same key
-psi encrypt --db ~/photos --key my.key --yes
-```
-
-**Exit Codes:**
-- `0` - Encrypt completed successfully
-- `1` - Encrypt failed (key mismatch, I/O error, etc.)
-
----
-
-## `info` (alias: `inf`) - Analyze Media Files
-**Purpose:** Display detailed information about media files including EXIF data, metadata, and technical specifications.
-
-**Usage:**
-```bash
-psi info <files...> [options]  # or psi inf <files...> [options]
-```
-
-**Arguments:**
-- `<files...>` - Media files to analyze (required)
-
-**Options:**
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-
-**Examples:**
-```bash
-psi info photo.jpg video.mp4
-psi info /path/to/media/* --verbose
-```
-
-**Output Information:**
-For each file, displays:
-- **File path and database status** (✓ In database / ○ Not in database)
-- **Media type** (IMAGE/VIDEO)
-- **Dimensions** (width × height for images/videos)
-- **Duration** (MM:SS format for videos)
-- **Date taken** (from EXIF data)
-- **GPS coordinates** (if available)
-- **Frame rate** (for videos)
-- **Audio presence** (for videos)
-
----
-
-## `export` (alias: `exp`) - Export Asset by ID
-**Purpose:** Export a specific asset from the database by its unique ID to a specified path. Supports exporting original files, display versions, or thumbnails.
-
-**Usage:**
-```bash
-psi export <asset-id> <output-path> [options]  # or psi exp <asset-id> <output-path> [options]
-```
-
-**Arguments:**
-- `<asset-id>` - The unique ID of the asset to export (required)
-- `<output-path>` - The path where the asset should be exported (required)
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-t, --type <type>` - Type of asset to export: `original`, `display`, or `thumb` (default: `original`)
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
-**Asset Types:**
-- **`original`** - The original uploaded file (default)
-- **`display`** - Web-optimized version for viewing
-- **`thumb`** - Thumbnail version for previews
-
 **Examples:**
 ```bash
-# Export original asset to specific file
-psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exported-photo.jpg
-
-# Export original asset to directory (keeps original filename)
-psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./exports/
-
-# Export display version
-psi export --db ~/photos xyz789-abc1-2345-6789-012345678901 ~/Downloads/my-photo.jpg --type display
-
-# Export thumbnail to directory (creates filename_thumb.jpg)
-psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
-
-# Export from encrypted database
-psi export --db ~/photos abc123-def4-5678-9012-345678901234 ./output.jpg --key my-key.pem
+psi root-hash --db ~/photos
+psi root-hash --db .
 ```
 
-**Output Behavior:**
-- **File destination:** If output path is a file, exports directly to that location
-- **Directory destination:** If output path is a directory:
-  - `original` type: Uses original filename
-  - `display`/`thumb` types: Adds suffix to filename (e.g., `photo_display.jpg`, `photo_thumb.jpg`)
-
-**Finding Asset IDs:**
-Asset IDs can be found through:
-- The web UI (in asset details)
-- Database queries via API
-- The `psi list` command
-
-**Exit Codes:**
-- `0` - Export completed successfully
-- `1` - Export failed (asset not found, storage error, etc.)
+**Output:**
+Prints the root hash hex string to stdout. You can compare this value between two databases (e.g. using `psi compare`) to quickly determine whether they are identical.
 
 ---
 
-## `remove` (alias: `rm`) - Remove Asset by ID
-**Purpose:** Remove a specific asset from the database by its unique ID. This command deletes the asset files (original, display, thumbnail) from storage and marks them as deleted in the merkle tree.
+## `set-origin` - Set Origin Database
+**Purpose:** Set the origin database path in the database config (`.db/config.json`). Once set, commands like `sync`, `replicate`, `repair`, and `compare` will use this path as the default `--dest` when none is provided.
 
 **Usage:**
 ```bash
-psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
+psi set-origin <path> [options]
 ```
 
 **Arguments:**
-- `<asset-id>` - The unique ID of the asset to remove (required)
+- `<path>` - Path or URI of the origin database (required)
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+**Examples:**
+```bash
+psi set-origin ~/backup/photos --db ~/photos
+psi set-origin s3:my-bucket/photos --db ~/photos
+```
+
+---
+
+## `summary` (alias: `sum`) - Database Summary
+**Purpose:** Display a summary of the Photosphere media file database including total files, size, and tree hash.
+
+**Usage:**
+```bash
+psi summary [options]  # or psi sum [options]
+```
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
@@ -470,91 +740,46 @@ psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
 
 **Examples:**
 ```bash
-# Remove asset from database
-psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890
-
-# Remove asset from current directory database
-psi remove --db . f1e2d3c4-b5a6-7890-cdef-ab1234567890
-
-# Remove asset with verbose output
-psi remove --db ~/photos 12345678-9abc-def0-1234-567890abcdef --verbose
-
-# Remove asset from encrypted database
-psi remove --db ~/photos a1b2c3d4-e5f6-7890-abcd-ef1234567890 --key my-key.pem
+psi summary --db .
+psi summary --db ~/photos
+psi summary --db ~/photos --verbose
 ```
-
-**What Gets Removed:**
-- **Original file** - The original uploaded asset
-- **Display file** - Web-optimized version (if exists)
-- **Thumbnail file** - Thumbnail version (if exists)
-- **Metadata file** - BSON metadata file
-- **Database entry** - Asset record from metadata collection
-
-**Merkle Tree Updates:**
-- All removed files are marked as deleted in the merkle tree
-- Tree integrity is maintained for verification and synchronization
-- Deleted entries remain in the tree for audit trail purposes
-
-**Finding Asset IDs:**
-Asset IDs can be found through:
-- The web UI (in asset details)
-- The `psi list` command
-- Database queries via API
-
-**Safety Notes:**
-- **Irreversible operation** - Removed assets cannot be recovered unless restored from backup
-- **No confirmation prompt** - The command executes immediately
-- **Backup recommended** - Consider using `psi replicate` to create backups before removal
-
-**Exit Codes:**
-- `0` - Removal completed successfully
-- `1` - Removal failed (asset not found, storage error, etc.)
 
 ---
 
-## `list` (alias: `ls`) - List Database Files
-**Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
+## `sync` - Database Synchronization
+**Purpose:** Synchronize changes between two databases. Unlike `replicate` (which is one-directional), `sync` transfers changes in both directions so that both databases end up with the same content.
 
 **Usage:**
 ```bash
-psi list [options]  # or psi ls [options]
+psi sync [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `--page-size <size>` - Number of files to display per page (default: 20)
+- `--db <path>` - Source database directory (defaults to current directory)
+- `--dest <path>` - Destination database directory (defaults to the origin set via `psi set-origin`)
+- `-k, --key <keyfile>` - Path to source encryption key file
+- `--dk, --dest-key <keyfile>` - Path to destination encryption key file
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
 **Examples:**
 ```bash
-psi list --db .
-psi list --db ~/photos
-psi list --db ~/photos --page-size 10
+psi sync --db ./photos --dest ./backup
+psi sync --db . --dest s3:bucket/photos
+psi sync --db ~/photos --dest ~/backup --key source.key --dest-key backup.key
 ```
 
-**Interactive Controls:**
-- **Enter** - Show next page of results
-- **Escape** - Exit the list view
-- **Ctrl+C** - Exit the list view
+**How it differs from `replicate`:**
+- `replicate` copies files one-way from source to destination.
+- `sync` transfers changes bidirectionally so both databases end up with the same content.
 
-**Output Information:**
-For each file, displays:
-- **Asset ID** (for use with export and other commands)
-- **Original filename**
-- **Date taken** (from metadata, newest first)
-- **File size** (if available)
-- **Content type** (image/jpeg, video/mp4, etc.)
-- **Dimensions** (width × height for images/videos)
-- **Original path** (where the file was imported from)
+**Origin default:**
+If `--dest` is omitted, `sync` uses the origin path stored in the database config (set via `psi set-origin`). If no origin is configured, you will be prompted to choose a destination interactively.
 
-**Usage Notes:**
-- Files are automatically sorted by photo date in descending order (newest first)
-- Use the asset IDs shown in the output with the `psi export` command
-- Page size can be adjusted for better viewing on different terminal sizes
-- Works with encrypted databases when provided with the appropriate key
+**Exit Codes:**
+- `0` - Sync completed successfully
+- `1` - Sync failed or had errors
 
 ---
 
@@ -576,61 +801,59 @@ psi tools
 
 **Output Information:**
 - **ImageMagick**: Status and version information
-- **FFmpeg**: Status and version information  
+- **FFmpeg**: Status and version information
 - **FFprobe**: Status and version information
 - **Installation prompts**: Guidance for installing missing tools
 
 ---
 
-## `examples` - Show Usage Examples
-**Purpose:** Display usage examples for all CLI commands categorized by command type.
+## `upgrade` - Upgrade Database
+**Purpose:** Upgrade a Photosphere media file database to the latest format. Run this after updating `psi` if you have a database created with an older version.
 
 **Usage:**
 ```bash
-psi examples [options]
-```
-
-**Options:**
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-
-**Examples:**
-```bash
-psi examples
-```
-
----
-
-## `bug-report` - Generate Bug Report
-**Purpose:** Generate a bug report for GitHub with system information and logs.
-
-**Usage:**
-```bash
-psi bug-report [options]
-```
-
-**Options:**
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-- `--no-browser` - Don't open the browser automatically
-
-**Examples:**
-```bash
-psi bug-report
-psi bug-report --no-browser
-```
-
----
-
-## `debug merkle-tree` - Visualize Merkle Tree
-**Purpose:** Visualize the merkle tree structure of the media file database for debugging purposes.
-
-**Usage:**
-```bash
-psi debug merkle-tree [options]
+psi upgrade [options]
 ```
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `-k, --key <keyfile>` - Path to the private key file for encryption
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode (skip confirmation prompt)
+
+**Examples:**
+```bash
+psi upgrade --db ~/photos
+psi upgrade --db ~/photos --key my-photos.key
+psi upgrade --db ~/photos --yes
+```
+
+**What it does:**
+The upgrade command migrates the database from an older format to the current version. This may include:
+- Reorganizing file layouts (e.g. moving files between directories)
+- Rebuilding the merkle tree in the current format
+- Migrating metadata to the current BSON structure
+- Encrypting `.db/` metadata files if the database is encrypted
+
+You will be shown the current and target database versions and asked to confirm before any changes are made (unless `--yes` is given). It is strongly recommended to back up your database before upgrading.
+
+**Exit Codes:**
+- `0` - Upgrade completed successfully (or database was already up to date)
+- `1` - Upgrade failed
+
+---
+
+## `verify` (alias: `ver`) - Database Verification
+**Purpose:** Verify the integrity of the Photosphere media file database by checking file hashes against cached values.
+
+**Usage:**
+```bash
+psi verify [options]  # or psi ver [options]
+```
+
+**Options:**
+- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--full` - Force full verification (bypass cached hash optimization)
 - `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
@@ -638,34 +861,38 @@ psi debug merkle-tree [options]
 
 **Examples:**
 ```bash
-psi debug merkle-tree --db .
-psi debug merkle-tree --db ~/photos
+psi verify --db .
+psi verify --db ~/photos
+psi verify --db ~/photos --full
+psi verify --db ~/photos --output verification-report.json
 ```
+**Exit Codes:**
+- `0` - Verification completed successfully
+- `1` - Verification failed or errors encountered
 
 ---
 
-## `debug hash-cache` - Display Hash Cache Information
-**Purpose:** Display information about the local and database hash caches for debugging purposes.
+## `version` - Show Version Information
+**Purpose:** Display version information for `psi` and its dependencies, including the database format version, build details, dependency versions (ImageMagick, ffmpeg, ffprobe), and relevant directory paths.
 
 **Usage:**
 ```bash
-psi debug hash-cache [options]
+psi version
 ```
-
-**Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-- `-t, --type <type>` - Cache type to display: 'local', 'database', or 'both' (default: 'both')
 
 **Examples:**
 ```bash
-psi debug hash-cache --db .
-psi debug hash-cache --db . -t local
-psi debug hash-cache --db ~/photos -t database
+psi version
 ```
+
+**Output Information:**
+- **Photosphere version** - The `psi` CLI version
+- **Database version** - The current database format version
+- **Commit / Build date / Type** - Build metadata (when running a released build)
+- **Dependencies** - Versions of ImageMagick, ffmpeg, and ffprobe (or "Not found" if missing)
+- **Directories** - Paths to the config directory, keys directory, temp directory, log files, and hash cache
+
+---
 
 # Storage Support
 
