@@ -25,9 +25,12 @@ Using `replicate` or `sync` between two existing databases requires that they ha
 
 ### Protected files
 
-"Protected files" are those files that are protected from corruption by a merkle tree. These includes all media files. BSON database files under the `metadata/` directory have their own merkle trees.
+"Protected files" are those files that are protected from corruption by a merkle tree. These includes all files under the root directory with the exception of files under `.db`. Database files under `.db` have their own merkle trees.
 
-Only protected files are replicated/synchronized, other files are generated on device.
+### Use of temporary files
+
+- When writing files using file-storage, the files are first written to temporary files and then renamed to the final file name. This limits the possibility of any kind of crash leaving a half written file in the database. There can be ".tmp" files left in the database if there was a crash, but those can be automatically cleaned up if necessary.
+- When writing files using cloud-storage a crash or network disconection should not cause any problem because the half written file will simply disappear. It's only when a file upload is completed that it is written to its final destination in cloud storage.
 
 ### Sort indexes
 
