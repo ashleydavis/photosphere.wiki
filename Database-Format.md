@@ -158,16 +158,22 @@ Primitives are little-endian (uint32, int32, uint64, int64); strings and buffers
 
 ## 5. Encryption
 
-**All files** under the database root are encrypted when the database is encrypted. There is no mixed encrypted/unencrypted layout: asset, display, thumb, and the entire `.db/` tree (including `.db/files.dat`, `.db/bson/*`, `.db/config.json`, `.db/write.lock`, `.db/encryption.pub`) are stored in the encrypted file format.
+**Almost all files** under the database root are encrypted when the database is encrypted. The following files are always stored in plain text (never encrypted):
+
+- `README.md`
+- `.db/config.json`
+- `.db/encryption.pub`
+
+All other files — asset, display, thumb, `.db/files.dat`, `.db/bson/*`, `.db/write.lock` — are stored in the encrypted file format. There is no mixed encrypted/unencrypted layout for these files.
 
 **Encrypted file format:**
 
 Each encrypted file uses one of two formats:
 
-- **Current format:** A fixed **header** (unencrypted), then the **encrypted payload**. The header lets the app identify the format and which key was used without decrypting.
+- **New format:** A fixed **header** (unencrypted), then the **encrypted payload**. The header lets the app identify the format and which key was used without decrypting.
 - **Legacy format:** No header; the file starts directly with the encrypted payload. Readers treat such files as encrypted with the **default** key (see [[Encryption]]).
 
-**Current-format header (44 bytes):**
+**New-format header (44 bytes):**
 
 - `[4 bytes]` — **Tag** (e.g. `PSEN`), 4-character ASCII. If the first 4 bytes are not this tag, the file is treated as legacy format.
 - `[4 bytes]` — **Format version** (uint32 LE).
@@ -176,10 +182,9 @@ Each encrypted file uses one of two formats:
 
 **Encrypted payload:**
 
-- For **current format**, the payload immediately follows the 44-byte header. For **legacy format**, the payload starts at byte 0.
+- For **new format**, the payload immediately follows the 44-byte header. For **legacy format**, the payload starts at byte 0.
 - Payload layout is the same in both cases: **RSA-wrapped AES key** (512 bytes), **IV** (16 bytes), then **AES-256-CBC ciphertext**. The **plaintext** that is encrypted is the full serialized content (e.g. the versioned serialized blob with version, type, payload, and checksum, or a raw media blob).
 
-**Reading:** (1) If file length &lt; 4 bytes → error. (2) If first 4 bytes ≠ tag → legacy format: decrypt payload with the default key. (3) If first 4 bytes = tag: if length &lt; 44 → error; else read version, type, and 32-byte key hash; look up the private key by hash in the key map; decrypt the payload. (4) If the payload is a serialized file, verify checksum and dispatch on type.
 
 **Raw storage:** When the application needs to inspect the on-disk bytes of a file *before* decryption — for example, to read the encryption header to determine which key was used — it uses a **raw storage** instance. Raw storage is a storage object created *without* an encryption layer: it returns the exact bytes stored on disk, including any encryption header. This is in contrast to the normal (encrypted) storage instance, which transparently decrypts file content on read. Raw storage is used exclusively for header inspection and must never be used to read or interpret file payloads that require decryption.
 
@@ -228,7 +233,11 @@ A database can be **full** or **partial**. The layout and file formats are the s
 
 **Full database:** All asset files are stored: `asset/`, `display/`, and `thumb/` each have one file per asset. The BSON database under `.db/bson/` and `.db/` are complete. This is the normal case after import or after a full replicate.
 
-**Partial database:** Only **thumb** files and root-level files (e.g. `README.md`) are stored. The `asset/` and `display/` directories are missing or sparse. The BSON database under `.db/bson/` is still complete (all asset records and indexes). Partial databases are created by replicating with the partial option.
+**Partial database:** Only **thumb** files and root-level files (e.g. `README.md`) are stored. The `asset/` and `display/` directories are typically missing or sparse. The BSON database under `.db/bson/` is still complete (all asset records and indexes). Partial databases are created by replicating with the partial option.
+
+In a partial database, asset files may be automatically removed to maintain a low disk footprint. A file is only removed once a receipt has been received confirming it has been replicated to a full database.
+
+Partial databases are typically used on devices where storing the full media collection is undesirable (e.g. mobile devices).
 
 The **partial flag** is stored in the files Merkle tree (`.db/files.dat`) in the database metadata: `isPartial: true`. Tools use this to treat missing asset/display files as expected (verify) and to only copy thumb and root-level files when syncing to a partial target. Missing files can be filled in lazily (e.g. download from the **origin** database as the user views photos in the gallery) or in bulk via a full replicate.
 
