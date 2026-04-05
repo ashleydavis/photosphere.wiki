@@ -27,7 +27,6 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Installation**: [[Installation]]
 - **Gallery Search**: [[Gallery Search]]
 
-
 ## Dependencies
 
 Photosphere depends on the following software:

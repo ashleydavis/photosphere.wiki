@@ -71,4 +71,5 @@ See [[Encryption]] for full details on how encryption works and how to use `psi 
 
 # Related Configuration
 
+- [[Configuration-Desktop]] - Desktop app config file (`~/.config/photosphere/desktop.json`) for UI preferences and recent items.
 - [[Configuration-Digital-Ocean-Spaces]] - Digital Ocean Spaces setup for S3-compatible storage
