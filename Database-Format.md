@@ -227,19 +227,85 @@ Commands **`psi origin`** and **`psi set-origin <path>`** display and set the `o
 If the database was not created by replication and no origin has been set, `origin` may be absent; in that case, sync/replicate/repair/compare require an explicit `--dest` or `--source`.
 
 
-## 7. Partial vs full databases
+## 7. Partial (lazy) databases
 
-A database can be **full** or **partial**. The layout and file formats are the same; the difference is which files are present on disk.
+A database can be **full** or **partial**. The layout and file formats are identical; the difference is which files are physically present on disk.
 
-**Full database:** All asset files are stored: `asset/`, `display/`, and `thumb/` each have one file per asset. The BSON database under `.db/bson/` and `.db/` are complete. This is the normal case after import or after a full replicate.
+### 7.1 Full vs partial
 
-**Partial database:** Only **thumb** files and root-level files (e.g. `README.md`) are stored. The `asset/` and `display/` directories are typically missing or sparse. The BSON database under `.db/bson/` is still complete (all asset records and indexes). Partial databases are created by replicating with the partial option.
+**Full database:** All asset files are stored — `asset/`, `display/`, and `thumb/` each have one file per asset. The BSON database under `.db/bson/` and all of `.db/` are complete. This is the normal state after import or after a full `psi replicate`.
 
-In a partial database, asset files may be automatically removed to maintain a low disk footprint. A file is only removed once a receipt has been received confirming it has been replicated to a full database.
+**Partial database:** Created with `psi replicate --partial`. The following files **are** copied from the source:
 
-Partial databases are typically used on devices where storing the full media collection is undesirable (e.g. mobile devices).
+| File(s) | Purpose |
+|---|---|
+| `README.md` | Auto-generated usage instructions. |
+| `.db/files.dat` | Complete files Merkle tree — lists all asset, display, and thumb paths (even those not yet fetched). |
+| `.db/config.json` | Config including `origin` (path to the source database). |
+| `.db/bson/*.dat` | All collection and sort-index Merkle trees (`db.dat`, `collection.dat`, shard `.dat` files, index `tree.dat` files). |
 
-The **partial flag** is stored in the files Merkle tree (`.db/files.dat`) in the database metadata: `isPartial: true`. Tools use this to treat missing asset/display files as expected (verify) and to only copy thumb and root-level files when syncing to a partial target. Missing files can be filled in lazily (e.g. download from the **origin** database as the user views photos in the gallery) or in bulk via a full replicate.
+The following files are **not** copied during a partial replication:
+
+| File(s) | Why omitted |
+|---|---|
+| `asset/<uuid>` | Original media files — large, not needed for browsing. |
+| `display/<uuid>` | Display-sized derivatives — fetched on demand when a photo is opened. |
+| `thumb/<uuid>` | Thumbnails — **not** copied in partial mode; fetched on demand for the gallery grid. |
+| `.db/bson/collections/<name>/shards/<id>` (no extension) | Shard data files containing asset records — fetched on demand when the gallery loads. |
+| Sort index leaf pages (UUID-named files under `indexes/`) | Leaf pages — fetched on demand as the gallery paginates. |
+
+The `isPartial: true` flag is written into the database metadata embedded in `.db/files.dat`. This flag tells tools that missing files are expected (e.g. `psi verify` does not report them as errors).
+
+### 7.2 Lazy-pull from origin
+
+When the backend serves a partial database to the GUI, missing files are **fetched transparently from the origin database on first access** and **cached locally** for subsequent requests. No special action is needed from the user or the GUI.
+
+The origin path is read from `.db/config.json` (`origin` field). If `origin` is absent or the database is not partial, the backend reads files locally as normal.
+
+#### What is fetched lazily and when
+
+| Resource | Trigger |
+|---|---|
+| Sort index leaf pages | When the gallery loads and paginates through assets. |
+| Shard data files | When the gallery reads asset metadata records. |
+| `thumb/<uuid>` | When a thumbnail is displayed in the gallery grid. |
+| `display/<uuid>` | When a photo is opened at full size. |
+| `asset/<uuid>` | When the original file is downloaded or exported. |
+
+#### Cache behaviour
+
+- **First access:** The backend fetches the file from origin and writes it to the local database directory. Subsequent accesses are served from local storage with no round-trip to origin.
+- **Large files (e.g. 7 GB videos):** `readStream` uses a tee-stream so origin data is forwarded directly to the HTTP response and simultaneously written to the local cache — the file is never buffered in memory.
+- **Cache write failures:** If writing to the local cache fails (e.g. disk full), the data is still streamed to the caller from origin. The file will be fetched from origin again on the next request.
+- **Concurrent requests:** If two requests arrive for the same missing file simultaneously, both may fetch from origin independently. The writes are idempotent (identical data), so no corruption occurs.
+
+#### Diagram
+
+```
+GUI request
+    │
+    ▼
+Backend (LazyOriginStorage)
+    │
+    ├── file in local cache? ──yes──► stream from local
+    │
+    └── no ──► fetch from origin ──► tee ──► stream to caller
+                                         └──► write to local cache
+```
+
+### 7.3 Creating a partial database
+
+```bash
+psi replicate --db <source-path> --dest <local-path> --partial
+```
+
+The destination will have `isPartial: true` in `.db/files.dat` and an `origin` entry in `.db/config.json` pointing to the source. This is all the backend needs to perform lazy-pulls automatically.
+
+To convert a partial database into a full one, run a normal `psi replicate` from the origin to the partial database (without `--partial`). This fills in all missing files in bulk.
+
+### 7.4 Verify behaviour
+
+`psi verify` reads the `isPartial` flag and skips integrity checks for files that are absent from a partial database. A missing shard, thumb, display, or asset file in a partial database is reported as **unmodified** (expected), not as an error.
 
 
 ## 8. Asset record shape

@@ -650,6 +650,7 @@ psi replicate [options]  # or psi rep [options]
 **Options:**
 - `--db <path>` - Source database directory (defaults to current directory)
 - `--dest <path>` - Destination directory for replicated database (required)
+- `--partial` - Create a partial replica (see below)
 - `-m, --meta <dir>` - Source metadata directory override
 - `-k, --key <keyfile>` - Path to source encryption key file
 - `-d, --dest-meta <dir>` - Destination metadata directory override
@@ -665,7 +666,21 @@ psi replicate --db ~/photos --dest s3:backup-bucket/photos
 psi replicate --db s3:source-bucket/photos --dest ~/local-backup
 psi replicate --db ~/photos --dest ~/backup --key source.key --dest-key backup.key
 psi replicate --db ~/photos --dest ~/backup --generate-key
+psi replicate --db ~/photos --dest ~/local-cache --partial
 ```
+
+**Partial replication (`--partial`):**
+
+A partial replica stores only the database's structural files (Merkle trees and sort-index metadata) — it does **not** copy asset, display, or thumb files, and does not copy shard data. This makes the initial copy very fast and keeps the destination's disk footprint minimal.
+
+When the backend serves a partial database, any missing file is fetched transparently from the **origin** (the source path stored in `.db/config.json`) and cached locally on first access. From the GUI's perspective the database behaves identically to a full one — photos load as they are viewed, without any manual intervention.
+
+To later convert a partial replica into a full one, run a normal replicate in the opposite direction:
+```bash
+psi replicate --db ~/photos --dest ~/local-cache   # fills in all missing files
+```
+
+See [Database-Format §7](Database-Format#7-partial-lazy-databases) for a detailed description of the lazy-pull mechanism.
 
 **Exit Codes:**
 - `0` - Replication completed successfully
