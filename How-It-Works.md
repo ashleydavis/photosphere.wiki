@@ -9,6 +9,25 @@ Photosphere is available as:
 
 Note: some features are planned or *maybe* coming in the future. This document notes each of these.
 
+```mermaid
+flowchart LR
+    subgraph desktop["Desktop"]
+        d_app["Photosphere"]
+        d_db[("Local DB")]
+    end
+    subgraph mobile["Mobile"]
+        m_app["Photosphere"]
+        m_db[("Local DB")]
+    end
+    subgraph shared["Shared Storage(cloud or NAS)"]
+        db[("Full DB<br/>(encrypted)")]
+    end
+    d_app <--> d_db
+    m_app <--> m_db
+    d_app <-->|"sync"| db
+    m_app <-->|"sync"| db
+```
+
 ## Core Philosophy
 
 Photosphere is built around data sovereignty: you own your files, you control where they live, and you decide who can access them. There is no Photosphere-operated backend, no account required, and no vendor lock-in. Cloud and remote storage are optional, supplementary, and automatically encrypted to maintain your privacy.
@@ -496,19 +515,22 @@ flowchart TD
     subgraph desktop["Desktop"]
         d_app["Photosphere"]
         d_db[("Partial DB<br/>(encrypted)")]
-        d_key_nas["NAS Encryption Key"]
-        d_key_cloud["Cloud Encryption Key"]
     end
-    subgraph nas["NAS (local network)"]
+    subgraph mobile["Mobile"]
+        m_app["Photosphere"]
+        m_db[("Partial DB<br/>(encrypted)")]
+    end
+    subgraph nas["NAS box"]
         n_db[("Full DB<br/>(encrypted, NAS key)")]
     end
-    subgraph cloud["Cloud Storage (S3-compatible)"]
+    subgraph cloud["Cloud Storage"]
         c_db[("Full DB<br/>(encrypted, cloud key)")]
     end
-    d_key_nas -. decrypt .-> d_app
-    d_key_cloud -. decrypt .-> d_app
     d_app <--> d_db
-    d_app <-->|"sync (primary)"| n_db
-    d_app <-->|"sync (remote access)"| c_db
-    n_db -->|"replicate (off-site backup)"| c_db
+    m_app <--> m_db
+    d_app <-->|"sync"| n_db
+    m_app <-->|"sync"| n_db
+    d_app <-->|"sync"| c_db
+    m_app <-->|"sync"| c_db
+    n_db -->|"sync"| c_db
 ```
