@@ -26,7 +26,7 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Getting Started (Desktop)**: [[Getting-Started-Desktop]]
 - **Getting Started (CLI)**: [[Getting-Started-CLI]]
 - **Installation**: [[Installation]]
-- **Gallery Search**: [[Gallery Search]]
+- **How It Works**: [[How It Works]]
 
 ## Dependencies
 
