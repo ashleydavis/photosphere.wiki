@@ -1,5 +1,3 @@
-# How It Works
-
 Photosphere is a local-first, open-source media management application — the spiritual successor to Picasa, with a UI inspired by Google Photos. It works with photos and videos, with support for other media types planned for the future.
 
 Photosphere is available as:
