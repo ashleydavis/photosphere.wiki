@@ -1,0 +1,459 @@
+# How It Works
+
+Photosphere is a local-first, open-source media management application — the spiritual successor to Picasa, with a UI inspired by Google Photos. It works with photos and videos, with support for other media types planned for the future.
+
+Photosphere is available as:
+- A CLI tool (`psi`) for building and managing databases from the command line
+- A desktop application (Electron-based, cross-platform — Windows, macOS, Linux) — *coming soon*
+- A mobile application (Android and iOS) — *coming soon*
+
+Note: some features are planned or *maybe* coming in the future. This document notes each of these.
+
+## Core Philosophy
+
+Photosphere is built around data sovereignty: you own your files, you control where they live, and you decide who can access them. There is no Photosphere-operated backend, no account required, and no vendor lock-in. Cloud and remote storage are optional, supplementary, and automatically encrypted to maintain your privacy.
+
+The foundational design concept is a **Git-style database for large binary assets**. Media files are treated as immutable binary objects, content-addressed by hash. Metadata is stored separately in a sharded BSON-format database with sort indexes baked to disk for very fast loading. This is the same core idea that makes Git reliable, applied to photos and videos.
+
+## Apps
+
+### CLI (`psi`)
+
+The CLI tool is aimed at technical users who want direct control over their databases. It provides commands for creating and managing databases, importing media, replicating, syncing, verifying integrity, repairing, and more, and is well suited to scripting and automation.
+
+See [[Command-Reference]] for a full list of commands.
+
+### Desktop App
+
+The desktop app is Electron-based and cross-platform (Windows, macOS, Linux). It opens a media file database and provides a gallery UI for searching, viewing and editing media files.
+
+### Mobile App
+
+Note: this is planned.
+
+The mobile app is available for Android and iOS. It provides a gallery UI for searching, viewing and editing media files.
+
+## The Database
+
+A Photosphere database is a directory in a file system — local, network (e.g. a NAS), or cloud. Databases are automatically encrypted by default; you must explicitly opt out if you do not want encryption.
+
+The directory contains:
+- `asset/` — original media files
+- `display/` — display-sized derivatives
+- `thumb/` — thumbnails
+- `.db/` — structured metadata: Merkle trees for integrity, a sharded BSON database of asset records, sort indexes baked to disk for fast GUI loading, and configuration
+
+Every database has two UUIDs:
+- **Database UUID** — shared across all replicas; used to verify that two databases are related before sync or replication
+- **Database instance UUID** — (planned) unique to each individual database directory; used as the key under which the database's unique encryption key is automatically stored in the user's password manager
+
+Databases can be **full** (all files present) or **partial** (only metadata and Merkle trees; asset, display, and thumbnail files are fetched lazily from the origin on first access).
+
+## The Merkle Tree
+
+The Merkle tree is the backbone of the database. Every file is hashed, and those hashes are combined up through a tree structure to produce a single root hash that represents the entire database state.
+
+This design provides three key properties:
+- **Corruption detection** — any unexpected change to any file changes the root hash, making corruption immediately detectable
+- **Efficient comparison** — two databases can be compared by comparing root hashes; if they match, the databases are identical and no further work is needed; if they differ, the tree is traversed to locate exactly what has changed, which is vastly more efficient than scanning the file system
+- **Efficient sync and replication** — only files that have actually changed are transferred, even for very large databases
+
+```mermaid
+flowchart TD
+    root["Root hash<br/>hash(H12 + H34)"]
+    h12["H12<br/>hash(H1 + H2)"]
+    h34["H34<br/>hash(H3 + H4)"]
+    h1["H1<br/>hash(file1)"]
+    h2["H2<br/>hash(file2)"]
+    h3["H3<br/>hash(file3)"]
+    h4["H4<br/>hash(file4)"]
+    f1["file1"]
+    f2["file2"]
+    f3["file3"]
+    f4["file4"]
+
+    root --> h12
+    root --> h34
+    h12 --> h1
+    h12 --> h2
+    h34 --> h3
+    h34 --> h4
+    h1 --> f1
+    h2 --> f2
+    h3 --> f3
+    h4 --> f4
+```
+
+## Storage Backends
+
+Photosphere is entirely BYO storage — it never operates storage on your behalf. You point it at storage you already own or control:
+
+| Backend | Format | Example |
+|---|---|---|
+| Local filesystem | `fs:path` or bare path | `./my-photos` |
+| S3-compatible cloud | `s3:bucket/path` | `s3:my-bucket/photos` |
+
+Supported S3-compatible services include AWS S3, DigitalOcean Spaces, and MinIO. Additional backends (Dropbox, Google Drive, Azure) are planned.
+
+Multiple devices share a database by pointing at the same shared storage location — a cloud bucket or NAS directory. No central broker is needed.
+
+## Secure Key Storage
+
+Note: this is planned.
+
+Photosphere never stores sensitive values in plain text on disk. Instead it uses two complementary secure storage mechanisms:
+
+**Device keychain** — the operating system's secure credential store (e.g. macOS Keychain, Windows Credential Manager, Android Keystore). This is always used and works offline:
+- **User identity key** — the private key representing the user's identity; must be available locally at all times
+- **Encryption keys for local databases** — so the user can access their local data without an internet connection
+
+**Password manager** — an optional integration (e.g. 1Password, Bitwarden) that syncs across devices. If no password manager is configured, all sensitive values fall back to the device keychain. When configured, it enables cross-device access without manual key transfer, and ensures your keys are not lost if a device is lost or replaced:
+- **Database encryption keys** — stored under a key derived from the database instance UUID; opening the same database on a new device owned by the user automatically retrieves the right key
+- **Cloud storage credentials** — S3 access keys, secrets, and endpoints so any device the user owns can access the same cloud database without manual configuration
+- **Google Maps API key** — used for reverse geocoding of photo locations
+- **User identity key** — stored in the password manager so it can be restored to new devices the user owns
+
+Photosphere retrieves these values automatically when needed. On first use, if an encryption key does not yet exist, Photosphere generates it and stores it in the appropriate location. Through use of the password manager the user will rarely, if ever, need to copy or paste keys manually.
+
+```mermaid
+flowchart TD
+    app["Photosphere App"]
+    keychain["Device Keychain<br/>(always, offline)<br/><br/>• User identity key<br/>• Encryption keys for local databases"]
+    pm["Password Manager (optional, cross-device)<br/><br/>• Database encryption keys<br/>• Cloud storage credentials<br/>• Google Maps API key<br/>• User identity key"]
+
+    app -->|"reads/writes"| keychain
+    app -.->|"reads/writes<br/>(if configured and online)"| pm
+```
+
+## Encryption
+
+Note: Currently opt-in, later this is planned to be more automatic.
+
+Databases are automatically encrypted by default using RSA-wrapped AES-256-CBC encryption per file. You must explicitly opt out if you do not want encryption.
+
+Each database has its own unique encryption key. The public key is stored in `.db/encryption.pub` so tools can detect an encrypted database. Encryption keys are stored in the device's keychain or via integration with the user's password manager.
+
+Data is encrypted client-side before it ever leaves your machine — the cloud storage provider never sees the unencrypted version. Access to a database requires both the storage credentials (who can read/write the storage location) and the encryption key.
+
+## Importing Media
+
+Media files are imported into a Photosphere database by scanning source paths on the local file system and adding any new files found.
+
+- **CLI**: `psi add` scans one or more paths and imports any new photos and videos it finds
+- **Desktop app**: imports from configured source folders on the local file system, running automatically in the background
+- **Mobile app**: imports new photos and videos as they are taken or saved to the device, running automatically in the background
+
+During import, each file is hashed, a thumbnail and display image are generated, metadata is extracted, and the asset record and Merkle tree are updated. Files already present in the database (matched by content hash) are skipped.
+
+## Automatic Import
+
+The desktop and mobile apps automatically import new assets into your database in the background. On desktop, photos and videos are imported from the local file system. On mobile, new photos taken or saved to the device are imported automatically.
+
+Once imported, assets are automatically synced to your backup or sync database whenever you are online — securing them in encrypted cloud storage or on your NAS. You never need to manually back up; as long as the app is running and your shared storage is reachable, your media is protected.
+
+```mermaid
+flowchart TD
+    subgraph shared["Shared Storage (cloud or NAS)"]
+        s_db[("Full DB<br/>(encrypted)")]
+    end
+    subgraph device["Desktop / Mobile"]
+        app["Photosphere"]
+        local[("Local DB")]
+        assets["New assets<br/>(photos / videos)"]
+    end
+    assets -->|"auto import"| local
+    app <--> local
+    app <-->|"auto sync"| s_db
+```
+
+## Write Locking
+
+Multiple processes can read a Photosphere database simultaneously, but writes must be serialised to prevent corruption. Photosphere uses a write lock stored at `.db/write.lock` in the database directory.
+
+The write lock is acquired before any operation that modifies the Merkle tree or the BSON database — imports, syncs, and repairs all use it. If a lock is already held, the process retries a few times with increasing delays before failing. The lock records the owner session ID and the time it was acquired, so if a process crashes without releasing it, the stale lock can be identified and cleared.
+
+This means it is safe to run multiple `psi` commands against the same database concurrently — if the lock cannot be acquired after retrying, the operation fails cleanly rather than silently corrupting the database.
+
+## Replication and Backup
+
+`psi replicate` performs a one-way copy from a source database to a destination. The source and destination can each be a local path or an S3 location — any combination works. Replicas inherit the source database UUID, so they are recognized as the same database.
+
+`psi replicate --partial` copies only structural metadata (Merkle trees, sort-index skeletons), not actual media files. The result is a lightweight partial database where files are fetched on demand.
+
+An `origin` field in the database config records where a replica came from; this is used as the default source for subsequent sync, replicate, repair, and compare operations.
+
+The Merkle tree makes replication efficient — only files that have actually changed are transferred, even for very large databases.
+
+```mermaid
+flowchart LR
+    subgraph device1["Device 1 (primary)"]
+        d1_db[("Full DB")]
+    end
+    subgraph shared["Shared Storage"]
+        s_db[("Replica DB")]
+    end
+    subgraph device2["Device 2"]
+        d2_db[("Partial DB")]
+    end
+    d1_db -->|"psi replicate"| s_db
+    s_db -->|"psi replicate --partial"| d2_db
+```
+
+## Syncing
+
+`psi sync` performs a bidirectional sync between two databases, bringing both sides up to date in one operation.
+
+Devices never communicate directly. They sync by reading and writing to a shared storage location — a cloud bucket or a NAS directory. The desktop and mobile apps sync automatically in the background when shared storage is reachable; new photos added on one device appear in the gallery on other devices without any manual action.
+
+```mermaid
+flowchart LR
+    subgraph device1["Device 1"]
+        d1_app["Photosphere"]
+        d1_db[("Local DB")]
+    end
+    subgraph shared["Shared Storage"]
+        s_db[("Shared DB")]
+    end
+    subgraph device2["Device 2"]
+        d2_app["Photosphere"]
+        d2_db[("Local DB")]
+    end
+    d1_app <--> d1_db
+    d2_app <--> d2_db
+    d1_app <-->|"psi sync"| s_db
+    d2_app <-->|"psi sync"| s_db
+```
+
+## Compare
+
+`psi compare` identifies differences between any two databases (local or cloud), using the Merkle tree to efficiently locate differences without scanning every file.
+
+```mermaid
+flowchart LR
+    subgraph db1["Database A (local or cloud)"]
+        a_db[("Database")]
+    end
+    subgraph db2["Database B (local or cloud)"]
+        b_db[("Database")]
+    end
+    compare["psi compare<br/>(Merkle tree diff)"]
+    result["Differences report"]
+
+    a_db --> compare
+    b_db --> compare
+    compare --> result
+```
+
+## Integrity and Repair
+
+`psi verify` checks every file against its record in the Merkle tree. It checks file size and last-modified timestamp, if both match the recorded values, the file is considered unmodified without re-hashing. If either has changed, the content is re-hashed and the new hash is checked against the recoreded hash. The `--full` option forces content re-hashing of every file regardless of size or timestamp. Verify identities files that changed or become corrupted.
+
+`psi repair` restores missing or corrupted files in a database. It detects missing or corrupt files (in the same way as `psi verify`). Missing files and corrupted files in the database are restored from the "source" database.
+
+```mermaid
+flowchart LR
+    subgraph target["Damaged database"]
+        t_db[("Database")]
+    end
+    subgraph source["Source (backup or origin)"]
+        s_db[("Database")]
+    end
+    verify1["psi verify<br/>(detect problems)"]
+    repair["psi repair<br/>(replace bad / missing files)"]
+    verify2["psi verify<br/>(confirm fixed)"]
+
+    t_db --> verify1
+    verify1 -->|"problems found"| repair
+    s_db --> repair
+    repair --> verify2
+```
+
+## Partial (Lazy) Databases
+
+A partial database is important for two reasons: it is fast to create (only the core Merkle tree files are copied, so there is no waiting for media files to transfer), and it is small enough to fit on mobile devices without consuming large amounts of storage.
+
+`psi replicate --partial` copies only the core database files — the Merkle trees. All other files (thumbnails, display images, originals, and BSON shard data) are pulled down lazily from the origin as they are needed.
+
+From the user's perspective, a partial database is indistinguishable from a full one — lazy-pull is automatic and transparent:
+- Thumbnails load as the gallery scrolls
+- Display images load when a photo is opened
+- Originals load on export
+
+**Storage quota** — Note: this is planned. On mobile, Photosphere automatically derives a storage quota from the device's available storage. Once the quota is reached, locally cached files are evicted to make room for new ones — but only after a sync receipt confirms the file has been safely sync'd to a full database. This keeps the on-device database small enough to fit the device while ensuring no photo is deleted locally until it is durably backed up. The quota can optionally be configured manually by the user.
+
+`psi verify` is aware of partial databases and does not report missing files as errors.
+
+```mermaid
+flowchart TD
+    subgraph origin["Origin (cloud or NAS)"]
+        full[("Full DB<br/>(all files)")]
+    end
+    subgraph device["Device"]
+        app["Photosphere"]
+        partial[("Partial DB<br/>(starts with minimal data)")]
+    end
+    full -->|"lazy-pull on first access<br/>(thumb → display → original)"| app
+    app -->|"cache locally"| partial
+```
+
+## Database Migration
+
+The database format evolves over time. Older databases must be migrated to the current format before use with `psi upgrade`, which rewrites the database in place.
+
+Before migrating, create a backup with `psi replicate` in case anything goes wrong. Migration is a one-way operation — there is no downgrade path. The database UUID and all media files are preserved; only the internal structure changes.
+
+Replicas do not need to be migrated separately. Once the source is migrated, a fresh `psi replicate` will bring replicas up to date.
+
+```mermaid
+flowchart LR
+    backup["psi replicate<br/>(back up first)"]
+    upgrade["psi upgrade<br/>(migrate in place)"]
+    verify["psi verify<br/>(check integrity)"]
+    replicate["psi replicate<br/>(update replicas)"]
+
+    backup --> upgrade --> verify --> replicate
+```
+
+## Reverse Geocoding
+
+Note: currently reverse geocoding is only done on file import, but will be changed in the future to happen after the import as a separate phase.
+
+When a photo or video has GPS coordinates in its metadata, it is tagged internally as pending reverse geocoding. Reverse geocoding converts raw GPS coordinates into a human-readable location (e.g. "Sydney, Australia"), which is stored in the asset record and is searchable in the gallery (e.g. `.location=sydney`).
+
+Reverse geocoding is not done automatically on import — it is deferred:
+- **CLI**: `psi geocode` processes a batch of all assets tagged as pending; only assets not yet geocoded are processed
+- **GUI**: the desktop and mobile apps perform reverse geocoding automatically in the background, working through pending assets without user intervention
+
+Reverse geocoding requires a Google Maps API key, which is stored in the user's password manager and retrieved automatically when needed.
+
+## User Identity
+
+Note: this feature is planned.
+
+Each user's identity is represented by a private key. On first use, if no identity exists, Photosphere generates one automatically and stores it in the device's keychain, and optionally in the user's password manager. On subsequent devices, the same identity key is retrieved from the password manager, or transferred directly from device to device via an encrypted URL payload or QR code. No Photosphere account or sign-up is required — identity is purely key-based and local.
+
+If a user accidentally creates a new identity on a device instead of importing their existing one, Photosphere will provide a way to merge or reconcile the two identities — linking the new one back to the original so that history and access rights are preserved.
+
+User identity unlocks a range of features that require knowing *who* is doing something:
+
+- **Comments and annotations** — different users can comment on photos and galleries in a shared database; each comment is signed with the author's identity key so it can be attributed correctly
+- **Per-user data in shared databases** — users can maintain their own partitioned data within a shared database (e.g. favourite photos) that is tied to their identity
+- **Encrypted messaging** — encrypted messages can be addressed to a specific user (e.g. to securely share an encryption key or cloud storage credentials); only the holder of the recipient's private key can read them
+- **Device trust** — a new device proves ownership by signing with the same identity key; this lets Photosphere automatically trust the device and grant it access to your databases without manual intervention
+- **Audit trail and provenance** — database operations (imports, edits, deletions) can be signed with the user's identity key, creating a verifiable record of who changed what and when
+- **Access control** — a database owner can grant a specific user access by encrypting the database key with that user's public key; the database itself records who has been granted access, with no central authority involved
+- **Sharing** — photos or albums can be shared with a specific user by encrypting the content with their public key and dropping it into shared storage; only that user can decrypt it
+
+All of these work purely through cryptography and the existing storage layer — no Photosphere-operated server or API is required.
+
+## Optional REST API
+
+Note: This is something that might never be implemented. Photosphere will operate without out.
+
+Photosphere may in the future connect to an optional REST API. The apps do not depend on it and function fully without it — it would be supplementary, providing convenience features that are difficult or impractical to implement purely peer-to-peer.
+
+Potential features include:
+
+- **Publishing and sharing** — making photos or galleries publicly accessible via a URL, or sharing them with specific users without requiring direct device-to-device transfer
+- **Credential sharing** — securely transferring storage credentials or encryption keys from one device to another, encrypted with the recipient's identity key, via the API as a relay
+- **Identity verification and management** — a trusted third-party endpoint for confirming, recovering, or updating a user's identity key, particularly useful when reconciling accidentally duplicated identities
+
+Whether this API will be implemented is undecided. It will never be required — Photosphere is and will remain a fully local-first application.
+
+```mermaid
+flowchart TD
+    subgraph devices["Devices"]
+        desktop["Desktop App"]
+        mobile["Mobile App"]
+    end
+    subgraph storage["Shared Storage"]
+        db[("Database<br/>(encrypted)")]
+    end
+    api["Photosphere REST API (optional):<br/>• Publishing / Sharing<br/>• Credential Relay<br/>• Identity Management"]
+    desktop <-->|"sync"| db
+    mobile <-->|"sync"| db
+    desktop <-.->|"optional"| api
+    mobile <-.->|"optional"| api
+```
+
+## Deployment Configurations
+
+### Cloud-based setup
+
+A full database lives in cloud storage (S3-compatible or other provider), encrypted. Desktop and mobile devices each hold a lightweight partial local database. Missing files are fetched lazily from the cloud origin as they are viewed. `psi sync` keeps cloud and local copies in sync.
+
+```mermaid
+flowchart TD
+    subgraph desktop["Desktop"]
+        d_app["Photosphere"]
+        d_db[("Partial DB<br/>(encrypted)")]
+        d_key["Encryption Key<br/>(keychain / password manager)"]
+    end
+    subgraph mobile["Mobile"]
+        m_app["Photosphere"]
+        m_db[("Partial DB<br/>(encrypted)")]
+        m_key["Encryption Key<br/>(keychain / password manager)"]
+    end
+    subgraph cloud["Cloud Storage (S3-compatible)"]
+        c_db[("Full DB<br/>(encrypted)")]
+    end
+    d_key -. decrypt .-> d_app
+    m_key -. decrypt .-> m_app
+    d_app <--> d_db
+    m_app <--> m_db
+    d_app <-->|sync| c_db
+    m_app <-->|sync| c_db
+```
+
+### NAS-based setup
+
+A full database lives on a NAS on the local network. Desktop and mobile devices replicate from the NAS (`psi replicate --partial` for a lightweight local copy) and sync back with `psi sync`. This setup stays entirely on-premises with no cloud dependency.
+
+```mermaid
+flowchart TD
+    subgraph desktop["Desktop"]
+        d_app["Photosphere"]
+        d_db[("Partial DB<br/>(encrypted)")]
+        d_key["Encryption Key<br/>(keychain / password manager)"]
+    end
+    subgraph mobile["Mobile"]
+        m_app["Photosphere"]
+        m_db[("Partial DB<br/>(encrypted)")]
+        m_key["Encryption Key<br/>(keychain / password manager)"]
+    end
+    subgraph nas["NAS (local network)"]
+        n_db[("Full DB<br/>(encrypted)")]
+    end
+    d_key -. decrypt .-> d_app
+    m_key -. decrypt .-> m_app
+    d_app <--> d_db
+    m_app <--> m_db
+    d_app <-->|sync| n_db
+    m_app <-->|sync| n_db
+```
+
+### Hybrid cloud + NAS setup
+
+A full database lives on a NAS for fast day-to-day access. A replicated copy is also pushed to cloud storage — encrypted with a separate key — for off-site backup. Desktop and mobile devices can work from the NAS when at home and from the cloud when away. Note that the NAS copy and the cloud copy each have their own unique encryption key; the desktop holds both.
+
+```mermaid
+flowchart TD
+    subgraph desktop["Desktop"]
+        d_app["Photosphere"]
+        d_db[("Partial DB<br/>(encrypted)")]
+        d_key_nas["NAS Encryption Key"]
+        d_key_cloud["Cloud Encryption Key"]
+    end
+    subgraph nas["NAS (local network)"]
+        n_db[("Full DB<br/>(encrypted, NAS key)")]
+    end
+    subgraph cloud["Cloud Storage (S3-compatible)"]
+        c_db[("Full DB<br/>(encrypted, cloud key)")]
+    end
+    d_key_nas -. decrypt .-> d_app
+    d_key_cloud -. decrypt .-> d_app
+    d_app <--> d_db
+    d_app <-->|"sync (primary)"| n_db
+    d_app <-->|"sync (remote access)"| c_db
+    n_db -->|"replicate (off-site backup)"| c_db
+```
