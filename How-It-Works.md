@@ -58,6 +58,10 @@ This design provides three key properties:
 - **Efficient comparison** — two databases can be compared by comparing root hashes; if they match, the databases are identical and no further work is needed; if they differ, the tree is traversed to locate exactly what has changed, which is vastly more efficient than scanning the file system
 - **Efficient sync and replication** — only files that have actually changed are transferred, even for very large databases
 
+Merkle trees are the data structure of choice in both Git and Bitcoin for the same reasons:
+- **Git** represents every commit as a Merkle tree — each file is hashed, directory trees hash their children, and the commit hashes the root tree. Any change to any file produces a completely different root hash, making every repository state content-addressed and tamper-evident.
+- **Bitcoin** stores the transactions in each block as a Merkle tree. This allows lightweight clients to verify that a specific transaction was included in a block using only a short proof (the path from the transaction up to the root), rather than downloading the full block.
+
 ```mermaid
 flowchart TD
     root["Root hash<br/>hash(H12 + H34)"]
@@ -147,6 +151,8 @@ During import, each file is hashed, a thumbnail and display image are generated,
 
 ## Automatic Import
 
+Note: this is planned.
+
 The desktop and mobile apps automatically import new assets into your database in the background. On desktop, photos and videos are imported from the local file system. On mobile, new photos taken or saved to the device are imported automatically.
 
 Once imported, assets are automatically synced to your backup or sync database whenever you are online — securing them in encrypted cloud storage or on your NAS. You never need to manually back up; as long as the app is running and your shared storage is reachable, your media is protected.
@@ -166,23 +172,48 @@ flowchart TD
     app <-->|"auto sync"| s_db
 ```
 
-## Write Locking
+## How Devices Work Together
+
+Each device running Photosphere maintains its own independent local database — typically a partial database (see [Partial Databases](#partial-lazy-databases) below). Because every device has its own local copy, each can read and write freely without coordinating with other devices. There is no need for distributed locking or real-time communication between devices.
+
+Devices stay in sync by reading and writing to a shared storage location — a cloud bucket or a NAS directory. No direct device-to-device connection is needed; the shared storage acts as the intermediary.
+
+```mermaid
+flowchart TD
+    subgraph device1["Device 1"]
+        d1_app["Photosphere"]
+        d1_db[("Local DB")]
+    end
+    subgraph shared["Shared Storage (cloud or NAS)"]
+        s_db[("Shared DB")]
+    end
+    subgraph device2["Device 2"]
+        d2_app["Photosphere"]
+        d2_db[("Local DB")]
+    end
+    d1_app <--> d1_db
+    d2_app <--> d2_db
+    d1_app <-->|"sync"| s_db
+    d2_app <-->|"sync"| s_db
+```
+
+## How Processes on the Same Device Work Together
 
 Multiple processes can read a Photosphere database simultaneously, but writes must be serialised to prevent corruption. Photosphere uses a write lock stored at `.db/write.lock` in the database directory.
 
 The write lock is acquired before any operation that modifies the Merkle tree or the BSON database — imports, syncs, and repairs all use it. If a lock is already held, the process retries a few times with increasing delays before failing. The lock records the owner session ID and the time it was acquired, so if a process crashes without releasing it, the stale lock can be identified and cleared.
 
-This means it is safe to run multiple `psi` commands against the same database concurrently — if the lock cannot be acquired after retrying, the operation fails cleanly rather than silently corrupting the database.
+This means it is safe to run multiple processes against the same database concurrently — for example, the desktop app and a `psi` command running at the same time. If the lock cannot be acquired after retrying, the operation fails cleanly rather than silently corrupting the database.
 
 ## Replication and Backup
 
-`psi replicate` performs a one-way copy from a source database to a destination. The source and destination can each be a local path or an S3 location — any combination works. Replicas inherit the source database UUID, so they are recognized as the same database.
+`psi replicate` performs a one-way copy from a source database to a destination. The source and destination can each be a local path or an S3 location — any combination works. Replicas inherit the source database UUID — so they are recognized as the same database — but are allocated their own unique database instance UUID.
 
 `psi replicate --partial` copies only structural metadata (Merkle trees, sort-index skeletons), not actual media files. The result is a lightweight partial database where files are fetched on demand.
 
 An `origin` field in the database config records where a replica came from; this is used as the default source for subsequent sync, replicate, repair, and compare operations.
 
-The Merkle tree makes replication efficient — only files that have actually changed are transferred, even for very large databases.
+An initial full replication must copy all files and can take significant time depending on the size of the database and the speed of the storage. Subsequent replications use the Merkle tree to identify only what has changed, so they are very fast regardless of database size.
 
 ```mermaid
 flowchart LR
@@ -201,28 +232,21 @@ flowchart LR
 
 ## Syncing
 
-`psi sync` performs a bidirectional sync between two databases, bringing both sides up to date in one operation.
+`psi sync` performs a bidirectional sync between a local database and a remote one, bringing both sides fully up to date in one operation. The desktop and mobile apps sync automatically in the background when shared storage is reachable.
 
-Devices never communicate directly. They sync by reading and writing to a shared storage location — a cloud bucket or a NAS directory. The desktop and mobile apps sync automatically in the background when shared storage is reachable; new photos added on one device appear in the gallery on other devices without any manual action.
+Sync runs in two phases — pull then push:
+1. **Pull** — files and records present in the remote but missing from the local database are copied in
+2. **Push** — files and records present locally but missing from the remote are copied out
 
-```mermaid
-flowchart LR
-    subgraph device1["Device 1"]
-        d1_app["Photosphere"]
-        d1_db[("Local DB")]
-    end
-    subgraph shared["Shared Storage"]
-        s_db[("Shared DB")]
-    end
-    subgraph device2["Device 2"]
-        d2_app["Photosphere"]
-        d2_db[("Local DB")]
-    end
-    d1_app <--> d1_db
-    d2_app <--> d2_db
-    d1_app <-->|"psi sync"| s_db
-    d2_app <-->|"psi sync"| s_db
-```
+The Merkle tree is used in both phases to identify exactly what has changed, so only differing files and records are transferred.
+
+**New assets** — detected by comparing the file-level Merkle trees. Any file present in one database but absent (or different) in the other is copied across.
+
+**Deleted assets** — deletions are recorded as a list of deleted asset IDs in the Merkle tree metadata. When syncing, the deleted IDs from each side are propagated to the other: the corresponding asset, display, and thumbnail files are removed, and the BSON record is deleted.
+
+**BSON record merges** — metadata records (asset titles, tags, ratings, etc.) are merged at the field level. Every field in a BSON record carries its own timestamp recording when it was last changed. When the same record exists in both databases, fields are merged by taking the version with the newer timestamp. Object fields are merged recursively. Array fields (e.g. a list of tags) are treated atomically — the array with the newer timestamp replaces the older one entirely.
+
+**Conflict handling** — conflicts do occur when two devices edit the same field of the same record before syncing. Currently they are resolved automatically: the version with the newer timestamp wins; if both have the same timestamp, one is selected at random. Two devices editing *different* fields of the same record will both have their changes preserved, since each field is resolved independently. In the future, Photosphere may preserve all conflicting versions so the user can review them and choose which one to keep, with automatic last-write-wins as the default.
 
 ## Compare
 
