@@ -149,6 +149,15 @@ Media files are imported into a Photosphere database by scanning source paths on
 
 During import, each file is hashed, a thumbnail and display image are generated, metadata is extracted, and the asset record and Merkle tree are updated. Files already present in the database (matched by content hash) are skipped.
 
+**Failure safety** — Photosphere guarantees that a failed or interrupted write — whether during import, replication, or sync — can never result in a corrupted or half-written file in the database:
+
+- **Local and network storage (e.g. NAS)** — every file is written to a temporary path first, then atomically renamed into its final location. A crash or interruption leaves only the temp file behind; the original file is never touched, and the temp file is simply discarded on the next run.
+- **Cloud storage (e.g. S3)** — uploads that do not complete successfully are never finalised and never become visible in the bucket. An interrupted upload simply disappears; it cannot be mistaken for a valid file.
+
+In both cases, the Merkle tree is only updated after the file has been safely written, so the database is always consistent — any file recorded in the Merkle tree is guaranteed to be intact.
+
+By design, files are always written to storage before the Merkle tree is updated. This means that if a process is interrupted between those two steps, the file exists in storage but has no record in the Merkle tree — an orphaned file. Orphaned files are harmless (they are never referenced) but do waste storage. `psi repair` can identify and remove any files not accounted for in the Merkle tree.
+
 ## Automatic Import
 
 Note: this is planned.
@@ -174,7 +183,7 @@ flowchart TD
 
 ## How Devices Work Together
 
-Each device running Photosphere maintains its own independent local database — typically a partial database (see [Partial Databases](#partial-lazy-databases) below). Because every device has its own local copy, each can read and write freely without coordinating with other devices. There is no need for distributed locking or real-time communication between devices.
+Each device running Photosphere maintains its own independent local database — typically a partial database (see [Partial Databases](#partial-lazy-databases) below). Because every device has its own local copy, each can read and write freely without coordinating with other devices. There is no need for distributed locking or real-time communication between devices. This is also what makes Photosphere work fully offline — the local database is always available regardless of network connectivity, and any changes made while offline are synced the next time shared storage is reachable.
 
 Devices stay in sync by reading and writing to a shared storage location — a cloud bucket or a NAS directory. No direct device-to-device connection is needed; the shared storage acts as the intermediary.
 
@@ -204,6 +213,25 @@ Multiple processes can read a Photosphere database simultaneously, but writes mu
 The write lock is acquired before any operation that modifies the Merkle tree or the BSON database — imports, syncs, and repairs all use it. If a lock is already held, the process retries a few times with increasing delays before failing. The lock records the owner session ID and the time it was acquired, so if a process crashes without releasing it, the stale lock can be identified and cleared.
 
 This means it is safe to run multiple processes against the same database concurrently — for example, the desktop app and a `psi` command running at the same time. If the lock cannot be acquired after retrying, the operation fails cleanly rather than silently corrupting the database.
+
+## Offline vs Online
+
+Photosphere is designed to work fully offline. The local database is always available regardless of network connectivity, so you can browse, search, view cached photos, import new media, and edit metadata at any time. Any changes made while offline are recorded in the local database and synced the next time shared storage is reachable.
+
+What changes when you go offline:
+
+| | Offline | Online |
+|---|---|---|
+| Browse and search | All indexed assets visible as thumbnails | Full |
+| View photos | Cached thumbnails and display images only | Full, including lazy-pull of uncached assets |
+| Uncached files | Not accessible — cannot be fetched without connectivity | Fetched lazily from origin on first access and cached locally |
+| Import new media | Yes — written to local database | Yes |
+| Edit metadata | Yes — written to local database | Yes |
+| Sync | Not available | Automatic (desktop and mobile apps) |
+| Lazy-pull of originals | Not available | On demand |
+| Replication / backup | Not available | On demand or automatic |
+
+When connectivity is restored, the desktop and mobile apps resume syncing automatically. No user action is needed — changes made offline are merged into the shared database using the same field-level merge process as any other sync.
 
 ## Replication and Backup
 
