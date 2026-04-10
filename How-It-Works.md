@@ -13,7 +13,7 @@ Note: some features are planned or *maybe* coming in the future. This document n
 
 Photosphere is built around data sovereignty: you own your files, you control where they live, and you decide who can access them. There is no Photosphere-operated backend, no account required, and no vendor lock-in. Cloud and remote storage are optional, supplementary, and automatically encrypted to maintain your privacy.
 
-The foundational design concept is a **Git-style database for large binary assets**. Media files are treated as immutable binary objects, content-addressed by hash. Metadata is stored separately in a sharded BSON-format database with sort indexes baked to disk for very fast loading. This is the same core idea that makes Git reliable, applied to photos and videos.
+The foundational design concept is a **Git-style database for large binary media files**. Media files are treated as immutable binary objects, content-addressed by hash. Metadata is stored separately in a sharded BSON-format database with sort indexes baked to disk for very fast loading. This is the same core idea that makes Git reliable, applied to photos and videos.
 
 ## Apps
 
@@ -41,13 +41,13 @@ The directory contains:
 - `asset/` — original media files
 - `display/` — display-sized derivatives
 - `thumb/` — thumbnails
-- `.db/` — structured metadata: Merkle trees for integrity, a sharded BSON database of asset records, sort indexes baked to disk for fast GUI loading, and configuration
+- `.db/` — structured metadata: Merkle trees for integrity, a sharded BSON database of media file records, sort indexes baked to disk for fast GUI loading, and configuration
 
 Every database has two UUIDs:
 - **Database UUID** — shared across all replicas; used to verify that two databases are related before sync or replication
 - **Database instance UUID** — (planned) unique to each individual database directory; used as the key under which the database's unique encryption key is automatically stored in the user's password manager
 
-Databases can be **full** (all files present) or **partial** (only metadata and Merkle trees; asset, display, and thumbnail files are fetched lazily from the origin on first access).
+Databases can be **full** (all files present) or **partial** (only metadata and Merkle trees; media files, display images, and thumbnails are fetched lazily from the origin on first access).
 
 ## The Merkle Tree
 
@@ -147,7 +147,7 @@ Media files are imported into a Photosphere database by scanning source paths on
 - **Desktop app**: imports from configured source folders on the local file system, running automatically in the background
 - **Mobile app**: imports new photos and videos as they are taken or saved to the device, running automatically in the background
 
-During import, each file is hashed, a thumbnail and display image are generated, metadata is extracted, and the asset record and Merkle tree are updated. Files already present in the database (matched by content hash) are skipped.
+During import, each file is hashed, a thumbnail and display image are generated, metadata is extracted, and the file's record and Merkle tree are updated. Files already present in the database (matched by content hash) are skipped.
 
 **Failure safety** — Photosphere guarantees that a failed or interrupted write — whether during import, replication, or sync — can never result in a corrupted or half-written file in the database:
 
@@ -162,9 +162,9 @@ By design, files are always written to storage before the Merkle tree is updated
 
 Note: this is planned.
 
-The desktop and mobile apps automatically import new assets into your database in the background. On desktop, photos and videos are imported from the local file system. On mobile, new photos taken or saved to the device are imported automatically.
+The desktop and mobile apps automatically import new photos and videos into your database in the background. On desktop, photos and videos are imported from the local file system. On mobile, new photos taken or saved to the device are imported automatically.
 
-Once imported, assets are automatically synced to your backup or sync database whenever you are online — securing them in encrypted cloud storage or on your NAS. You never need to manually back up; as long as the app is running and your shared storage is reachable, your media is protected.
+Once imported, photos and videos are automatically synced to your backup or sync database whenever you are online — securing them in encrypted cloud storage or on your NAS. You never need to manually back up; as long as the app is running and your shared storage is reachable, your media is protected.
 
 ```mermaid
 flowchart TD
@@ -174,9 +174,9 @@ flowchart TD
     subgraph device["Desktop / Mobile"]
         app["Photosphere"]
         local[("Local DB")]
-        assets["New assets<br/>(photos / videos)"]
+        media["New photos / videos"]
     end
-    assets -->|"auto import"| local
+    media -->|"auto import"| local
     app <--> local
     app <-->|"auto sync"| s_db
 ```
@@ -222,8 +222,8 @@ What changes when you go offline:
 
 | | Offline | Online |
 |---|---|---|
-| Browse and search | All indexed assets visible as thumbnails | Full |
-| View photos | Cached thumbnails and display images only | Full, including lazy-pull of uncached assets |
+| Browse and search | All indexed photos and videos visible as thumbnails | Full |
+| View photos | Cached thumbnails and display images only | Full, including lazy-pull of uncached files |
 | Uncached files | Not accessible — cannot be fetched without connectivity | Fetched lazily from origin on first access and cached locally |
 | Import new media | Yes — written to local database | Yes |
 | Edit metadata | Yes — written to local database | Yes |
@@ -271,11 +271,11 @@ Sync runs in two phases — pull then push:
 
 The Merkle tree is used in both phases to identify exactly what has changed, so only differing files and records are transferred.
 
-**New assets** — detected by comparing the file-level Merkle trees. Any file present in one database but absent (or different) in the other is copied across.
+**New files** — detected by comparing the file-level Merkle trees. Any file present in one database but absent (or different) in the other is copied across.
 
-**Deleted assets** — deletions are recorded as a list of deleted asset IDs in the Merkle tree metadata. When syncing, the deleted IDs from each side are propagated to the other: the corresponding asset, display, and thumbnail files are removed, and the BSON record is deleted.
+**Deleted files** — deletions are recorded as a list of deleted file IDs in the Merkle tree metadata. When syncing, the deleted IDs from each side are propagated to the other: the corresponding media file, display image, and thumbnail are removed, and the BSON record is deleted.
 
-**BSON record merges** — metadata records (asset titles, tags, ratings, etc.) are merged at the field level. Every field in a BSON record carries its own timestamp recording when it was last changed. When the same record exists in both databases, fields are merged by taking the version with the newer timestamp. Object fields are merged recursively. Array fields (e.g. a list of tags) are treated atomically — the array with the newer timestamp replaces the older one entirely.
+**BSON record merges** — metadata records (photo titles, tags, ratings, etc.) are merged at the field level. Every field in a BSON record carries its own timestamp recording when it was last changed. When the same record exists in both databases, fields are merged by taking the version with the newer timestamp. Object fields are merged recursively. Array fields (e.g. a list of tags) are treated atomically — the array with the newer timestamp replaces the older one entirely.
 
 **Conflict handling** — conflicts do occur when two devices edit the same field of the same record before syncing. Currently they are resolved automatically: the version with the newer timestamp wins; if both have the same timestamp, one is selected at random. Two devices editing *different* fields of the same record will both have their changes preserved, since each field is resolved independently. In the future, Photosphere may preserve all conflicting versions so the user can review them and choose which one to keep, with automatic last-write-wins as the default.
 
@@ -373,11 +373,11 @@ flowchart LR
 
 Note: currently reverse geocoding is only done on file import, but will be changed in the future to happen after the import as a separate phase.
 
-When a photo or video has GPS coordinates in its metadata, it is tagged internally as pending reverse geocoding. Reverse geocoding converts raw GPS coordinates into a human-readable location (e.g. "Sydney, Australia"), which is stored in the asset record and is searchable in the gallery (e.g. `.location=sydney`).
+When a photo or video has GPS coordinates in its metadata, it is tagged internally as pending reverse geocoding. Reverse geocoding converts raw GPS coordinates into a human-readable location (e.g. "Sydney, Australia"), which is stored in the file's record and is searchable in the gallery (e.g. `.location=sydney`).
 
 Reverse geocoding is not done automatically on import — it is deferred:
-- **CLI**: `psi geocode` processes a batch of all assets tagged as pending; only assets not yet geocoded are processed
-- **GUI**: the desktop and mobile apps perform reverse geocoding automatically in the background, working through pending assets without user intervention
+- **CLI**: `psi geocode` processes a batch of all photos and videos tagged as pending; only those not yet geocoded are processed
+- **GUI**: the desktop and mobile apps perform reverse geocoding automatically in the background, working through pending photos and videos without user intervention
 
 Reverse geocoding requires a Google Maps API key, which is stored in the user's password manager and retrieved automatically when needed.
 
