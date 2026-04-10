@@ -23,7 +23,8 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 
 - **Source Code**: [Photosphere GitHub Repository](https://github.com/ashleydavis/photosphere)
 - **Releases**: [Latest Photosphere releases](https://github.com/ashleydavis/photosphere/releases)
-- **Getting Started**: [[Getting Started]]
+- **Getting Started (Desktop)**: [[Getting-Started-Desktop]]
+- **Getting Started (CLI)**: [[Getting-Started-CLI]]
 - **Installation**: [[Installation]]
 - **Gallery Search**: [[Gallery Search]]
 
