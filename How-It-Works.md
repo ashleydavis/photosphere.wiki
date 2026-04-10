@@ -10,7 +10,7 @@ Photosphere is available as:
 Note: some features are planned or *maybe* coming in the future. This document notes each of these.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph desktop["Desktop"]
         d_app["Photosphere"]
         d_db[("Local DB")]
@@ -19,7 +19,7 @@ flowchart LR
         m_app["Photosphere"]
         m_db[("Local DB")]
     end
-    subgraph shared["Shared Storage(cloud or NAS)"]
+    subgraph shared["Shared Storage (cloud or NAS)"]
         db[("Full DB<br/>(encrypted)")]
     end
     d_app <--> d_db
@@ -461,18 +461,14 @@ flowchart TD
     subgraph desktop["Desktop"]
         d_app["Photosphere"]
         d_db[("Partial DB<br/>(encrypted)")]
-        d_key["Encryption Key<br/>(keychain / password manager)"]
     end
     subgraph mobile["Mobile"]
         m_app["Photosphere"]
         m_db[("Partial DB<br/>(encrypted)")]
-        m_key["Encryption Key<br/>(keychain / password manager)"]
     end
-    subgraph cloud["Cloud Storage (S3-compatible)"]
+    subgraph cloud["Cloud Storage"]
         c_db[("Full DB<br/>(encrypted)")]
     end
-    d_key -. decrypt .-> d_app
-    m_key -. decrypt .-> m_app
     d_app <--> d_db
     m_app <--> m_db
     d_app <-->|sync| c_db
@@ -488,18 +484,14 @@ flowchart TD
     subgraph desktop["Desktop"]
         d_app["Photosphere"]
         d_db[("Partial DB<br/>(encrypted)")]
-        d_key["Encryption Key<br/>(keychain / password manager)"]
     end
     subgraph mobile["Mobile"]
         m_app["Photosphere"]
         m_db[("Partial DB<br/>(encrypted)")]
-        m_key["Encryption Key<br/>(keychain / password manager)"]
     end
-    subgraph nas["NAS (local network)"]
+    subgraph nas["NAS box"]
         n_db[("Full DB<br/>(encrypted)")]
     end
-    d_key -. decrypt .-> d_app
-    m_key -. decrypt .-> m_app
     d_app <--> d_db
     m_app <--> m_db
     d_app <-->|sync| n_db
