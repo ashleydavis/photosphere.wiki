@@ -230,8 +230,11 @@ What changes when you go offline:
 | Sync | Not available | Automatic (desktop and mobile apps) |
 | Lazy-pull of originals | Not available | On demand |
 | Replication / backup | Not available | On demand or automatic |
+| Storage quota trimming | Only files already synced to a full database can be trimmed | Files synced to a full database are eligible for trimming |
 
 When connectivity is restored, the desktop and mobile apps resume syncing automatically. No user action is needed — changes made offline are merged into the shared database using the same field-level merge process as any other sync.
+
+A consequence of the trimming rule is that photos and videos that originated on the device and have not yet been synced to a full database will never be trimmed while offline — they remain safely on the device until the sync completes. Only once a sync receipt confirms a file is durably stored in the full database can it be evicted from the partial database to free space.
 
 ## Replication and Backup
 
