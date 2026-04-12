@@ -1,91 +1,13 @@
-# Prerequisites
+# Installation
 
-Before installing Photosphere CLI, you need to install the required media processing tools:
+## Prerequisites
 
-## 1. Install FFmpeg
+Before installing Photosphere CLI, install the required media processing tools.
+See [[Required-Tools]] for platform-specific installation instructions.
 
-FFmpeg is required for video processing and metadata extraction.
+## Install Photosphere CLI
 
-**Windows:**
-- Download from [https://ffmpeg.org/download.html#build-windows](https://ffmpeg.org/download.html#build-windows)
-- Extract to a folder (e.g., `C:\ffmpeg`)
-- Add `C:\ffmpeg\bin` to your PATH environment variable
-
-**macOS:**
-```bash
-# Using Homebrew (recommended)
-brew install ffmpeg
-
-# Using MacPorts
-sudo port install ffmpeg
-```
-
-**Linux (Ubuntu/Debian):**
-```bash
-sudo apt update
-sudo apt install ffmpeg
-```
-
-**Linux (CentOS/RHEL/Fedora):**
-```bash
-# Fedora
-sudo dnf install ffmpeg
-
-# CentOS/RHEL (enable EPEL repository first)
-sudo yum install epel-release
-sudo yum install ffmpeg
-```
-
-## 2. Install ImageMagick
-
-ImageMagick is required for image processing and thumbnail generation.
-
-**Windows:**
-- Download from [https://imagemagick.org/script/download.php#windows](https://imagemagick.org/script/download.php#windows)
-- Run the installer and ensure "Install development headers and libraries for C and C++" is checked
-- Make sure ImageMagick is added to your PATH
-
-**macOS:**
-```bash
-# Using Homebrew (recommended)
-brew install imagemagick
-
-# Using MacPorts
-sudo port install ImageMagick
-```
-
-**Linux (Ubuntu/Debian):**
-```bash
-sudo apt update
-sudo apt install imagemagick
-```
-
-**Linux (CentOS/RHEL/Fedora):**
-```bash
-# Fedora
-sudo dnf install ImageMagick
-
-# CentOS/RHEL
-sudo yum install ImageMagick
-```
-
-## 3. Verify Installation
-
-Check that both tools are installed and accessible:
-
-```bash
-ffmpeg -version
-ffprobe -version
-magick -version
-# or on older systems:
-convert -version
-```
-
-All commands should return version information without errors.
-
-# Install Photosphere CLI
-
-## Step 1: Download
+### Step 1: Download
 
 1. Go to the [Photosphere releases page](https://github.com/ashleydavis/photosphere/releases)
 2. Download the appropriate binary for your platform:
@@ -93,7 +15,7 @@ All commands should return version information without errors.
    - **Windows**: `psi-windows-x64.exe`
    - **macOS**: `psi-macos-x64` or `psi-macos-arm64`
 
-## Step 2: Make Executable (Linux/macOS)
+### Step 2: Make Executable (Linux/macOS)
 
 After downloading, you need to make the binary executable:
 
@@ -111,7 +33,7 @@ ls -la psi
 
 You should see permissions like `-rwxr-xr-x`.
 
-## Step 3: Remove Quarantine (macOS Only)
+### Step 3: Remove Quarantine (macOS Only)
 
 macOS blocks unsigned binaries by default. Remove the quarantine attribute:
 
@@ -121,7 +43,7 @@ xattr -c ./psi
 
 This is safe for trusted software like Photosphere CLI.
 
-## Step 4: Move to PATH (Optional)
+### Step 4: Move to PATH (Optional)
 
 For system-wide access, move the binary to a directory in your PATH:
 
@@ -138,7 +60,7 @@ source ~/.bashrc
 
 **Windows**: Move `psi.exe` to a folder in your PATH, or add its location to your PATH environment variable.
 
-# Verify Installation
+## Verify Installation
 
 Test that everything works:
 
@@ -152,22 +74,7 @@ psi tools
 
 The `psi tools` command will check that FFmpeg and ImageMagick are properly installed and accessible.
 
-# Quick Start
+## Next Steps
 
-Now you're ready to use Photosphere CLI:
-
-```bash
-# Create a new photo database
-psi init ~/my-photos
-
-# Add some photos
-psi add ~/my-photos ~/Pictures/*.jpg
-
-# Launch the web interface
-psi ui ~/my-photos
-```
-
-# Next Steps
-
-- [[Getting-Started]] - Detailed guide for using Photosphere
+- [[Getting-Started-CLI]] - Detailed guide for using Photosphere
 - [[Command-Reference]] - Complete list of CLI commands

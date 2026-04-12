@@ -48,12 +48,8 @@ sudo dpkg -i photosphere-desktop-*-linux-amd64.deb
 
 ## Dependencies
 
-Photosphere requires the following tools to be installed and available on your `PATH`:
-
-- **ImageMagick** — for image processing
-- **FFmpeg** — for video processing
-
-Install them using your system's package manager if they are not already present.
+Photosphere requires ImageMagick and FFmpeg to import photos and videos.
+See the **[Required Tools](Required-Tools)** page for platform-specific installation instructions and troubleshooting.
 
 # Quick Start
 

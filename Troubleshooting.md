@@ -9,7 +9,7 @@ For more detailed usage instructions, see the [Getting Started Guide](Getting-St
 - Make sure you downloaded the correct architecture (x64 vs arm64)
 
 ## "Tool not found" errors
-- Install FFmpeg and ImageMagick using the instructions above
+- Install FFmpeg and ImageMagick — see [[Required-Tools]] for platform-specific instructions
 - Make sure they're in your system PATH
 - Run `psi tools` to diagnose tool detection issues
 

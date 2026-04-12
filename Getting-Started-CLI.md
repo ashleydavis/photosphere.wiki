@@ -54,6 +54,11 @@ bun run build-win     # For Windows
 bun run build-mac     # For macOS
 ```
 
+# Required Tools
+
+Photosphere requires ImageMagick and FFmpeg to import photos and videos.
+See the **[[Required-Tools]]** page for platform-specific installation instructions and troubleshooting.
+
 # Quick Start
 
 ## 1. Initialize a Database

@@ -26,6 +26,7 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Getting Started (Desktop)**: [[Getting-Started-Desktop]]
 - **Getting Started (CLI)**: [[Getting-Started-CLI]]
 - **Installation**: [[Installation]]
+- **Required Tools**: [[Required-Tools]]
 - **How It Works**: [[How It Works]]
 
 ## Dependencies
@@ -33,4 +34,6 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 Photosphere depends on the following software:
 - **ImageMagick** - for image processing and manipulation
 - **FFmpeg** - for video processing and encoding
+
+See [[Required-Tools]] for installation instructions.
 
