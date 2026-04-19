@@ -3,7 +3,7 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 # Global Options
 These options are available for most commands:
 
-- `--db <path>` - The directory that contains the media file database (defaults to current directory)
+- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`
 - `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path(s) to private key file(s) for encryption; comma-separated list (first key is the default/write key). Same for `--dest-key` and `--source-key` where used.
 - `-v, --verbose` - Enables verbose logging
@@ -168,6 +168,61 @@ psi database-id --db .
 
 **Output:**
 Prints the database UUID to stdout.
+
+---
+
+## `dbs` - Database List Management
+**Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.json`. Each entry has a name, path, and optional links to shared vault secrets (S3 credentials, encryption keys, geocoding API keys).
+
+### `dbs list`
+List all configured databases (name and path).
+
+```bash
+psi dbs list
+```
+
+### `dbs add`
+Interactively add a new database entry with optional secret linking.
+
+```bash
+psi dbs add
+```
+
+### `dbs view <name>`
+Show all fields of a database entry (looked up by name, case-insensitive).
+
+```bash
+psi dbs view my-photos
+```
+
+### `dbs edit <name>`
+Edit fields of a database entry with current values pre-populated.
+
+```bash
+psi dbs edit my-photos
+```
+
+### `dbs remove <name>`
+Remove a database entry from the list (does not delete database files).
+
+```bash
+psi dbs remove my-photos
+psi dbs remove my-photos --yes   # skip confirmation
+```
+
+**Options:**
+- `--yes` - Skip confirmation prompt (for `remove`)
+
+**Automatic Secret Resolution:**
+When `--db` is used with any command, Photosphere checks `databases.json` for a matching entry (by path or by name). If found, linked secrets are auto-resolved from the vault — no need for separate `--key` or S3 config flags.
+
+```bash
+# Register a database
+psi dbs add
+# Then use it by name — secrets are auto-resolved
+psi summary --db my-photos
+psi add --db my-photos ~/new-pics
+```
 
 ---
 
@@ -855,6 +910,59 @@ You will be shown the current and target database versions and asked to confirm 
 **Exit Codes:**
 - `0` - Upgrade completed successfully (or database was already up to date)
 - `1` - Upgrade failed
+
+---
+
+## `vault` - Secret Management
+**Purpose:** Manage secrets stored in the Photosphere vault (`~/.config/photosphere/vault/`). Secrets are stored as plain-text JSON files. The vault is used to store encryption keys, S3 credentials, API keys, and other sensitive data.
+
+### `vault add`
+Interactively add a new secret to the vault.
+
+```bash
+psi vault add
+```
+
+### `vault list`
+List all secrets in the vault (values are masked).
+
+```bash
+psi vault list
+```
+
+### `vault view <name>`
+Show the full value of a named secret (with confirmation prompt).
+
+```bash
+psi vault view cli:encryption:my-photos
+psi vault view shared:abc12345
+```
+
+### `vault edit <name>`
+Edit an existing secret's value.
+
+```bash
+psi vault edit cli:encryption:my-photos
+```
+
+### `vault delete <name>`
+Delete a named secret from the vault (with confirmation prompt).
+
+```bash
+psi vault delete cli:encryption:old-key
+```
+
+### `vault import`
+Import a `.key` / `.key.pub` PEM key pair file into the vault.
+
+```bash
+psi vault import
+```
+
+**Secret Naming Conventions:**
+- `cli:encryption:<name>` — Encryption keys created via the CLI
+- `cli:s3` — S3 credentials configured via `psi configure`
+- `shared:<id>` — Shared secrets linked to database entries (S3, encryption, API keys)
 
 ---
 

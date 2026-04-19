@@ -28,6 +28,8 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Installation**: [[Installation]]
 - **Required Tools**: [[Required-Tools]]
 - **How It Works**: [[How It Works]]
+- **Managing Databases**: [[Managing-Databases]]
+- **Managing Secrets**: [[Managing-Secrets]]
 
 ## Dependencies
 

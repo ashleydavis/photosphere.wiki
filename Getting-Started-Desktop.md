@@ -120,6 +120,18 @@ When one or more photos are selected, the navbar shows the selection count. Open
 
 Click the **✕** next to the selection count in the navbar to clear the selection.
 
+# Managing Databases
+
+The desktop app includes a database management page for registering, editing, and removing database entries. Open it from the left sidebar by clicking **Manage Databases**. Each entry has a name, path, and optional links to shared secrets — when you open a database with linked secrets, credentials are resolved automatically.
+
+See [[Managing-Databases]] for full details.
+
+# Managing Secrets
+
+The desktop app includes a secrets management page for storing S3 credentials, encryption keys, and API keys in the local vault. Open it from the left sidebar by clicking **Manage Secrets**. Secrets can also be created inline when adding or editing a database entry.
+
+See [[Managing-Secrets]] for full details.
+
 # Configuration
 
 The desktop app stores preferences in `~/.config/photosphere/desktop.json`, including:

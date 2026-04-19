@@ -184,6 +184,18 @@ psi export abc123-def4-5678-9012-345678901234 ./thumbs/ --type thumb
 
 **Finding Asset IDs**: Use `psi list` to see asset IDs.
 
+# Managing Databases
+
+Register your databases with `psi dbs` so that commands can reference them by name and auto-resolve linked secrets (S3 credentials, encryption keys, geocoding API keys).
+
+```bash
+psi dbs add              # register a database interactively
+psi dbs list             # list all configured databases
+psi summary --db my-photos   # use a database by name (secrets auto-resolved)
+```
+
+See [[Managing-Databases]] for full details.
+
 # Cloud Storage (S3)
 
 For setup and configuration of S3-compatible cloud storage (AWS S3, DigitalOcean Spaces, MinIO, credentials, and usage), see [[Configuration-Cloud-Storage]].
