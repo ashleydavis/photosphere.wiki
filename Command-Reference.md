@@ -172,7 +172,7 @@ Prints the database UUID to stdout.
 ---
 
 ## `dbs` - Database List Management
-**Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.json`. Each entry has a name, path, and optional links to shared vault secrets (S3 credentials, encryption keys, geocoding API keys).
+**Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.json`. Each entry has a name, path, and optional links to shared secrets (S3 credentials, encryption keys, geocoding API keys).
 
 ### `dbs list`
 List all configured databases (name and path).
@@ -214,7 +214,7 @@ psi dbs remove my-photos --yes   # skip confirmation
 - `--yes` - Skip confirmation prompt (for `remove`)
 
 **Automatic Secret Resolution:**
-When `--db` is used with any command, Photosphere checks `databases.json` for a matching entry (by path or by name). If found, linked secrets are auto-resolved from the vault — no need for separate `--key` or S3 config flags.
+When `--db` is used with any command, Photosphere checks `databases.json` for a matching entry (by path or by name). If found, linked secrets are auto-resolved — no need for separate `--key` or S3 config flags.
 
 ```bash
 # Register a database
@@ -913,50 +913,50 @@ You will be shown the current and target database versions and asked to confirm 
 
 ---
 
-## `vault` - Secret Management
-**Purpose:** Manage secrets stored in the Photosphere vault (`~/.config/photosphere/vault/`). Secrets are stored as plain-text JSON files. The vault is used to store encryption keys, S3 credentials, API keys, and other sensitive data.
+## `secrets` - Secret Management
+**Purpose:** Manage secrets stored in the Photosphere secrets store (`~/.config/photosphere/vault/`). Secrets are stored as plain-text JSON files and are used to store encryption keys, S3 credentials, API keys, and other sensitive data.
 
-### `vault add`
-Interactively add a new secret to the vault.
-
-```bash
-psi vault add
-```
-
-### `vault list`
-List all secrets in the vault (values are masked).
+### `secrets add`
+Interactively add a new secret.
 
 ```bash
-psi vault list
+psi secrets add
 ```
 
-### `vault view <name>`
+### `secrets list`
+List all secrets (values are masked).
+
+```bash
+psi secrets list
+```
+
+### `secrets view <name>`
 Show the full value of a named secret (with confirmation prompt).
 
 ```bash
-psi vault view cli:encryption:my-photos
-psi vault view shared:abc12345
+psi secrets view cli:encryption:my-photos
+psi secrets view shared:abc12345
 ```
 
-### `vault edit <name>`
+### `secrets edit <name>`
 Edit an existing secret's value.
 
 ```bash
-psi vault edit cli:encryption:my-photos
+psi secrets edit cli:encryption:my-photos
 ```
 
-### `vault delete <name>`
-Delete a named secret from the vault (with confirmation prompt).
+### `secrets delete <name>`
+Delete a named secret (with confirmation prompt).
 
 ```bash
-psi vault delete cli:encryption:old-key
+psi secrets delete cli:encryption:old-key
 ```
 
-### `vault import`
-Import a `.key` / `.key.pub` PEM key pair file into the vault.
+### `secrets import`
+Import a `.key` / `.key.pub` PEM key pair file.
 
 ```bash
-psi vault import
+psi secrets import
 ```
 
 **Secret Naming Conventions:**

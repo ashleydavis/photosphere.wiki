@@ -1,4 +1,4 @@
-Photosphere maintains a list of configured databases in `~/.config/photosphere/databases.json`. Each entry stores a name, path, and optional references to shared secrets (S3 credentials, encryption keys, geocoding API keys). When you open a database that has linked secrets, credentials are resolved automatically from the vault.
+Photosphere maintains a list of configured databases in `~/.config/photosphere/databases.json`. Each entry stores a name, path, and optional references to shared secrets (S3 credentials, encryption keys, geocoding API keys). When you open a database that has linked secrets, credentials are resolved automatically.
 
 # Desktop App
 
@@ -51,7 +51,7 @@ Displays a table of all configured databases with their name and path.
 psi dbs add
 ```
 
-Interactive prompts walk you through entering a name, path, and optionally linking vault secrets (S3 credentials, encryption key, geocoding API key). You can select an existing shared secret or create a new one inline.
+Interactive prompts walk you through entering a name, path, and optionally linking secrets (S3 credentials, encryption key, geocoding API key). You can select an existing shared secret or create a new one inline.
 
 ## View a Database Entry
 
@@ -102,7 +102,7 @@ This file is shared between the desktop app and the CLI. Changes made in one are
 
 # Related Pages
 
-- [[Managing-Secrets]] — managing the vault secrets that databases link to
+- [[Managing-Secrets]] — managing the secrets that databases link to
 - [[Getting-Started-Desktop]] — desktop app quick start guide
 - [[Getting-Started-CLI]] — CLI quick start guide
 - [[Command-Reference]] — full CLI command reference (`dbs` section)

@@ -128,7 +128,7 @@ See [[Managing-Databases]] for full details.
 
 # Managing Secrets
 
-The desktop app includes a secrets management page for storing S3 credentials, encryption keys, and API keys in the local vault. Open it from the left sidebar by clicking **Manage Secrets**. Secrets can also be created inline when adding or editing a database entry.
+The desktop app includes a secrets management page for storing S3 credentials, encryption keys, and API keys. Open it from the left sidebar by clicking **Manage Secrets**. Secrets can also be created inline when adding or editing a database entry.
 
 See [[Managing-Secrets]] for full details.
 
