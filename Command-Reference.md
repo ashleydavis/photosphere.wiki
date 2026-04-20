@@ -213,6 +213,31 @@ psi dbs remove my-photos --yes   # skip confirmation
 **Options:**
 - `--yes` - Skip confirmation prompt (for `remove`)
 
+### `dbs send [name]`
+Share a database configuration (with resolved secrets) to another device over the LAN.
+
+```bash
+psi dbs send
+psi dbs send my-photos
+```
+
+If the name is omitted, an interactive prompt lists all configured databases to choose from. You can review and edit the database fields and choose which linked secrets to include before sending. A security warning is displayed before proceeding.
+
+The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+
+See [[Sharing-Credentials]] for details on the security architecture.
+
+### `dbs receive`
+Receive a database configuration from another device over the LAN.
+
+```bash
+psi dbs receive
+```
+
+Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout, Ctrl+C to cancel). When a sender delivers the payload, you can review and edit the name, description, path, and choose which secrets to import before saving.
+
+See [[Sharing-Credentials]] for details on the security architecture.
+
 **Automatic Secret Resolution:**
 When `--db` is used with any command, Photosphere checks `databases.json` for a matching entry (by path or by name). If found, linked secrets are auto-resolved — no need for separate `--key` or S3 config flags.
 
@@ -958,6 +983,31 @@ Import a `.key` / `.key.pub` PEM key pair file.
 ```bash
 psi secrets import
 ```
+
+### `secrets send [name]`
+Share a secret to another device over the LAN.
+
+```bash
+psi secrets send
+psi secrets send shared:abc12345
+```
+
+If the name is omitted, an interactive prompt lists all vault secrets to choose from. A security warning is displayed before proceeding.
+
+The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+
+See [[Sharing-Credentials]] for details on the security architecture.
+
+### `secrets receive`
+Receive a secret from another device over the LAN.
+
+```bash
+psi secrets receive
+```
+
+Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout, Ctrl+C to cancel). When a sender delivers the payload, you can review the secret type and edit the name before saving.
+
+See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
 - `cli:encryption:<name>` — Encryption keys created via the CLI

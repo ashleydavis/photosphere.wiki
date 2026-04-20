@@ -98,6 +98,15 @@ The desktop app and the CLI `psi dbs add` command both let you pick existing sha
 
 When a database entry has a linked secret (e.g. `encryptionKeyId: "abc12345"`), opening that database resolves `shared:abc12345` and uses the credentials automatically.
 
+# Sharing
+
+You can share individual secrets to another device over the LAN. This is useful for transferring credentials without manually copying vault files.
+
+- **Desktop:** Click **Share** on a secret to send it, or **Receive Secret** to receive one from another device.
+- **CLI:** Use `psi secrets send` and `psi secrets receive`.
+
+See [[Sharing-Credentials]] for full details on how LAN sharing works and its security architecture.
+
 # CLI-Only Secrets
 
 The CLI also stores its own secrets under different naming conventions:

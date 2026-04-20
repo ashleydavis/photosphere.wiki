@@ -90,6 +90,15 @@ psi verify --db my-photos
 
 If the entry has linked secrets, they are resolved automatically — no need for `--key` or S3 configuration flags. If the `--db` value doesn't match any entry in `databases.json`, it is treated as a raw path and existing manual config flows apply.
 
+# Sharing
+
+You can share a database configuration (including linked secrets) to another device over the LAN. This is useful for setting up a new device with the same databases and credentials without manually copying secrets.
+
+- **Desktop:** Click **Share** on a database entry to send it, or **Receive Database** to receive one from another device.
+- **CLI:** Use `psi dbs send` and `psi dbs receive`.
+
+See [[Sharing-Credentials]] for full details on how LAN sharing works and its security architecture.
+
 # Storage Location
 
 The database list is stored at:
