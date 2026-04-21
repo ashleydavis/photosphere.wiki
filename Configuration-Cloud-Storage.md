@@ -6,14 +6,13 @@ For detailed instructions on setting up Digital Ocean Spaces, see [[Configuratio
 
 ## Configuring S3 Credentials
 
-Use the `config` command to set up your AWS credentials and set your Google API key for reverse geocoding:
+Use the `secrets add` command to store your S3 credentials and Google API key:
 
 ```bash
-# Configure credentials
-psi config
+psi secrets add
 ```
 
-You can also set AWS credentials using environment variables:
+Alternatively, set AWS credentials using environment variables:
 
 ```bash
 export AWS_ACCESS_KEY_ID=<your-access-key-id>
@@ -39,10 +38,4 @@ psi add --db s3:my-bucket/photos ~/Pictures/*.jpg
 
 ## Clearing Configuration
 
-To remove all configuration files:
-
-```bash
-psi config --clear
-```
-
-This will prompt for confirmation before deleting all credential files.
+To remove stored credentials, use `psi secrets delete` and select the secret to remove.

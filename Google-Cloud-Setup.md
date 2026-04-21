@@ -63,7 +63,7 @@ When you invoke `psi add` to add media files to your database, Photosphere will 
 You can add or update your API key anytime using:
 
 ```bash
-psi config
+psi secrets add
 ```
 
 ### What Happens Without an API Key?

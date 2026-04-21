@@ -24,6 +24,10 @@ psi add <files...> [options]  # or psi a <files...> [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--dry-run` - Scan and report without making changes
+- `--workers <number>` - Number of parallel workers
+- `--cwd <path>` - Override the current working directory
+- `--session-id <id>` - Session ID for tracking progress
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -36,12 +40,12 @@ psi add --db . /path/to/photos --verbose
 
 ---
 
-## `bug-report` - Generate Bug Report
+## `bug` - Generate Bug Report
 **Purpose:** Generate a bug report for GitHub with system information and logs.
 
 **Usage:**
 ```bash
-psi bug-report [options]
+psi bug [options]
 ```
 
 **Options:**
@@ -51,8 +55,8 @@ psi bug-report [options]
 
 **Examples:**
 ```bash
-psi bug-report
-psi bug-report --no-browser
+psi bug
+psi bug --no-browser
 ```
 
 ---
@@ -71,6 +75,9 @@ psi check <files...> [options]  # or psi chk <files...> [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--workers <number>` - Number of parallel workers
+- `--timeout <ms>` - Timeout in milliseconds
+- `--cwd <path>` - Override the current working directory
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -96,6 +103,8 @@ psi compare [options]  # or psi cmp [options]
 - `--dest <path>` - Destination database directory (required)
 - `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
 - `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
+- `--full` - Show all differences without truncation
+- `--max <number>` - Maximum number of items per category to display
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -109,32 +118,6 @@ psi compare --db ~/photos --dest ~/backup --sk source.key --dk backup.key
 
 **Exit Codes:**
 - `0` - Comparison completed successfully (regardless of differences found)
-
----
-
-## `configure` (alias: `cfg`) - Configure Cloud Storage
-**Purpose:** Configure S3 credentials for cloud storage.
-
-**Usage:**
-```bash
-psi configure [options]  # or psi cfg [options]
-```
-
-**Options:**
-- `-c, --clear` - Clear all S3 configuration files
-- `-y, --yes` - Non-interactive mode
-
-**Examples:**
-```bash
-psi configure (or psi cfg)
-psi configure --clear (or psi cfg --clear)
-```
-
-**Post-configuration usage:**
-Once configured, you can use S3 storage paths like:
-- `psi replicate --dest s3:my-bucket/photos`
-- `psi init --db s3:my-bucket/photos`
-- `psi add --db s3:my-bucket/photos ~/Pictures/`
 
 ---
 
@@ -684,6 +667,9 @@ psi replicate [options]  # or psi rep [options]
 - `--db <path>` - Source database directory (defaults to current directory)
 - `--dest <path>` - Destination directory for replicated database (required)
 - `--partial` - Create a partial replica (see below)
+- `--full` - Force full replication (opposite of `--partial`)
+- `-p, --path <path>` - Replicate only files matching this path
+- `--force` - Skip confirmation and allow mismatched database IDs
 - `-k, --key <keyfile>` - Path to source encryption key file
 - `--dk, --dest-key <keyfile>` - Path to destination encryption key file
 - `-g, --generate-key` - Generate encryption keys if they don't exist
@@ -889,7 +875,7 @@ You will be shown the current and target database versions and asked to confirm 
 ---
 
 ## `secrets` - Secret Management
-**Purpose:** Manage secrets stored in the Photosphere secrets store (`~/.config/photosphere/vault/`). Secrets are stored as plain-text JSON files and are used to store encryption keys, S3 credentials, API keys, and other sensitive data.
+**Purpose:** Manage secrets stored in the Photosphere secrets store. By default secrets are stored in the OS keychain; plain-text JSON files under `~/.config/photosphere/vault/` are used only when `PHOTOSPHERE_VAULT_TYPE=plaintext` is set. Secrets are used to store encryption keys, S3 credentials, API keys, and other sensitive data.
 
 ### `secrets add`
 Interactively add a new secret.
@@ -981,7 +967,6 @@ See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
 - `<name>` — Encryption keys created via the CLI (plain name, no prefix)
-- `cli:s3` — S3 credentials configured via `psi configure`
 - `shared:<id>` — Shared secrets linked to database entries (S3, encryption, API keys)
 
 ---
@@ -997,6 +982,10 @@ psi verify [options]  # or psi ver [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `--full` - Force full verification (bypass cached hash optimization)
+- `-p, --path <path>` - Verify only files matching this path
+- `--workers <number>` - Number of parallel workers
+- `--timeout <ms>` - Timeout in milliseconds
+- `--cwd <path>` - Override the current working directory
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)

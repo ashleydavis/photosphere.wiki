@@ -100,6 +100,8 @@ psi secrets add
 
 Interactive prompts for name, type, and value.
 
+Secret names must be unique. If you try to add a secret with a name that is already in use, the command will error and no secret will be added.
+
 ## View a Secret
 
 ```bash

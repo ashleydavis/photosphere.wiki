@@ -53,6 +53,8 @@ psi dbs add
 
 Interactive prompts walk you through entering a name, path, and optionally linking secrets (S3 credentials, encryption key, geocoding API key). You can select an existing shared secret or create a new one inline.
 
+Database names must be unique. If you try to add a database with a name that is already in use, the command will error and no entry will be added.
+
 ## View a Database Entry
 
 ```bash

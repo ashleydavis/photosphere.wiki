@@ -18,24 +18,7 @@ This guide covers all configuration options available for the Photosphere CLI to
 |----------|-------------|---------|
 | `GOOGLE_API_KEY` | Google API key for reverse geocoding | None |
 
-# Configuration Files
-
-## S3 Configuration
-
-S3 credentials are stored in an ini file at `~/.config/photosphere/photosphere.conf`.
-
-## Configuration File Format
-
-```ini
-[s3]
-region=us-east-1
-accessKeyId=your-access-key
-secretAccessKey=your-secret-key
-endpoint=https://syd1.digitaloceanspaces.com
-
-[google]
-apiKey=your-google-api-key
-```
+See [[Environment-Variables]] for the full list of supported environment variables.
 
 # Storage Connection Strings
 

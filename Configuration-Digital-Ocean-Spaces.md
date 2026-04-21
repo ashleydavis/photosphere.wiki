@@ -62,8 +62,6 @@ AWS_ENDPOINT=https://nyc3.digitaloceanspaces.com  # Replace nyc3 with your regio
 
 ### For Photosphere CLI
 
-You can configure the CLI in two ways:
-
 #### Option 1: Environment Variables
 
 ```bash
@@ -73,20 +71,12 @@ export AWS_REGION=us-east-1 # Always use us-east-1 for Digital Ocean
 export AWS_ENDPOINT=https://nyc3.digitaloceanspaces.com
 ```
 
-#### Option 2: Configuration File
+#### Option 2: Secrets Vault
 
-Run the configuration command:
+Store credentials in the vault so they are available to all commands without setting environment variables:
+
 ```bash
-psi config
-```
-
-Or manually edit `~/.config/photosphere/photosphere.conf`:
-```ini
-[s3]
-region=us-east-1 # Always use us-east-1 for Digital Ocean
-accessKeyId=your-spaces-access-key
-secretAccessKey=your-spaces-secret-key
-endpoint=https://nyc3.digitaloceanspaces.com
+psi secrets add
 ```
 
 ## Digital Ocean Spaces Endpoints

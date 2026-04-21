@@ -39,4 +39,4 @@ This file is created automatically on first use. You can edit it by hand, but ch
 
 ## Related Configuration
 
-- [[Configuration-CLI]] — CLI tool config file (`~/.config/photosphere/photosphere.conf`) for S3 credentials and Google API keys.
+- [[Configuration-CLI]] — CLI tool configuration for S3 credentials and Google API keys.
