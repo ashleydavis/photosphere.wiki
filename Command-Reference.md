@@ -163,55 +163,61 @@ Interactively add a new database entry with optional secret linking.
 psi dbs add
 ```
 
-### `dbs view [name]`
-Show all fields of a database entry (looked up by name, case-insensitive). If the name is omitted, an interactive prompt lists all configured databases to choose from.
+### `dbs view`
+Show all fields of a database entry. If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from. Name lookup is case-insensitive.
 
 ```bash
 psi dbs view
-psi dbs view my-photos
+psi dbs view --name my-photos
+psi dbs view --path /data/photos
 ```
 
-### `dbs edit [name]`
-Edit fields of a database entry with current values pre-populated. If the name is omitted, an interactive prompt lists all configured databases to choose from.
+### `dbs edit`
+Edit fields of a database entry with current values pre-populated. If `--name` is omitted, an interactive prompt lists all configured databases to choose from.
 
 ```bash
 psi dbs edit
-psi dbs edit my-photos
-psi dbs edit my-photos --yes --name new-name
-psi dbs edit my-photos --yes --description "Updated description"
-psi dbs edit my-photos --yes --path /new/path
+psi dbs edit --name my-photos
+psi dbs edit --name my-photos --yes --new-name renamed
+psi dbs edit --name my-photos --yes --description "Updated description"
+psi dbs edit --name my-photos --yes --path /new/path
 ```
 
 **Options:**
-- `--yes` - Skip interactive prompts (requires `<name>`)
-- `--name <name>` - New database name
+- `--yes` - Skip interactive prompts (requires `--name`)
+- `--name <name>` - Database name to edit (identifier)
+- `--new-name <name>` - New database name
 - `--description <desc>` - New description
 - `--path <path>` - New database path
 - `--s3-cred-id <id>` - S3 credential secret ID
 - `--encryption-key-id <id>` - Encryption key secret ID
 - `--geocoding-key-id <id>` - Geocoding API key secret ID
 
-### `dbs remove [name]`
-Remove a database entry from the list (does not delete database files). If the name is omitted, an interactive prompt lists all configured databases to choose from.
+### `dbs remove`
+Remove a database entry from the list (does not delete database files). If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from.
 
 ```bash
 psi dbs remove
-psi dbs remove my-photos
-psi dbs remove my-photos --yes   # skip confirmation
+psi dbs remove --name my-photos
+psi dbs remove --path /data/photos
+psi dbs remove --name my-photos --yes   # skip confirmation
 ```
 
 **Options:**
-- `--yes` - Skip confirmation prompt (for `remove`)
+- `--yes` - Skip confirmation prompt
+- `--name <name>` - Database name
+- `--path <path>` - Database path
 
-### `dbs send [name]`
+### `dbs send`
 Share a database configuration (with resolved secrets) to another device over the LAN.
 
 ```bash
 psi dbs send
-psi dbs send my-photos
+psi dbs send --name my-photos
+psi dbs send --path /data/photos
 ```
 
-If the name is omitted, an interactive prompt lists all configured databases to choose from. You can review and edit the database fields and choose which linked secrets to include before sending. A security warning is displayed before proceeding.
+If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from. You can review and edit the database fields and choose which linked secrets to include before sending. A security warning is displayed before proceeding.
 
 The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
 
@@ -891,36 +897,36 @@ List all secrets (values are masked).
 psi secrets list
 ```
 
-### `secrets view [name]`
-Show the full value of a named secret (with confirmation prompt). If the name is omitted, an interactive prompt lists all secrets to choose from.
+### `secrets view`
+Show the full value of a named secret (with confirmation prompt). If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
 psi secrets view
-psi secrets view my-photos
-psi secrets view shared:abc12345
+psi secrets view --name shared:abc12345
 ```
 
-### `secrets edit [name]`
-Edit an existing secret's name or value. If the name is omitted, an interactive prompt lists all secrets to choose from.
+### `secrets edit`
+Edit an existing secret's name or value. If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
 psi secrets edit
-psi secrets edit my-photos
-psi secrets edit my-photos --yes --name new-name
-psi secrets edit my-photos --yes --value new-value
+psi secrets edit --name shared:abc12345
+psi secrets edit --name shared:abc12345 --yes --new-name new-label
+psi secrets edit --name shared:abc12345 --yes --value new-value
 ```
 
 **Options:**
-- `--yes` - Skip interactive prompts (requires `<name>` and `--name` or `--value`)
-- `--name <name>` - New secret name
+- `--yes` - Skip interactive prompts (requires `--name` and `--new-name` or `--value`)
+- `--name <name>` - Secret name to edit (identifier)
+- `--new-name <name>` - New secret name
 - `--value <value>` - New secret value
 
-### `secrets delete [name]`
-Delete a named secret (with confirmation prompt). If the name is omitted, an interactive prompt lists all secrets to choose from.
+### `secrets delete`
+Delete a named secret (with confirmation prompt). If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
 psi secrets delete
-psi secrets delete old-key
+psi secrets delete --name old-key
 ```
 
 ### `secrets import`
@@ -940,15 +946,15 @@ If the `.pub` file is not found alongside the private key, the public key is der
 | `--public-key <path>` | Path to the PEM public key file (optional; derived from private key if omitted) |
 | `--yes` | Skip interactive prompts (requires `--private-key`) |
 
-### `secrets send [name]`
+### `secrets send`
 Share a secret to another device over the LAN.
 
 ```bash
 psi secrets send
-psi secrets send shared:abc12345
+psi secrets send --name shared:abc12345
 ```
 
-If the name is omitted, an interactive prompt lists all vault secrets to choose from. A security warning is displayed before proceeding.
+If `--name` is omitted, an interactive prompt lists all vault secrets to choose from. A security warning is displayed before proceeding.
 
 The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
 

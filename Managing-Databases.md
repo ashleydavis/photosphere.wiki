@@ -58,8 +58,9 @@ Database names must be unique. If you try to add a database with a name that is 
 ## View a Database Entry
 
 ```bash
-psi dbs view                 # select from list
-psi dbs view my-photos
+psi dbs view                        # select from list
+psi dbs view --name my-photos
+psi dbs view --path /data/photos
 ```
 
 Shows all fields of the entry: name, description, path, and any linked secret IDs. The name lookup is case-insensitive.
@@ -67,8 +68,10 @@ Shows all fields of the entry: name, description, path, and any linked secret ID
 ## Edit a Database Entry
 
 ```bash
-psi dbs edit                 # select from list
-psi dbs edit my-photos
+psi dbs edit                        # select from list
+psi dbs edit --name my-photos
+psi dbs edit --name my-photos --yes --new-name renamed
+psi dbs edit --name my-photos --yes --path /new/path
 ```
 
 Re-prompts for each field with the current values pre-populated.
@@ -76,9 +79,10 @@ Re-prompts for each field with the current values pre-populated.
 ## Remove a Database Entry
 
 ```bash
-psi dbs remove               # select from list
-psi dbs remove my-photos
-psi dbs remove my-photos --yes   # skip confirmation
+psi dbs remove                      # select from list
+psi dbs remove --name my-photos
+psi dbs remove --path /data/photos
+psi dbs remove --name my-photos --yes   # skip confirmation
 ```
 
 Removes the entry from the list. Does not delete files on disk.
