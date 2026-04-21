@@ -4,7 +4,6 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 These options are available for most commands:
 
 - `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path(s) to private key file(s) for encryption; comma-separated list (first key is the default/write key). Same for `--dest-key` and `--source-key` where used.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -24,7 +23,6 @@ psi add <files...> [options]  # or psi a <files...> [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -72,7 +70,6 @@ psi check <files...> [options]  # or psi chk <files...> [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -97,8 +94,6 @@ psi compare [options]  # or psi cmp [options]
 **Options:**
 - `--db <path>` - Source database directory (required)
 - `--dest <path>` - Destination database directory (required)
-- `-s, --src-meta <dir>` - Source metadata directory override
-- `-d, --dest-meta <dir>` - Destination metadata directory override
 - `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
 - `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
 - `-v, --verbose` - Enables verbose logging
@@ -110,7 +105,6 @@ psi compare --db ~/photos --dest ~/backup/photos
 psi compare --db ~/photos --dest s3:backup-bucket/photos
 psi compare --db s3:source-bucket/photos --dest ~/local-copy
 psi compare --db ~/photos --dest ~/backup --sk source.key --dk backup.key
-psi compare --db ~/photos --dest ~/backup --output comparison-report.json
 ```
 
 **Exit Codes:**
@@ -127,14 +121,12 @@ psi configure [options]  # or psi cfg [options]
 ```
 
 **Options:**
-- `-p, --profile <name>` - The profile name to configure (default: "default")
 - `-c, --clear` - Clear all S3 configuration files
 - `-y, --yes` - Non-interactive mode
 
 **Examples:**
 ```bash
 psi configure (or psi cfg)
-psi configure --profile production (or psi cfg --profile production)
 psi configure --clear (or psi cfg --clear)
 ```
 
@@ -142,7 +134,7 @@ psi configure --clear (or psi cfg --clear)
 Once configured, you can use S3 storage paths like:
 - `psi replicate --dest s3:my-bucket/photos`
 - `psi init --db s3:my-bucket/photos`
-- `psi add --db s3:my-bucket/photos ~/Pictures/` (for non-default profiles, add `--profile production`)
+- `psi add --db s3:my-bucket/photos ~/Pictures/`
 
 ---
 
@@ -200,7 +192,19 @@ Edit fields of a database entry with current values pre-populated.
 
 ```bash
 psi dbs edit my-photos
+psi dbs edit my-photos --yes --name new-name
+psi dbs edit my-photos --yes --description "Updated description"
+psi dbs edit my-photos --yes --path /new/path
 ```
+
+**Options:**
+- `--yes` - Skip interactive prompts (requires `<name>`)
+- `--name <name>` - New database name
+- `--description <desc>` - New description
+- `--path <path>` - New database path
+- `--s3-cred-id <id>` - S3 credential secret ID
+- `--encryption-key-id <id>` - Encryption key secret ID
+- `--geocoding-key-id <id>` - Geocoding API key secret ID
 
 ### `dbs remove <name>`
 Remove a database entry from the list (does not delete database files).
@@ -247,54 +251,6 @@ psi dbs add
 # Then use it by name — secrets are auto-resolved
 psi summary --db my-photos
 psi add --db my-photos ~/new-pics
-```
-
----
-
-## `debug hash-cache` - Display Hash Cache Information
-**Purpose:** Display information about the local and database hash caches for debugging purposes.
-
-**Usage:**
-```bash
-psi debug hash-cache [options]
-```
-
-**Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-- `-t, --type <type>` - Cache type to display: 'local', 'database', or 'both' (default: 'both')
-
-**Examples:**
-```bash
-psi debug hash-cache --db .
-psi debug hash-cache --db . -t local
-psi debug hash-cache --db ~/photos -t database
-```
-
----
-
-## `debug merkle-tree` - Visualize Merkle Tree
-**Purpose:** Visualize the merkle tree structure of the media file database for debugging purposes.
-
-**Usage:**
-```bash
-psi debug merkle-tree [options]
-```
-
-**Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
-- `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
-
-**Examples:**
-```bash
-psi debug merkle-tree --db .
-psi debug merkle-tree --db ~/photos
 ```
 
 ---
@@ -390,7 +346,6 @@ psi export <asset-id> <output-path> [options]  # or psi exp <asset-id> <output-p
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-t, --type <type>` - Type of asset to export: `original`, `display`, or `thumb` (default: `original`)
 - `-v, --verbose` - Enables verbose logging
@@ -513,7 +468,6 @@ psi init [options]  # or psi i [options]
 **Options:**
 - `--db <path>` - The directory that will contain the media file database (defaults to current directory)
 - `-g, --generate-key` - Generate encryption keys if they don't exist
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -536,7 +490,6 @@ psi list [options]  # or psi ls [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--page-size <size>` - Number of files to display per page (default: 20)
 - `-v, --verbose` - Enables verbose logging
@@ -610,7 +563,6 @@ psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -670,9 +622,7 @@ psi repair [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database to repair (defaults to current directory)
 - `--source <path>` - The source database directory to repair from (required)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
-- `-s, --source-meta <dir>` - Source metadata directory override
 - `--sk, --source-key <keyfile>` - Path to source encryption key file
 - `--full` - Force full verification (bypass cached hash optimization)
 - `-v, --verbose` - Enables verbose logging
@@ -731,9 +681,7 @@ psi replicate [options]  # or psi rep [options]
 - `--db <path>` - Source database directory (defaults to current directory)
 - `--dest <path>` - Destination directory for replicated database (required)
 - `--partial` - Create a partial replica (see below)
-- `-m, --meta <dir>` - Source metadata directory override
 - `-k, --key <keyfile>` - Path to source encryption key file
-- `-d, --dest-meta <dir>` - Destination metadata directory override
 - `--dk, --dest-key <keyfile>` - Path to destination encryption key file
 - `-g, --generate-key` - Generate encryption keys if they don't exist
 - `-v, --verbose` - Enables verbose logging
@@ -828,7 +776,6 @@ psi summary [options]  # or psi sum [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -964,11 +911,18 @@ psi secrets view shared:abc12345
 ```
 
 ### `secrets edit <name>`
-Edit an existing secret's value.
+Edit an existing secret's name or value.
 
 ```bash
 psi secrets edit cli:encryption:my-photos
+psi secrets edit cli:encryption:my-photos --yes --name new-name
+psi secrets edit cli:encryption:my-photos --yes --value new-value
 ```
+
+**Options:**
+- `--yes` - Skip interactive prompts (requires `<name>` and `--name` or `--value`)
+- `--name <name>` - New secret name
+- `--value <value>` - New secret value
 
 ### `secrets delete <name>`
 Delete a named secret (with confirmation prompt).
@@ -978,11 +932,21 @@ psi secrets delete cli:encryption:old-key
 ```
 
 ### `secrets import`
-Import a `.key` / `.key.pub` PEM key pair file.
+Import a PEM private key (and optional public key) as an encryption key secret.
 
 ```bash
 psi secrets import
+psi secrets import --yes --private-key /path/to/key.key
+psi secrets import --yes --private-key /path/to/key.key --public-key /path/to/key.pub
 ```
+
+If the `.pub` file is not found alongside the private key, the public key is derived automatically from the private key. You can also supply an explicit path with `--public-key`.
+
+| Option | Description |
+|--------|-------------|
+| `--private-key <path>` | Path to the PEM private key file (`.key`) |
+| `--public-key <path>` | Path to the PEM public key file (optional; derived from private key if omitted) |
+| `--yes` | Skip interactive prompts (requires `--private-key`) |
 
 ### `secrets send [name]`
 Share a secret to another device over the LAN.
@@ -1027,7 +991,6 @@ psi verify [options]  # or psi ver [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `--full` - Force full verification (bypass cached hash optimization)
-- `-m, --meta <db-metadata-dir>` - The directory to store media file database metadata (default: `<current-dir>/.db`)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -1037,7 +1000,6 @@ psi verify [options]  # or psi ver [options]
 psi verify --db .
 psi verify --db ~/photos
 psi verify --db ~/photos --full
-psi verify --db ~/photos --output verification-report.json
 ```
 **Exit Codes:**
 - `0` - Verification completed successfully

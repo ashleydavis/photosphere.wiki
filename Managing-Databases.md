@@ -56,6 +56,7 @@ Interactive prompts walk you through entering a name, path, and optionally linki
 ## View a Database Entry
 
 ```bash
+psi dbs view                 # select from list
 psi dbs view my-photos
 ```
 
@@ -64,6 +65,7 @@ Shows all fields of the entry: name, description, path, and any linked secret ID
 ## Edit a Database Entry
 
 ```bash
+psi dbs edit                 # select from list
 psi dbs edit my-photos
 ```
 
@@ -72,6 +74,7 @@ Re-prompts for each field with the current values pre-populated.
 ## Remove a Database Entry
 
 ```bash
+psi dbs remove               # select from list
 psi dbs remove my-photos
 psi dbs remove my-photos --yes   # skip confirmation
 ```

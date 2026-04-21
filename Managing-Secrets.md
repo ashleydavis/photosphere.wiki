@@ -61,6 +61,7 @@ Interactive prompts for name, type, and value.
 ## View a Secret
 
 ```bash
+psi secrets view              # select from list
 psi secrets view shared:abc12345
 ```
 
@@ -69,14 +70,16 @@ Shows the full value of a secret (with a confirmation prompt, since this display
 ## Edit a Secret
 
 ```bash
+psi secrets edit              # select from list
 psi secrets edit shared:abc12345
 ```
 
-Prompts for a new value with the option to keep the current one.
+Prompts for a new name (pre-filled with the current name) and a new value (leave blank to keep the current one). Either or both can be changed.
 
 ## Delete a Secret
 
 ```bash
+psi secrets delete            # select from list
 psi secrets delete shared:abc12345
 ```
 
@@ -86,9 +89,10 @@ Deletes the secret after confirmation.
 
 ```bash
 psi secrets import
+psi secrets import --yes --private-key /path/to/key.key
 ```
 
-Imports a `.key` / `.key.pub` PEM file pair as an encryption key secret.
+Imports a `.key` / `.key.pub` PEM file pair as an encryption key secret. You are prompted for the secret name; the filename (without extension) is offered as the default. If the `.pub` file is not found alongside the private key, the public key is derived automatically.
 
 # Shared Secrets and Database Linking
 
@@ -111,7 +115,7 @@ See [[Sharing-Credentials]] for full details on how LAN sharing works and its se
 
 The CLI also stores its own secrets under different naming conventions:
 
-- `cli:encryption:<name>` — encryption keys created via `psi init --key <name> --generate-key` or `psi secrets import`
+- `cli:encryption:<name>` — encryption keys created via `psi init --key <name> --generate-key`
 - `cli:s3` — S3 credentials configured via `psi configure`
 
 These are separate from shared secrets and are not linked to database entries.
