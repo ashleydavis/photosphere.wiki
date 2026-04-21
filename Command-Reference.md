@@ -180,17 +180,19 @@ Interactively add a new database entry with optional secret linking.
 psi dbs add
 ```
 
-### `dbs view <name>`
-Show all fields of a database entry (looked up by name, case-insensitive).
+### `dbs view [name]`
+Show all fields of a database entry (looked up by name, case-insensitive). If the name is omitted, an interactive prompt lists all configured databases to choose from.
 
 ```bash
+psi dbs view
 psi dbs view my-photos
 ```
 
-### `dbs edit <name>`
-Edit fields of a database entry with current values pre-populated.
+### `dbs edit [name]`
+Edit fields of a database entry with current values pre-populated. If the name is omitted, an interactive prompt lists all configured databases to choose from.
 
 ```bash
+psi dbs edit
 psi dbs edit my-photos
 psi dbs edit my-photos --yes --name new-name
 psi dbs edit my-photos --yes --description "Updated description"
@@ -206,10 +208,11 @@ psi dbs edit my-photos --yes --path /new/path
 - `--encryption-key-id <id>` - Encryption key secret ID
 - `--geocoding-key-id <id>` - Geocoding API key secret ID
 
-### `dbs remove <name>`
-Remove a database entry from the list (does not delete database files).
+### `dbs remove [name]`
+Remove a database entry from the list (does not delete database files). If the name is omitted, an interactive prompt lists all configured databases to choose from.
 
 ```bash
+psi dbs remove
 psi dbs remove my-photos
 psi dbs remove my-photos --yes   # skip confirmation
 ```
@@ -902,21 +905,23 @@ List all secrets (values are masked).
 psi secrets list
 ```
 
-### `secrets view <name>`
-Show the full value of a named secret (with confirmation prompt).
+### `secrets view [name]`
+Show the full value of a named secret (with confirmation prompt). If the name is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
-psi secrets view cli:encryption:my-photos
+psi secrets view
+psi secrets view my-photos
 psi secrets view shared:abc12345
 ```
 
-### `secrets edit <name>`
-Edit an existing secret's name or value.
+### `secrets edit [name]`
+Edit an existing secret's name or value. If the name is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
-psi secrets edit cli:encryption:my-photos
-psi secrets edit cli:encryption:my-photos --yes --name new-name
-psi secrets edit cli:encryption:my-photos --yes --value new-value
+psi secrets edit
+psi secrets edit my-photos
+psi secrets edit my-photos --yes --name new-name
+psi secrets edit my-photos --yes --value new-value
 ```
 
 **Options:**
@@ -924,11 +929,12 @@ psi secrets edit cli:encryption:my-photos --yes --value new-value
 - `--name <name>` - New secret name
 - `--value <value>` - New secret value
 
-### `secrets delete <name>`
-Delete a named secret (with confirmation prompt).
+### `secrets delete [name]`
+Delete a named secret (with confirmation prompt). If the name is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
-psi secrets delete cli:encryption:old-key
+psi secrets delete
+psi secrets delete old-key
 ```
 
 ### `secrets import`
@@ -974,7 +980,7 @@ Starts a receiver, generates and displays a 4-digit pairing code, and waits for 
 See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
-- `cli:encryption:<name>` — Encryption keys created via the CLI
+- `<name>` — Encryption keys created via the CLI (plain name, no prefix)
 - `cli:s3` — S3 credentials configured via `psi configure`
 - `shared:<id>` — Shared secrets linked to database entries (S3, encryption, API keys)
 
@@ -1027,37 +1033,3 @@ psi version
 - **Dependencies** - Versions of ImageMagick, ffmpeg, and ffprobe (or "Not found" if missing)
 - **Directories** - Paths to the config directory, keys directory, temp directory, log files, and hash cache
 
----
-
-# Storage Support
-
-The CLI supports multiple storage backends:
-- **Local filesystem:** Standard file paths
-- **S3-compatible storage:** `s3:bucket-name:/path` format
-- **Encrypted storage:** Works with encryption keys for secure storage
-
-# Prerequisites
-
-The CLI automatically checks for required tools (ImageMagick, FFmpeg) and prompts for installation if needed.
-
-# Error Handling
-
-- All commands provide colored output for better readability
-- Progress indicators show real-time status
-- Safe interruption (Ctrl-C) with graceful cleanup
-- Detailed error messages with verbose logging option
-
-# Typical Workflow
-
-1. **Initialize a database:** `psi init --db ~/my-photos` (or `psi i --db ~/my-photos`)
-2. **Add media files:** `psi add --db ~/my-photos ~/source-photos` (or `psi a --db ~/my-photos ~/source-photos`)
-3. **View database summary:** `psi summary --db ~/my-photos` (or `psi sum --db ~/my-photos`)
-4. **List database contents:** `psi list --db ~/my-photos` (or `psi ls --db ~/my-photos`)
-5. **Verify database integrity:** `psi verify --db ~/my-photos` (or `psi ver --db ~/my-photos`)
-6. **Create backup/replica:** `psi replicate --db ~/my-photos --dest ~/backup/photos` (or `psi rep --db ~/my-photos --dest ~/backup/photos`)
-7. **Configure cloud storage (optional):** `psi configure` (or `psi cfg`)
-8. **Analyze specific files:** `psi info photo.jpg` (or `psi inf photo.jpg`)
-9. **Export specific assets:** `psi export --db ~/my-photos <asset-id> ./exports/` (or `psi exp --db ~/my-photos <asset-id> ./exports/`)
-10. **Remove unwanted assets:** `psi remove --db ~/my-photos <asset-id>` (or `psi rm --db ~/my-photos <asset-id>`)
-
-This CLI provides a complete workflow for managing media databases from initialization through replication, verification, analysis, export, and removal.

@@ -1,4 +1,4 @@
-Photosphere stores sensitive credentials in a local secrets store at `~/.config/photosphere/vault/`. Secrets are persisted as plain-text JSON files, one per secret, with file permissions restricted to the owner.
+Photosphere stores sensitive credentials in a secrets vault. By default the vault uses the OS keychain — macOS Keychain, Windows Credential Vault, or the Linux Secret Service (GNOME Keyring / KWallet) — so secret values are protected by the operating system's own credential store rather than plain files on disk.
 
 Secrets are used to store S3 credentials, encryption key pairs, and API keys. They can be linked to database entries so that credentials are resolved automatically when a database is opened.
 
@@ -11,6 +11,48 @@ Secrets are used to store S3 credentials, encryption key pairs, and API keys. Th
 | **API key** | API keys for external services (e.g. geocoding) | API key value |
 
 Each secret also has a human-readable **label** so you can identify it at a glance.
+
+# Vault Types
+
+Photosphere supports two vault backends, selected with the `PHOTOSPHERE_VAULT_TYPE` environment variable.
+
+| Value | Description |
+|-------|-------------|
+| `keychain` | **Default.** Stores secrets in the OS keychain. |
+| `plaintext` | Stores secrets as JSON files under `~/.config/photosphere/vault/`. Useful for testing or environments where a keychain daemon is not available. |
+
+```bash
+# Force plaintext vault (e.g. in a script or CI environment)
+export PHOTOSPHERE_VAULT_TYPE=plaintext
+```
+
+## Keychain backend
+
+Each platform uses a different tool to talk to the OS keychain:
+
+| Platform | Tool | Notes |
+|----------|------|-------|
+| **macOS** | `/usr/bin/security` | Built into every macOS installation. No extra setup required. |
+| **Linux** | `secret-tool` | Talks to any Secret Service API daemon (GNOME Keyring, KWallet, etc.). Install with `sudo apt install libsecret-tools` on Debian/Ubuntu. |
+| **Windows** | PowerShell + `Windows.Security.Credentials.PasswordVault` | Built into Windows 8 and later. Requires PowerShell on `PATH`. |
+
+If the required tool is missing, Photosphere will print an actionable error message and exit rather than failing silently.
+
+### Identifying Photosphere entries in the OS keychain UI
+
+All secrets are stored with the service name **`photosphere`** and with the secret name prefixed by `psi-` (e.g. `psi-shared:s3test01`). This prefix makes Photosphere entries easy to identify when browsing the OS keychain directly (Keychain Access on macOS, Credential Manager on Windows, or the GNOME Keyring viewer on Linux).
+
+## Plaintext backend
+
+When `PHOTOSPHERE_VAULT_TYPE=plaintext`, secrets are stored as JSON files:
+
+```
+~/.config/photosphere/vault/
+```
+
+Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, `shared:abc12345` is stored as `shared%3Aabc12345.json`. File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
+
+The secrets directory can be overridden with the `PHOTOSPHERE_VAULT_DIR` environment variable.
 
 # Desktop App
 
@@ -110,31 +152,6 @@ You can share individual secrets to another device over the LAN. This is useful 
 - **CLI:** Use `psi secrets send` and `psi secrets receive`.
 
 See [[Sharing-Credentials]] for full details on how LAN sharing works and its security architecture.
-
-# CLI-Only Secrets
-
-The CLI also stores its own secrets under different naming conventions:
-
-- `cli:encryption:<name>` — encryption keys created via `psi init --key <name> --generate-key`
-- `cli:s3` — S3 credentials configured via `psi configure`
-
-These are separate from shared secrets and are not linked to database entries.
-
-# Storage Location
-
-The secrets directory is:
-
-```
-~/.config/photosphere/vault/
-```
-
-Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, `shared:abc12345` is stored as `shared%3Aabc12345.json`.
-
-File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
-
-The secrets store is shared between the desktop app and the CLI. Secrets created in one are available in the other.
-
-The secrets directory can be overridden with the `PHOTOSPHERE_VAULT_DIR` environment variable (useful for testing).
 
 # Related Pages
 

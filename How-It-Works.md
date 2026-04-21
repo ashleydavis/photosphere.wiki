@@ -418,6 +418,31 @@ User identity unlocks a range of features that require knowing *who* is doing so
 
 All of these work purely through cryptography and the existing storage layer — no Photosphere-operated server or API is required.
 
+## Credential Sharing
+
+Setting up a new device normally requires copying database configurations and secrets (S3 credentials, encryption keys, API keys) from an existing device. Photosphere makes this easy with built-in LAN sharing — a direct, encrypted transfer between two devices on the same local network, with no cloud relay or manual copying involved.
+
+One device acts as the **sender** and the other as the **receiver**. The transfer is secured by three mechanisms working together:
+
+- **TLS encryption** — the receiver generates a self-signed TLS certificate at runtime; all traffic is encrypted so nothing can be read in transit
+- **Certificate pinning** — the certificate fingerprint is broadcast over the local network so the sender can verify it is connecting to the correct receiver, not an impersonator
+- **Mutual pairing code verification** — the sender generates a 4-digit pairing code and displays it; the user enters it on the receiver. Both sides verify the other knows the code before any credentials are transmitted — the sender checks the receiver knows it before sending, and the receiver checks the sender knows it before accepting
+
+```mermaid
+flowchart LR
+    subgraph sender["Sender"]
+        s_app["Photosphere<br/>(shows pairing code)"]
+    end
+    subgraph receiver["Receiver"]
+        r_app["Photosphere<br/>(user enters pairing code)"]
+    end
+    s_app -->|"encrypted credentials<br/>(HTTPS over LAN)"| r_app
+```
+
+Both devices must be on the same local network (wired or Wi-Fi). This does not work over the internet.
+
+See [[Sharing-Credentials]] for full details, including the security architecture.
+
 ## Optional REST API
 
 Note: This is something that might never be implemented. Photosphere will operate without out.
