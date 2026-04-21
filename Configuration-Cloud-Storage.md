@@ -6,20 +6,33 @@ For detailed instructions on setting up Digital Ocean Spaces, see [[Configuratio
 
 ## Configuring S3 Credentials
 
-Use the `secrets add` command to store your S3 credentials and Google API key:
+There are three ways to provide S3 credentials:
+
+### 1. Link credentials to a database entry (recommended)
+
+Register your database with `psi dbs add` and link an S3 credentials secret to it. Credentials are then resolved automatically whenever you reference the database by name:
 
 ```bash
-psi secrets add
+psi dbs add      # follow the prompts — create or pick an S3 credentials secret
+psi summary --db my-photos   # credentials resolved automatically
 ```
 
-Alternatively, set AWS credentials using environment variables:
+See [[Managing-Databases]] and [[Managing-Secrets]] for details.
+
+### 2. Lazy interactive setup
+
+When you run a command that accesses an S3 path for the first time and no credentials are found, `psi` will prompt you to configure them. You will be asked for a name (defaulting to "S3 credentials") and the credential fields. The credentials are stored in the vault under the key `default:s3` and reused on subsequent runs. They are visible in `psi secrets list`.
+
+### 3. Environment variables
 
 ```bash
 export AWS_ACCESS_KEY_ID=<your-access-key-id>
 export AWS_SECRET_ACCESS_KEY=<your-secret-key>
-export AWS_REGION=us-east-1 # Set this to us-east-1 for Digital Ocean.
-export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com # If using Digital Ocean, replace with the endpoint for your DO data center.
+export AWS_REGION=us-east-1
+export AWS_ENDPOINT=https://syd1.digitaloceanspaces.com  # non-AWS S3 only
 ```
+
+When these are set, no vault lookup is performed and the lazy prompt is skipped.
 
 ## Using S3 Storage
 

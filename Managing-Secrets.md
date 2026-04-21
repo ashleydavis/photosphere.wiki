@@ -146,6 +146,12 @@ The desktop app and the CLI `psi dbs add` command both let you pick existing sha
 
 When a database entry has a linked secret (e.g. `encryptionKeyId: "abc12345"`), opening that database resolves `shared:abc12345` and uses the credentials automatically.
 
+# Default S3 Fallback
+
+When an S3 path is accessed and no database entry with linked credentials is found, `psi` looks for a vault secret named `default:s3`. This secret is created automatically the first time you go through the lazy interactive S3 setup prompt. It appears in `psi secrets list` and can be edited or deleted like any other secret.
+
+If `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are set, the `default:s3` vault secret is not consulted — the AWS SDK uses the environment variables directly.
+
 # Sharing
 
 You can share individual secrets to another device over the LAN. This is useful for transferring credentials without manually copying vault files.
