@@ -189,9 +189,9 @@ psi dbs edit --name my-photos --yes --path /new/path
 - `--new-name <name>` - New database name
 - `--description <desc>` - New description
 - `--path <path>` - New database path
-- `--s3-cred-id <id>` - S3 credential secret ID
-- `--encryption-key-id <id>` - Encryption key secret ID
-- `--geocoding-key-id <id>` - Geocoding API key secret ID
+- `--s3-cred-id <name>` - Vault secret name for S3 credentials
+- `--encryption-key-id <name>` - Vault secret name for encryption key
+- `--geocoding-key-id <name>` - Vault secret name for geocoding API key
 
 ### `dbs remove`
 Remove a database entry from the list (does not delete database files). If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from.
@@ -902,7 +902,7 @@ Show the full value of a named secret (with confirmation prompt). If `--name` is
 
 ```bash
 psi secrets view
-psi secrets view --name shared:abc12345
+psi secrets view --name abc12345
 ```
 
 ### `secrets edit`
@@ -910,9 +910,9 @@ Edit an existing secret's name or value. If `--name` is omitted, an interactive 
 
 ```bash
 psi secrets edit
-psi secrets edit --name shared:abc12345
-psi secrets edit --name shared:abc12345 --yes --new-name new-label
-psi secrets edit --name shared:abc12345 --yes --value new-value
+psi secrets edit --name abc12345
+psi secrets edit --name abc12345 --yes --new-name new-label
+psi secrets edit --name abc12345 --yes --value new-value
 ```
 
 **Options:**
@@ -951,7 +951,7 @@ Share a secret to another device over the LAN.
 
 ```bash
 psi secrets send
-psi secrets send --name shared:abc12345
+psi secrets send --name abc12345
 ```
 
 If `--name` is omitted, an interactive prompt lists all vault secrets to choose from. A security warning is displayed before proceeding.

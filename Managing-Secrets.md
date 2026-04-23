@@ -106,7 +106,7 @@ Secret names must be unique. If you try to add a secret with a name that is alre
 
 ```bash
 psi secrets view                          # select from list
-psi secrets view --name shared:abc12345
+psi secrets view --name abc12345
 ```
 
 Shows the full value of a secret (with a confirmation prompt, since this displays sensitive data).
@@ -115,9 +115,9 @@ Shows the full value of a secret (with a confirmation prompt, since this display
 
 ```bash
 psi secrets edit                                        # select from list
-psi secrets edit --name shared:abc12345
-psi secrets edit --name shared:abc12345 --yes --new-name new-label
-psi secrets edit --name shared:abc12345 --yes --value new-value
+psi secrets edit --name abc12345
+psi secrets edit --name abc12345 --yes --new-name new-label
+psi secrets edit --name abc12345 --yes --value new-value
 ```
 
 Prompts for a new name (pre-filled with the current name) and a new value (leave blank to keep the current one). Either or both can be changed.
@@ -126,7 +126,7 @@ Prompts for a new name (pre-filled with the current name) and a new value (leave
 
 ```bash
 psi secrets delete                          # select from list
-psi secrets delete --name shared:abc12345
+psi secrets delete --name abc12345
 ```
 
 Deletes the secret after confirmation.
