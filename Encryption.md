@@ -93,10 +93,23 @@ psi decrypt --db ~/encrypted-photos --key my-photos.key --yes
 
 All files are rewritten as plain; `.db/encryption.pub` is removed. Use `--key` to supply the key(s) needed to read the encrypted database. There is no destination path; the database at `--db` is decrypted in place.
 
-## Key file locations
+## Key sources
 
-- You can pass a **full path** to the key file: `--key /path/to/my-photos.key`.
-- If you pass only a **filename** (no path), Photosphere looks in `~/.config/photosphere/keys/` first, then the current directory. So `--key my-photos.key` often suffices if the key is in the config directory.
+Each value passed to `--key` (or `--dest-key`, `--source-key`) is resolved in order:
+
+1. **File path** — if the value is a path to an existing file, the PEM is read from disk (e.g. `--key /path/to/my-photos.key`).
+2. **Vault secret name** — if no file exists at that path, Photosphere looks up a vault secret with that name (e.g. `--key my-photos`). Use `psi secrets list` to see available secrets.
+
+## PSI_ENCRYPTION_KEY environment variable
+
+Set `PSI_ENCRYPTION_KEY` to a file path or vault secret name to avoid passing `-k` on every command:
+
+```bash
+export PSI_ENCRYPTION_KEY=my-photos   # vault secret name
+export PSI_ENCRYPTION_KEY=/path/to/my-photos.key   # file path
+```
+
+An explicit `-k` flag takes priority over `PSI_ENCRYPTION_KEY`. If a database entry in `databases.json` has a linked encryption key, that takes priority over `PSI_ENCRYPTION_KEY` as well.
 
 ## Important
 

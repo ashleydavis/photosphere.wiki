@@ -16,6 +16,7 @@ This guide covers all configuration options available for the Photosphere CLI to
 
 | Variable | Description | Default |
 |----------|-------------|---------|
+| `PSI_ENCRYPTION_KEY` | Encryption key for database access — a file path to a PEM key file or a vault secret name. Equivalent to passing `-k` on every command. Overridden by an explicit `-k` flag. | None |
 | `GOOGLE_API_KEY` | Google API key for reverse geocoding | None |
 
 See [[Environment-Variables]] for the full list of supported environment variables.
@@ -30,18 +31,20 @@ The CLI supports multiple storage backends:
 | Filesystem (implicit) | `path/to/directory` | `./my-photos` |
 | S3-compatible | `s3:bucket-name/path` | `s3:my-bucket/photos` |
 
-# Encryption Key Files
+# Encryption Keys
 
-Key files are used to encrypt and decrypt Photosphere databases. Pass them via the `--key`, `--dest-key`, or `--source-key` options.
+Encryption keys protect Photosphere databases. Pass them via the `--key`, `--dest-key`, or `--source-key` options, or set `PSI_ENCRYPTION_KEY` to avoid repeating `-k` on every command.
 
-## Key file location
+## Key sources
 
-- Pass a full path: `--key /path/to/my-photos.key`
-- Pass a filename only: Photosphere looks in `~/.config/photosphere/keys/` first, then the current directory. So `--key my-photos.key` suffices if the key is stored in the config directory.
+Each key entry is resolved in order — whichever matches first wins:
+
+1. **File path** — an absolute or relative path to a PEM key file (e.g. `--key /path/to/my-photos.key`)
+2. **Vault secret name** — a named secret stored in the Photosphere vault (e.g. `--key my-photos`)
 
 ## Multiple keys (comma-separated list)
 
-All key options accept a comma-separated list of key file paths:
+All key options accept a comma-separated list:
 
 ```
 --key key1.key,key2.key,key3.key

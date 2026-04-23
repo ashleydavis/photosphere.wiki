@@ -40,7 +40,7 @@ If the required tool is missing, Photosphere will print an actionable error mess
 
 ### Identifying Photosphere entries in the OS keychain UI
 
-All secrets are stored with the service name **`photosphere`** and with the secret name prefixed by `psi-` (e.g. `psi-shared:s3test01`). This prefix makes Photosphere entries easy to identify when browsing the OS keychain directly (Keychain Access on macOS, Credential Manager on Windows, or the GNOME Keyring viewer on Linux).
+All secrets are stored with the service name **`photosphere`** and with the secret name prefixed by `psi-` (e.g. `psi-s3test01`). This prefix makes Photosphere entries easy to identify when browsing the OS keychain directly (Keychain Access on macOS, Credential Manager on Windows, or the GNOME Keyring viewer on Linux).
 
 ## Plaintext backend
 
@@ -50,7 +50,7 @@ When `PHOTOSPHERE_VAULT_TYPE=plaintext`, secrets are stored as JSON files:
 ~/.config/photosphere/vault/
 ```
 
-Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, `shared:abc12345` is stored as `shared%3Aabc12345.json`. File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
+Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, a secret named `abc12345` is stored as `abc12345.json`. File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
 
 The secrets directory can be overridden with the `PHOTOSPHERE_VAULT_DIR` environment variable.
 
@@ -142,11 +142,11 @@ Imports a `.key` / `.key.pub` PEM file pair as an encryption key secret. You are
 
 # Shared Secrets and Database Linking
 
-Secrets intended to be linked to database entries use the naming convention `shared:<id>`, where `<id>` is an 8-character alphanumeric identifier. When you create a secret through the database form (desktop or CLI `psi dbs add`), this naming is handled automatically.
+Secrets linked to database entries are stored with an 8-character alphanumeric name (e.g. `abc12345`) that is generated automatically when you create them through `psi dbs add` or the desktop database form.
 
-The desktop app and the CLI `psi dbs add` command both let you pick existing shared secrets or create new ones inline during database registration.
+The desktop app and the CLI `psi dbs add` command both let you pick existing secrets or create new ones inline during database registration.
 
-When a database entry has a linked secret (e.g. `encryptionKeyId: "abc12345"`), opening that database resolves `shared:abc12345` and uses the credentials automatically.
+When a database entry has a linked secret (e.g. `encryptionKey: "abc12345"`), opening that database looks up `abc12345` in the vault and uses the credentials automatically — no `-k` flag needed.
 
 # Default S3 Fallback
 

@@ -4,7 +4,7 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 These options are available for most commands:
 
 - `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`
-- `-k, --key <keyfile>` - Path(s) to private key file(s) for encryption; comma-separated list (first key is the default/write key). Same for `--dest-key` and `--source-key` where used.
+- `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -972,8 +972,7 @@ Starts a receiver, generates and displays a 4-digit pairing code, and waits for 
 See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
-- `<name>` — Encryption keys created via the CLI (plain name, no prefix)
-- `shared:<id>` — Shared secrets linked to database entries (S3, encryption, API keys)
+- `<name>` — All secrets use plain names. Secrets linked to database entries (S3, encryption, API keys) use an 8-character alphanumeric ID (e.g. `abc12345`) generated automatically when you create them through `psi dbs add` or the desktop database form.
 
 ---
 
