@@ -30,13 +30,13 @@ flowchart TB
 
 Photosphere is built around data sovereignty: you own your files, you control where they live, and you decide who can access them. There is no Photosphere-operated backend, no account required, and no vendor lock-in. Cloud and remote storage are optional, supplementary, and automatically encrypted to maintain your privacy.
 
-The foundational design concept is a **Git-style database for large binary media files**. Media files are treated as immutable binary objects, content-addressed by hash. Metadata is stored separately in a sharded BSON-format database with sort indexes baked to disk for very fast loading. This is the same core idea that makes Git reliable, applied to photos and videos.
+The foundational design concept is a **Git-style database for large binary media files**. Media files are treated as immutable binary objects, content-addressed by hash. Metadata is stored separately in a sharded BSON-format database with sort indexes baked to disk for very fast loading. This is the same content-addressing principle that Git uses to guarantee integrity, applied to photos and videos.
 
 ## Apps
 
 ### CLI (`psi`)
 
-The CLI tool is aimed at technical users who want direct control over their databases. It provides commands for creating and managing databases, importing media, replicating, syncing, verifying integrity, repairing, and more, and is well suited to scripting and automation.
+The CLI tool is aimed at technical users who want direct control over their databases. It provides commands for creating and managing databases, importing media, replicating, syncing, verifying integrity, repairing, and more, and is suited to scripting and automation.
 
 See [[Command-Reference]] for a full list of commands.
 
@@ -118,9 +118,9 @@ Supported S3-compatible services include AWS S3, DigitalOcean Spaces, and MinIO.
 
 Multiple devices share a database by pointing at the same shared storage location — a cloud bucket or NAS directory. No central broker is needed.
 
-## Secure Key Storage
+## Secure Secrets Storage
 
-Note: this is planned.
+Note: password manager integration is planned; device keychain is implemented.
 
 Photosphere never stores sensitive values in plain text on disk. Instead it uses two complementary secure storage mechanisms:
 
@@ -146,15 +146,43 @@ flowchart TD
     app -.->|"reads/writes<br/>(if configured and online)"| pm
 ```
 
+## Credential Sharing
+
+Setting up a new device normally requires copying database configurations and secrets (S3 credentials, encryption keys, API keys) from an existing device. Photosphere makes this easy with built-in LAN sharing — a direct, encrypted transfer between two devices on the same local network, with no cloud relay or manual copying involved.
+
+One device acts as the **sender** and the other as the **receiver**. The transfer is secured by four mechanisms working together:
+
+- **TLS encryption** — the receiver generates a self-signed TLS certificate at runtime; all traffic is encrypted so nothing can be read in transit
+- **Certificate pinning** — the certificate fingerprint is broadcast over the local network so the sender can verify it is connecting to the correct receiver, not an impersonator
+- **Mutual pairing code verification** — the sender generates a 4-digit pairing code and displays it; the user enters it on the receiver. Both sides verify the other knows the code before any credentials are transmitted — the sender checks the receiver knows it before sending, and the receiver checks the sender knows it before accepting
+- **Rate limiting** — the receiver enforces a strict limit on pairing attempts, preventing an attacker on the local network from brute-forcing the 4-digit code
+
+```mermaid
+flowchart LR
+    subgraph sender["Sender"]
+        s_app["Photosphere<br/>(shows pairing code)"]
+    end
+    subgraph receiver["Receiver"]
+        r_app["Photosphere<br/>(user enters pairing code)"]
+    end
+    s_app -->|"encrypted credentials<br/>(HTTPS over LAN)"| r_app
+```
+
+Both devices must be on the same local network (wired or Wi-Fi). This does not work over the internet.
+
+See [[Sharing-Credentials]] for full details, including the security architecture.
+
 ## Encryption
 
 Note: Currently opt-in, later this is planned to be more automatic.
 
-Databases are automatically encrypted by default using RSA-wrapped AES-256-CBC encryption per file. You must explicitly opt out if you do not want encryption.
+Photosphere encrypts databases using a hybrid RSA-4096 + AES-256-CBC scheme. Each database has its own RSA key pair — the public key is used to encrypt data, and only the corresponding private key can decrypt it. The private key is stored in the device keychain and never leaves the device unencrypted.
 
-Each database has its own unique encryption key. The public key is stored in `.db/encryption.pub` so tools can detect an encrypted database. Encryption keys are stored in the device's keychain or via integration with the user's password manager.
+Every file is encrypted independently with its own freshly generated random AES-256 key and IV, so each file's encryption is entirely independent. Data is encrypted client-side before it ever leaves your machine — cloud storage providers never see unencrypted content.
 
-Data is encrypted client-side before it ever leaves your machine — the cloud storage provider never sees the unencrypted version. Access to a database requires both the storage credentials (who can read/write the storage location) and the encryption key.
+The combination of per-file random keys, a 256-bit key space, and Merkle tree integrity verification protects against brute-force, ciphertext correlation, key reuse, replay, and tampering attacks.
+
+See [[Encryption]] for full technical details of the file format, key management, and CLI commands. See [[Security-Overview]] for the complete threat model, known limitations, and social engineering guidance.
 
 ## Importing Media
 
@@ -417,31 +445,6 @@ User identity unlocks a range of features that require knowing *who* is doing so
 - **Sharing** — photos or albums can be shared with a specific user by encrypting the content with their public key and dropping it into shared storage; only that user can decrypt it
 
 All of these work purely through cryptography and the existing storage layer — no Photosphere-operated server or API is required.
-
-## Credential Sharing
-
-Setting up a new device normally requires copying database configurations and secrets (S3 credentials, encryption keys, API keys) from an existing device. Photosphere makes this easy with built-in LAN sharing — a direct, encrypted transfer between two devices on the same local network, with no cloud relay or manual copying involved.
-
-One device acts as the **sender** and the other as the **receiver**. The transfer is secured by three mechanisms working together:
-
-- **TLS encryption** — the receiver generates a self-signed TLS certificate at runtime; all traffic is encrypted so nothing can be read in transit
-- **Certificate pinning** — the certificate fingerprint is broadcast over the local network so the sender can verify it is connecting to the correct receiver, not an impersonator
-- **Mutual pairing code verification** — the sender generates a 4-digit pairing code and displays it; the user enters it on the receiver. Both sides verify the other knows the code before any credentials are transmitted — the sender checks the receiver knows it before sending, and the receiver checks the sender knows it before accepting
-
-```mermaid
-flowchart LR
-    subgraph sender["Sender"]
-        s_app["Photosphere<br/>(shows pairing code)"]
-    end
-    subgraph receiver["Receiver"]
-        r_app["Photosphere<br/>(user enters pairing code)"]
-    end
-    s_app -->|"encrypted credentials<br/>(HTTPS over LAN)"| r_app
-```
-
-Both devices must be on the same local network (wired or Wi-Fi). This does not work over the internet.
-
-See [[Sharing-Credentials]] for full details, including the security architecture.
 
 ## Optional REST API
 
