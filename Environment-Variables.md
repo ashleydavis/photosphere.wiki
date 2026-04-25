@@ -2,7 +2,7 @@ This page documents all environment variables recognised by Photosphere.
 
 # AWS / S3 Variables
 
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_REGION` are not read by Photosphere directly — they are picked up automatically by the AWS SDK v3 via its standard credential provider chain when no explicit credentials are passed. `AWS_ENDPOINT` is the only one Photosphere reads from `process.env` itself.
+When no S3 credentials are present in `databases.json`, Photosphere reads `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, and `AWS_ENDPOINT` directly from `process.env` to construct S3 credentials.
 
 | Variable | Description | Example |
 |----------|-------------|---------|
@@ -16,6 +16,7 @@ This page documents all environment variables recognised by Photosphere.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `GOOGLE_API_KEY` | Google API key for reverse geocoding | None |
+| `PSI_ENCRYPTION_KEY` | Encryption key for encrypted storage (fallback if not passed via `-k` flag or `databases.json`) | None |
 | `PHOTOSPHERE_VAULT_TYPE` | Selects the vault backend: `keychain` (OS keychain) or `plaintext` (JSON files on disk) | `keychain` |
 | `PHOTOSPHERE_VAULT_DIR` | Overrides the vault directory path (only used with the `plaintext` backend) | `~/.config/photosphere/vault/` |
 | `PHOTOSPHERE_CONFIG_DIR` | Overrides the Photosphere config directory | `~/.config/photosphere/` |
