@@ -102,6 +102,8 @@ Interactive prompts for name, type, and value.
 
 Secret names must be unique. If you try to add a secret with a name that is already in use, the command will error and no secret will be added.
 
+When a secret name is not found (for example, when passing `--key my-photos` and no secret with that name exists), the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
+
 ## View a Secret
 
 ```bash

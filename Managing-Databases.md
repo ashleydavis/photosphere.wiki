@@ -31,7 +31,7 @@ Click the delete icon to remove a database entry from the list. This does **not*
 
 ## Opening a Database
 
-The database picker (shown on launch or when switching databases) lists your configured databases and recent databases. Click **Manage** in the picker to go to the full database management page.
+The database picker (shown on launch or when switching databases) lists your configured databases and recent databases. Click **Manage** in the picker to go to the full database management page. The desktop app also remembers the last-opened database and reopens it automatically on the next launch.
 
 # CLI
 
@@ -97,7 +97,9 @@ psi add --db my-photos ~/new-pics
 psi verify --db my-photos
 ```
 
-If the entry has linked secrets, they are resolved automatically — no need for `--key` or S3 configuration flags. If the `--db` value doesn't match any entry in `databases.json`, it is treated as a raw path and existing manual config flows apply.
+If the entry has linked secrets, they are resolved automatically — no need for `--key` or S3 configuration flags. Credentials are fetched lazily: S3 credentials are only loaded when an S3 path is actually accessed, encryption keys only when an encrypted database is opened, and geocoding keys only when geocoding is needed. If the `--db` value doesn't match any entry in `databases.json`, it is treated as a raw path and existing manual config flows apply.
+
+If the name is not found, the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
 
 # Sharing
 

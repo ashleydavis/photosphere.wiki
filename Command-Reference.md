@@ -3,8 +3,8 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 # Global Options
 These options are available for most commands:
 
-- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`
-- `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use.
+- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`. If the name is not found, fuzzy-matched suggestions are displayed (e.g. `Did you mean: my-photo?`).
+- `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use. If a vault secret name is not found in interactive mode, you will be prompted to add the key by pasting PEM text or importing from a file; in non-interactive mode (`--yes`) the command exits with an error instead.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -231,6 +231,8 @@ psi dbs receive
 ```
 
 Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout, Ctrl+C to cancel). When a sender delivers the payload, you can review and edit the name, description, path, and choose which secrets to import before saving.
+
+If an incoming secret name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it with the incoming one, or save the incoming one under a new name. In non-interactive mode (`--yes`), conflicts are resolved by reusing the existing secret.
 
 See [[Sharing-Credentials]] for details on the security architecture.
 
@@ -973,6 +975,8 @@ See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
 - `<name>` — All secrets use plain names. Secrets linked to database entries (S3, encryption, API keys) use an 8-character alphanumeric ID (e.g. `abc12345`) generated automatically when you create them through `psi dbs add` or the desktop database form.
+
+**Name lookup:** When a secret name is not found, the CLI displays fuzzy-matched suggestions (e.g. `Did you mean: abc12344, abc12346?`) to help correct typos.
 
 ---
 

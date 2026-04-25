@@ -89,7 +89,8 @@ Sharing a database sends the database configuration (name, description, path, or
 2. Click **Receive Database**
 3. Enter the 4-digit pairing code shown on the sender's screen
 4. When the sender delivers the payload, review and edit the name, description, path, and choose which secrets to import
-5. Click **Save** to import the database and its secrets
+5. If an incoming secret name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it, or save the incoming one under a new name
+6. Click **Save** to import the database and its secrets
 
 ## CLI
 
@@ -108,6 +109,8 @@ psi dbs receive
 ```
 
 Starts a receiver and waits for a sender. Enter the 4-digit pairing code shown on the sender's screen. When a payload arrives, you can review and edit the fields before saving.
+
+If an incoming secret name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it with the incoming one, or save the incoming one under a new name. In non-interactive mode (`--yes`), conflicts are resolved by reusing the existing secret.
 
 # Sharing a Secret
 
@@ -131,7 +134,8 @@ Sharing a secret sends a single vault entry (S3 credentials, encryption key, or 
 2. Click **Receive Secret**
 3. Enter the 4-digit pairing code shown on the sender's screen
 4. When the sender delivers the payload, review the secret type and edit the name to save it as
-5. Click **Save** to import the secret
+5. If the chosen name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it, or save under a new name
+6. Click **Save** to import the secret
 
 ## CLI
 
@@ -149,7 +153,7 @@ If the name is omitted, an interactive prompt lists all vault secrets to choose 
 psi secrets receive
 ```
 
-Starts a receiver and waits for a sender. Enter the 4-digit pairing code shown on the sender's screen. When a payload arrives, you can review the type and edit the save name before importing.
+Starts a receiver and waits for a sender. Enter the 4-digit pairing code shown on the sender's screen. When a payload arrives, you can review the type and edit the save name before importing. If the chosen name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it, or save under a new name.
 
 # Tips
 

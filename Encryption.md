@@ -110,7 +110,9 @@ Photosphere looks for the encryption key in this order, using the first one it f
 
 `PSI_ENCRYPTION_KEY` accepts either a vault secret name or a **file path** to a PEM file on disk. This makes it useful for automated environments where keys are managed as files rather than vault entries.
 
-To use a key that currently exists only as a PEM file with `--key`, import it into the vault first:
+If a vault secret name is not found and the CLI is running interactively, you will be prompted to add the missing key on the spot — either by pasting PEM text directly or by importing from a file. The new secret is saved to the vault under the name you supplied. In non-interactive mode (`--yes`), the command exits with an error instead.
+
+To pre-import a key that currently exists only as a PEM file:
 
 ```bash
 psi secrets import --file /path/to/my-photos.pem --name my-photos
