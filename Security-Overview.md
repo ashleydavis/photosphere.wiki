@@ -18,7 +18,7 @@ These layers are independent: breaking one does not automatically break the othe
 
 - **Unauthorised access to cloud or NAS storage** — files are encrypted before upload. A storage provider, a data breach at the provider, or an attacker who obtains your storage credentials sees only ciphertext.
 - **Brute-force attacks on the encryption** — the AES-256 key space is ~10⁷⁷. Even with the world's fastest computers, exhausting it would take longer than the age of the universe by many orders of magnitude.
-- **File tampering and corruption** — the Merkle tree detects any unexpected change to any file, whether caused by an attacker, storage error, or bit rot.
+- **File tampering and corruption** — the Merkle tree detects any unexpected change to any file, whether caused by an attacker, storage error, or bit rot. For encrypted databases, the Merkle tree is itself encrypted: an attacker with only storage credentials cannot forge a replacement Merkle tree without the RSA private key, so tampering cannot be silently hidden.
 - **Duplicate content detection by an attacker** — per-file random AES keys and IVs mean identical files produce completely different ciphertext in storage.
 - **Replay attacks** — substituting an old version of a file is detected by the Merkle tree.
 - **Key compromise affecting multiple databases** — each database has its own unique RSA key pair. Compromising one database's key has no effect on any other.
@@ -29,6 +29,7 @@ These layers are independent: breaking one does not automatically break the othe
 - **Metadata leakage** — file content is encrypted, but file sizes, file count, and filesystem timestamps are visible to anyone with storage access. An attacker cannot read your photos, but can infer roughly how many you have and when they were added.
 - **Private key compromise** — if the device keychain is compromised — by malware, a vulnerable OS, physical access to an unlocked device, or social engineering — all files protected by that key become decryptable. There is no recovery path if the private key is lost or stolen; keep it backed up and keep your devices secure.
 - **No end-to-end authentication of encrypted files** — AES-CBC does not authenticate ciphertext. A bit-flip attack on a stored file produces garbage plaintext rather than a clear error. The Merkle tree catches this, but it is a separate mechanism rather than a property of the encryption itself.
+- **Merkle tree integrity on unencrypted databases** — the Merkle tree prevents undetected tampering only when the database is encrypted. On an unencrypted database, an attacker with write access to storage can modify files and regenerate a matching Merkle tree, hiding the changes entirely. Encryption is recommended for any database stored on untrusted storage.
 
 ## Social Engineering
 
