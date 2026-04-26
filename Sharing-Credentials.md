@@ -16,7 +16,7 @@ sequenceDiagram
     participant U as User
     participant S as Sender
 
-    Note over R,S: One side generates and displays a 4-digit pairing code and the user enters it on the other side (CLI generates on sender, desktop app generates on receiver)
+    Note over R,S: One side generates and displays<br/> a 4-digit pairing code and the user enters<br/> it on the other side (CLI generates on sender, desktop app generates on receiver)
 
     R->>R: Generate TLS cert
     R->>R: Start HTTPS server on random port
