@@ -13,29 +13,28 @@ Credentials are transferred over HTTPS with a self-signed TLS certificate genera
 ```mermaid
 sequenceDiagram
     participant R as Receiver
-    participant Net as LAN (UDP + HTTPS)
+    participant U as User
     participant S as Sender
 
-    S->>S: Generate 4-digit code, display to user
+    Note over R,S: One side generates and displays a 4-digit pairing code and the user enters it on the other side (CLI generates on sender, desktop app generates on receiver)
+
     R->>R: Generate TLS cert
     R->>R: Start HTTPS server on random port
 
     loop Every 1 second
-        R->>Net: UDP broadcast<br/>PSIE_RECV:{port}:{fingerprint}
+        R->>R: UDP broadcast PSIE_RECV:{port}:{fingerprint}
     end
 
-    S->>Net: Listen on UDP port 54321
-    Net-->>S: Discover receiver<br/>(IP, port, cert fingerprint)
+    S->>S: Listen on UDP port 54321
+    S->>S: Discover receiver (IP, port, cert fingerprint)
 
-    R->>R: User enters pairing code<br/>from sender's screen
+    U->>U: Read code from one device,<br/>enter it on the other
 
-    S->>Net: HTTPS GET /pairing-code-hash<br/>TLS with certificate fingerprint pinning
-    Net->>R: Deliver request
+    S->>R: HTTPS GET /pairing-code-hash<br/>(TLS with certificate fingerprint pinning)
     R-->>S: { codeHash }
 
     alt Sender verifies pairing code hash matches
-        S->>Net: HTTPS POST /share-payload<br/>{ codeHash, payload }
-        Net->>R: Deliver request
+        S->>R: HTTPS POST /share-payload<br/>{ codeHash, payload }
 
         alt Pairing code hash matches
             R-->>S: 200 OK
@@ -49,10 +48,10 @@ sequenceDiagram
     end
 ```
 
-1. **Sender starts** — generates a random 4-digit pairing code and displays it to the user.
-2. **Receiver starts** — generates a self-signed TLS certificate and starts an HTTPS server on a random port. It broadcasts its availability via UDP so that senders can discover it. The receiver also sets a small request budget — the maximum number of HTTPS requests it will accept before aborting the share.
-3. **User enters code on receiver** — the user reads the pairing code from the sender's screen and enters it on the receiver.
-4. **Sender discovers receiver** — listens on the network for the receiver's broadcast. When one arrives, it knows the receiver's address, port, and expected certificate fingerprint.
+1. **Both sides start** — the sender and receiver are launched on their respective devices.
+2. **Receiver prepares** — generates a self-signed TLS certificate and starts an HTTPS server on a random port. It broadcasts its availability via UDP so that senders can discover it. It also sets a small request budget — the maximum number of HTTPS requests it will accept before aborting the share.
+3. **Pairing code is generated and communicated** — a random 4-digit pairing code is generated and displayed on one device; the user reads it and types it into the other. Which side generates and displays the code depends on the interface: the CLI generates it on the **sender** side, while the desktop app generates it on the **receiver** side.
+4. **Sender discovers receiver** — listens on the network for the receiver's UDP broadcast. When one arrives, it knows the receiver's address, port, and expected certificate fingerprint.
 5. **Sender verifies the receiver** — connects over HTTPS (pinning the certificate fingerprint from the broadcast) and requests the receiver's pairing code hash from `GET /pairing-code-hash`. This counts against the receiver's request budget. The sender checks the returned hash matches its own code. If it doesn't match, the sender aborts — it is not talking to the correct receiver.
 6. **Sender sends payload** — the sender posts the JSON payload along with the pairing code hash to `POST /share-payload`. This also counts against the receiver's request budget.
 7. **Receiver verifies and accepts** — checks the pairing code hash. On match, the payload is presented to the user for review. On mismatch the request is rejected. The receiver maintains a small budget of total requests across both endpoints; once exhausted it aborts the share entirely, preventing brute-force attempts.
@@ -78,16 +77,16 @@ Sharing a database sends the database configuration (name, description, path, or
 2. Click the **Share** button on the database you want to send
 3. Review and edit the database name, description, and path
 4. Choose which linked secrets to include using the checkboxes
-5. Click **Send** — a 4-digit pairing code is displayed
-6. Tell the receiver the pairing code so they can enter it on their device
-7. The app searches for a receiver on the LAN, verifies it, and sends the database
+5. Click **Send** — the app searches for a receiver on the LAN
+6. Enter the 4-digit pairing code shown on the receiver's screen
+7. The app verifies the code and sends the database
 8. The dialog shows success
 
 ### Receiving
 
 1. Open **Manage Databases** from the sidebar
-2. Click **Receive Database**
-3. Enter the 4-digit pairing code shown on the sender's screen
+2. Click **Receive Database** — a 4-digit pairing code is displayed
+3. Tell the sender the pairing code so they can enter it on their device
 4. When the sender delivers the payload, review and edit the name, description, path, and choose which secrets to import
 5. If an incoming secret name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it, or save the incoming one under a new name
 6. Click **Save** to import the database and its secrets
@@ -123,16 +122,16 @@ Sharing a secret sends a single vault entry (S3 credentials, encryption key, or 
 1. Open **Manage Secrets** from the sidebar
 2. Click the **Share** button on the secret you want to send
 3. Review the secret type and name
-4. Click **Send** — a 4-digit pairing code is displayed
-5. Tell the receiver the pairing code so they can enter it on their device
-6. The app searches for a receiver on the LAN, verifies it, and sends the secret
+4. Click **Send** — the app searches for a receiver on the LAN
+5. Enter the 4-digit pairing code shown on the receiver's screen
+6. The app verifies the code and sends the secret
 7. The dialog shows success
 
 ### Receiving
 
 1. Open **Manage Secrets** from the sidebar
-2. Click **Receive Secret**
-3. Enter the 4-digit pairing code shown on the sender's screen
+2. Click **Receive Secret** — a 4-digit pairing code is displayed
+3. Tell the sender the pairing code so they can enter it on their device
 4. When the sender delivers the payload, review the secret type and edit the name to save it as
 5. If the chosen name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it, or save under a new name
 6. Click **Save** to import the secret
