@@ -146,14 +146,16 @@ Prints the database UUID to stdout.
 
 ---
 
-## `dbs` - Database List Management
+## `dbs` (alias: `d`) - Database List Management
 **Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.json`. Each entry has a name, path, and optional links to shared secrets (S3 credentials, encryption keys, geocoding API keys).
 
-### `dbs list`
+### `dbs list` (aliases: `dbs l`, `dbs ls`)
 List all configured databases (name and path).
 
 ```bash
 psi dbs list
+psi dbs l
+psi d ls
 ```
 
 ### `dbs add`
@@ -163,21 +165,21 @@ Interactively add a new database entry with optional secret linking.
 psi dbs add
 ```
 
-### `dbs view`
+### `dbs view` (alias: `dbs v`)
 Show all fields of a database entry. If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from. Name lookup is case-insensitive.
 
 ```bash
 psi dbs view
-psi dbs view --name my-photos
+psi dbs v --name my-photos
 psi dbs view --path /data/photos
 ```
 
-### `dbs edit`
+### `dbs edit` (alias: `dbs e`)
 Edit fields of a database entry with current values pre-populated. If `--name` is omitted, an interactive prompt lists all configured databases to choose from.
 
 ```bash
 psi dbs edit
-psi dbs edit --name my-photos
+psi dbs e --name my-photos
 psi dbs edit --name my-photos --yes --new-name renamed
 psi dbs edit --name my-photos --yes --description "Updated description"
 psi dbs edit --name my-photos --yes --path /new/path
@@ -474,12 +476,12 @@ psi init --db ~/photos --generate-key --verbose
 
 ---
 
-## `list` (alias: `ls`) - List Database Files
+## `list` (aliases: `ls`, `l`) - List Database Files
 **Purpose:** List all files in the database sorted by date (newest first) with interactive pagination. Provides an easy way to browse database contents and find asset IDs.
 
 **Usage:**
 ```bash
-psi list [options]  # or psi ls [options]
+psi list [options]  # or psi ls [options]  or psi l [options]
 ```
 
 **Options:**
@@ -882,7 +884,7 @@ You will be shown the current and target database versions and asked to confirm 
 
 ---
 
-## `secrets` - Secret Management
+## `secrets` (aliases: `sec`, `s`) - Secret Management
 **Purpose:** Manage secrets stored in the Photosphere secrets store. By default secrets are stored in the OS keychain; plain-text JSON files under `~/.config/photosphere/vault/` are used only when `PHOTOSPHERE_VAULT_TYPE=plaintext` is set. Secrets are used to store encryption keys, S3 credentials, API keys, and other sensitive data.
 
 ### `secrets add`
@@ -892,27 +894,29 @@ Interactively add a new secret.
 psi secrets add
 ```
 
-### `secrets list`
+### `secrets list` (aliases: `secrets l`, `secrets ls`)
 List all secrets (values are masked).
 
 ```bash
 psi secrets list
+psi secrets l
+psi sec ls
 ```
 
-### `secrets view`
+### `secrets view` (alias: `secrets v`)
 Show the full value of a named secret (with confirmation prompt). If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
 psi secrets view
-psi secrets view --name abc12345
+psi secrets v --name abc12345
 ```
 
-### `secrets edit`
+### `secrets edit` (alias: `secrets e`)
 Edit an existing secret's name or value. If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
 psi secrets edit
-psi secrets edit --name abc12345
+psi secrets e --name abc12345
 psi secrets edit --name abc12345 --yes --new-name new-label
 psi secrets edit --name abc12345 --yes --value new-value
 ```
