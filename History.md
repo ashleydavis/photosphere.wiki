@@ -30,8 +30,8 @@ At the end of 2023 Photosphere was still primarily a book project, with some ear
   - 100k photo demo demonstrated that Photosphere can handle 100k+ media files with no backend database, all metadata stored in S3 and searched in-memory in the client.
   - MongoDB eliminated from the 100k demo all metadata moved to S3. This is essentially when I started the crazy mission to build my own peer to peer database.
 - **March:** Photosphere development really kicked off as a personal project. I always wanted software like this for myself to manage my huge photo collection. Cloud-based SaaS software just doesn't cut it and I wanted to control the storage myself. 
-- **August:** New architecture idea: make Photosphere peer-to-peer with the server acting only as a communication hub, with assets stored on the client rather than the server. The full/partial node concept was central to this idea: mobile and web clients hold a partial copy of the database while the desktop maintains a full copy. Merkle trees had been on the radar for a while, but after various prototypes they emerged here as the core data structure underpinning the database. This was the final evolution of the server-based approach. By mid-2025 the server would be dropped entirely in favour of local-first and a no-server approach.
-- **August+:** Spent months prototyping and experimenting with using a broker on the public internet to synchronize databases between devices. This idea was eventually  abandoned in favour of using shared cloud storage as the sync mechanism.
+- **August:** New architecture idea: make Photosphere peer-to-peer with the server acting only as a communication hub, with assets stored on the client rather than the server. The full/partial node concept was central to this idea: mobile and web clients hold a partial copy of the database while the desktop maintains a full copy. Merkle trees had been on the radar for a while, but after various prototypes they emerged here as the core data structure underpinning the database. Also introduced at this time: the block graph, a git-commit-style append-only graph of database updates used to synchronise between devices without conflicts. This was the final evolution of the server-based approach. By mid-2025 the server would be dropped entirely in favour of local-first and a no-server approach.
+- **August+:** Spent months prototyping and experimenting with using a broker on the public internet to synchronize the block graph between devices (and hence the database state derived from it). This idea was eventually abandoned in favour of using shared cloud storage as the sync mechanism.
 
 At the end of 2024 Photosphere had become a serious personal project: MongoDB was gone, all the data was on S3, and months had been spent trying to figure out how to sync databases between devices.
 
@@ -50,6 +50,7 @@ At the end of 2024 Photosphere had become a serious personal project: MongoDB wa
 - **November:** 
   - Background workers first added to the CLI. 
   - Bidirectional sync of files and BSON database completed.
+  - Block graph abandoned: Merkle trees alone proved simpler and the block graph would have required storing ever-growing immutable blocks in cloud storage.
 
 At the end of 2025 Photosphere was a working CLI tool with encrypted local-first storage, full database replication, and bidirectional sync. No server required.
 
