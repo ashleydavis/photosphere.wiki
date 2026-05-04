@@ -10,7 +10,7 @@ Secrets are used to store S3 credentials, encryption key pairs, and API keys. Th
 | **Encryption key** | RSA key pair for encrypting and decrypting databases | Private key PEM |
 | **API key** | API keys for external services (e.g. geocoding) | API key value |
 
-Each secret also has a human-readable **label** so you can identify it at a glance.
+Each secret is identified by its **name**.
 
 # Vault Types
 
@@ -60,21 +60,21 @@ Open the secrets management page from the left sidebar by clicking **Manage Secr
 
 ## Secret List
 
-The page displays all secrets, grouped by type. For each secret you can see its label and type. Secret values are not shown in the list.
+The page displays all secrets, grouped by type. For each secret you can see its name and type. Secret values are not shown in the list.
 
 ## Adding a Secret
 
 Click **Add Secret** and choose the secret type. Fill in the fields:
 
-- **S3 credentials** — label, region, access key ID, secret access key, and optional endpoint URL (for non-AWS S3-compatible services like DigitalOcean Spaces or MinIO).
-- **Encryption key** — label, then paste or import a PEM-encoded private key. You can also generate a new RSA-4096 key pair directly. Only the private key PEM is persisted (as a raw string, not JSON-wrapped); the public key is derived from it whenever needed.
-- **API key** — label and the API key value.
+- **S3 credentials** — name, region, access key ID, secret access key, and optional endpoint URL (for non-AWS S3-compatible services like DigitalOcean Spaces or MinIO).
+- **Encryption key** — name, then paste or import a PEM-encoded private key. You can also generate a new RSA-4096 key pair directly. Only the private key PEM is persisted (as a raw string, not JSON-wrapped); the public key is derived from it whenever needed.
+- **API key** — name and the API key value.
 
 Secrets can also be created inline when adding or editing a database entry — choose **+ Create new** in the secret picker without leaving the database form.
 
 ## Editing a Secret
 
-Click the edit icon to update any field of a secret. The label and values can be changed; the type cannot be changed after creation.
+Click the edit icon to update any field of a secret. The name and values can be changed; the type cannot be changed after creation.
 
 ## Deleting a Secret
 
@@ -118,7 +118,7 @@ Shows the full value of a secret (with a confirmation prompt, since this display
 ```bash
 psi secrets edit                                        # select from list
 psi secrets edit --name abc12345
-psi secrets edit --name abc12345 --yes --new-name new-label
+psi secrets edit --name abc12345 --yes --new-name new-name
 psi secrets edit --name abc12345 --yes --value new-value
 ```
 
