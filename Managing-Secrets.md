@@ -7,7 +7,7 @@ Secrets are used to store S3 credentials, encryption key pairs, and API keys. Th
 | Type | Description | Fields |
 |------|-------------|--------|
 | **S3 credentials** | Credentials for S3-compatible object storage | Region, Access Key ID, Secret Access Key, Endpoint (optional) |
-| **Encryption key** | RSA key pair for encrypting and decrypting databases | Private key PEM, Public key PEM |
+| **Encryption key** | RSA key pair for encrypting and decrypting databases | Private key PEM |
 | **API key** | API keys for external services (e.g. geocoding) | API key value |
 
 Each secret also has a human-readable **label** so you can identify it at a glance.
@@ -67,7 +67,7 @@ The page displays all secrets, grouped by type. For each secret you can see its 
 Click **Add Secret** and choose the secret type. Fill in the fields:
 
 - **S3 credentials** — label, region, access key ID, secret access key, and optional endpoint URL (for non-AWS S3-compatible services like DigitalOcean Spaces or MinIO).
-- **Encryption key** — label, then paste or import PEM-encoded private and public keys. You can also generate a new RSA-4096 key pair directly.
+- **Encryption key** — label, then paste or import a PEM-encoded private key. You can also generate a new RSA-4096 key pair directly. Only the private key PEM is persisted (as a raw string, not JSON-wrapped); the public key is derived from it whenever needed.
 - **API key** — label and the API key value.
 
 Secrets can also be created inline when adding or editing a database entry — choose **+ Create new** in the secret picker without leaving the database form.
