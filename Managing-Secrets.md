@@ -50,7 +50,7 @@ When `PHOTOSPHERE_VAULT_TYPE=plaintext`, secrets are stored as JSON files:
 ~/.config/photosphere/vault/
 ```
 
-Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, a secret named `abc12345` is stored as `abc12345.json`. File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
+Each secret is stored as a JSON file named after the (percent-encoded) secret name with a `.json` extension. For example, a secret named `production-key` is stored as `production-key.json`. File permissions are set to `0600` (owner read/write only) and the directory to `0700` (owner only).
 
 The secrets directory can be overridden with the `PHOTOSPHERE_VAULT_DIR` environment variable.
 
@@ -102,13 +102,13 @@ Interactive prompts for name, type, and value.
 
 Secret names must be unique. If you try to add a secret with a name that is already in use, the command will error and no secret will be added.
 
-When a secret name is not found (for example, when passing `--key my-photos` and no secret with that name exists), the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
+When a secret name is not found (for example, when passing `--encryption-key my-photos` to `psi dbs add` and no secret with that name exists), the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
 
 ## View a Secret
 
 ```bash
-psi secrets view                          # select from list
-psi secrets view --name abc12345
+psi secrets view                              # select from list
+psi secrets view --name production-key
 ```
 
 Shows the full value of a secret (with a confirmation prompt, since this displays sensitive data).
@@ -116,10 +116,10 @@ Shows the full value of a secret (with a confirmation prompt, since this display
 ## Edit a Secret
 
 ```bash
-psi secrets edit                                        # select from list
-psi secrets edit --name abc12345
-psi secrets edit --name abc12345 --yes --new-name new-name
-psi secrets edit --name abc12345 --yes --value new-value
+psi secrets edit                                              # select from list
+psi secrets edit --name production-key
+psi secrets edit --name production-key --yes --new-name production-key-2
+psi secrets edit --name production-key --yes --value new-value
 ```
 
 Prompts for a new name (pre-filled with the current name) and a new value (leave blank to keep the current one). Either or both can be changed.
@@ -127,8 +127,8 @@ Prompts for a new name (pre-filled with the current name) and a new value (leave
 ## Delete a Secret
 
 ```bash
-psi secrets delete                          # select from list
-psi secrets delete --name abc12345
+psi secrets delete                              # select from list
+psi secrets delete --name production-key
 ```
 
 Deletes the secret after confirmation.
@@ -137,18 +137,26 @@ Deletes the secret after confirmation.
 
 ```bash
 psi secrets import
-psi secrets import --yes --private-key /path/to/key.key
+psi secrets import --yes --private-key /path/to/production-key.key
 ```
 
-Imports a `.key` / `.key.pub` PEM file pair as an encryption key secret. You are prompted for the secret name; the filename (without extension) is offered as the default. If the `.pub` file is not found alongside the private key, the public key is derived automatically.
+Reads a private-key PEM file and stores it as an `encryption-key` secret. The secret name is the filename with any `.key` suffix stripped (so `production-key.key` becomes a secret named `production-key`). Only the raw private PEM is stored; the public key is derived from it whenever needed.
 
 # Shared Secrets and Database Linking
 
-Secrets linked to database entries are stored with an 8-character alphanumeric name (e.g. `abc12345`) that is generated automatically when you create them through `psi dbs add` or the desktop database form.
+Secrets linked to database entries are stored under a vault key name that you choose when you create the secret. The user-typed name is used directly as the vault key — no auto-generated IDs.
 
-The desktop app and the CLI `psi dbs add` command both let you pick existing secrets or create new ones inline during database registration.
+The desktop app and the CLI `psi dbs add` command both let you pick existing secrets or create new ones inline during database registration. When creating inline from `psi dbs add` / `psi dbs edit`, the secret name is inferred from the database name and secret type:
 
-When a database entry has a linked secret (e.g. `encryptionKey: "abc12345"`), opening that database looks up `abc12345` in the vault and uses the credentials automatically — no `-k` flag needed.
+| Secret type | Inferred name |
+|-------------|---------------|
+| S3 credentials | `<dbname>:s3` |
+| Encryption key | `<dbname>:encryption` |
+| Geocoding API key | `<dbname>:geocoding` |
+
+You are only prompted for an alternative name if the inferred name is already taken in the vault.
+
+When a database entry has a linked secret (e.g. `encryptionKey: "my-photos:encryption"`), opening that database looks up `my-photos:encryption` in the vault and uses the credentials automatically — no `-k` flag needed.
 
 # Default S3 Fallback
 
