@@ -29,6 +29,21 @@ Click the edit icon next to a database entry to change its name, description, pa
 
 Click the delete icon to remove a database entry from the list. This does **not** delete the database files on disk — it only removes the entry from the configured list.
 
+## Replicating a Database
+
+Click the replicate icon next to a database entry to copy it to a new location. The dialog asks for a destination path and a replication mode:
+
+- **Partial** (default) — copies only metadata and merkle trees. Original photos and videos are fetched on demand from the source when you view them. Choose this when you want a small, browsable replica of a remote database.
+- **Full** — copies every original, display, and thumbnail file. Choose this when you want a complete, standalone copy that does not depend on the source remaining reachable.
+
+You can optionally link a destination encryption key (to create an encrypted replica) and, when the destination is an S3 path, destination S3 credentials. Both are picked from your existing shared secrets — to use a new key, create it on the **Manage Secrets** page first.
+
+Replication runs in the background; the dialog shows progress and a success notification when done. The destination is automatically added as a new entry on this page, with its `origin` set to the source path so future syncs know where to pull from.
+
+To replicate to an *existing* encrypted database, register that destination on this page first so the replica can inherit its credentials. Cancellation mid-replication is not supported in v1; the dialog can be dismissed once the run finishes.
+
+The CLI equivalent is `psi replicate` — see [[Command-Reference]] for the full flag list.
+
 ## Opening a Database
 
 The database picker (shown on launch or when switching databases) lists your configured databases and recent databases. Click **Manage** in the picker to go to the full database management page. The desktop app also remembers the last-opened database and reopens it automatically on the next launch.

@@ -20,6 +20,7 @@ When no S3 credentials are present in `databases.json`, Photosphere reads `AWS_A
 | `PHOTOSPHERE_VAULT_TYPE` | Selects the vault backend: `keychain` (OS keychain) or `plaintext` (JSON files on disk) | `keychain` |
 | `PHOTOSPHERE_VAULT_DIR` | Overrides the vault directory path (only used with the `plaintext` backend) | `~/.config/photosphere/vault/` |
 | `PHOTOSPHERE_CONFIG_DIR` | Overrides the Photosphere config directory | `~/.config/photosphere/` |
+| `PHOTOSPHERE_NEWS_URL` | Overrides the URL of the news feed checked at desktop startup and on `psi version`. Accepts `http://`, `https://`, and `file://` URLs. | `https://raw.githubusercontent.com/ashleydavis/photosphere/main/news.yaml` |
 
 ## Example: plaintext vault for scripting or CI
 
