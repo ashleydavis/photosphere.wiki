@@ -476,6 +476,73 @@ flowchart TD
     mobile <-.->|"optional"| api
 ```
 
+## MCP Server (Claude Integration)
+
+Photosphere ships with a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server. MCP is an open standard that lets AI assistants such as Claude connect to external tools and data sources. Once connected, Claude can read your media database, search for photos, export files, and import new ones, all from the chat interface without leaving the conversation.
+
+Two transports are available, suited to different scenarios:
+
+| Transport | How it works | When to use |
+|---|---|---|
+| HTTP (desktop app) | Embedded server at `http://localhost:3747/mcp`, always running while the app is open | Claude Desktop, Claude Code, or any HTTP-capable MCP client |
+| stdio (CLI) | `psi mcp --db <path>`, spawned on demand by the MCP client | Headless and server environments, or when the desktop app is not running |
+
+### HTTP transport (desktop app)
+
+When the desktop app starts, the Electron main process spawns a dedicated **utility process** running the MCP HTTP server. Isolating it in a utility process means a fault in the MCP layer cannot affect the main application.
+
+The main process sends IPC messages to the worker to track which database is currently open. When the user opens a database in the GUI, the worker opens its own handle to it. When the user closes the database, the worker clears that handle; any tool call made after that point returns a "no database is currently open" error until a new database is opened.
+
+The server uses the **stateless per-request pattern** from the MCP specification: each incoming POST to `/mcp` creates a fresh `McpServer` and `StreamableHTTPServerTransport` pair, handles the request, then tears them both down when the response closes. No per-session state is retained between requests.
+
+```mermaid
+sequenceDiagram
+    participant Claude as Claude (MCP client)
+    participant Main as Electron main process
+    participant Worker as MCP worker (utility process)
+    participant DB as Media database
+
+    Main->>Worker: start (port 3747)
+    Worker-->>Main: server-ready
+
+    Main->>Worker: database-opened (path)
+    Worker->>DB: open handle
+
+    Claude->>Worker: POST /mcp (tools/list)
+    Worker->>Worker: create McpServer + transport
+    Worker-->>Claude: tool list
+    Worker->>Worker: tear down
+
+    Claude->>Worker: POST /mcp (tools/call: search_assets)
+    Worker->>Worker: create McpServer + transport
+    Worker->>DB: query
+    DB-->>Worker: results
+    Worker-->>Claude: tool result
+    Worker->>Worker: tear down
+
+    Main->>Worker: database-closed
+    Worker->>DB: close handle
+```
+
+### stdio transport (CLI)
+
+Running `psi mcp --db <path>` starts a stdio-based MCP server that reads JSON-RPC messages from stdin and writes responses to stdout. The MCP client (e.g. Claude Code) spawns this process when a session begins and shuts it down when it ends. Unlike the HTTP transport, the process is single-session and single-database: the database path is fixed at startup.
+
+### Tools
+
+Both transports expose the same six tools:
+
+| Tool | What it does |
+|---|---|
+| `get_database_summary` | Returns the database path, total file count, total import count, total size, database version, and root hash. No parameters. |
+| `list_assets` | Returns a page of asset summaries sorted by photo date, newest first. Each summary includes ID, filename, content type, photo date, dimensions, location, and GPS coordinates. Accepts `limit` (1-200, default 20) and an opaque `pageId` for paging. |
+| `get_asset_info` | Returns the full metadata record for one asset as JSON, given its UUID. |
+| `search_assets` | Filters assets by a case-insensitive substring matched against filename and location, a content-type prefix (e.g. `image` or `video/mp4`), and/or an ISO 8601 date range. All filters are optional. Returns up to 200 summaries, newest first. |
+| `export_asset` | Streams a variant of an asset (`original`, `display`, or `thumb`) to an absolute local file path. Creates parent directories as needed. Returns the path and written file size. |
+| `add_assets` | Adds one or more files or directories to the database. With `dryRun: true`, reports what would be imported without writing anything. Returns counts of files processed, added, already present, ignored, and failed, plus total size. |
+
+See [[Claude-Integration]] for setup instructions and usage examples.
+
 ## Deployment Configurations
 
 ### Cloud-based setup

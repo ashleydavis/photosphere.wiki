@@ -13,7 +13,7 @@ flowchart LR
     end
     subgraph desktop["Photosphere Desktop"]
         electron["Electron app"]
-        mcp_http["MCP server (HTTP :port/mcp)"]
+        mcp_http["MCP server (HTTP :3747/mcp)"]
         electron --> mcp_http
     end
     subgraph cli["Photosphere CLI"]
@@ -26,7 +26,7 @@ flowchart LR
     psi --> db
 ```
 
-- **HTTP transport (desktop app)** — the Photosphere desktop app hosts an embedded HTTP MCP server bound to `http://localhost:<port>/mcp`. It is always wired to whichever database is currently open in the app. Closing the database in the GUI immediately disables every tool until a database is reopened.
+- **HTTP transport (desktop app)** — the Photosphere desktop app hosts an embedded HTTP MCP server bound to `http://localhost:3747/mcp`. It is always wired to whichever database is currently open in the app. Closing the database in the GUI immediately disables every tool until a database is reopened.
 - **stdio transport (CLI)** — running `psi mcp --db <path>` starts a stdio-based MCP server. The MCP client spawns this process on demand and shuts it down when the chat session ends. Use this when the desktop app is not running, when you want Claude to operate against a different database, or in headless / server environments.
 
 ## Integration instructions
@@ -34,7 +34,7 @@ flowchart LR
 ### Desktop app (HTTP transport)
 
 1. Launch the Photosphere desktop app and open the database you want Claude to access.
-2. Open the **About** page in the app. The MCP address (`http://localhost:<port>/mcp`) is displayed with a "Copy" button.
+2. Open the **About** page in the app. The MCP address (`http://localhost:3747/mcp`) is displayed with a "Copy" button.
 3. Paste the address into your client's MCP config.
 
 **Claude Code** — `.claude/settings.json` (project) or `~/.claude/settings.json` (user):
@@ -44,7 +44,7 @@ flowchart LR
   "mcpServers": {
     "photosphere": {
       "type": "http",
-      "url": "http://localhost:<port>/mcp"
+      "url": "http://localhost:3747/mcp"
     }
   }
 }
@@ -57,7 +57,7 @@ flowchart LR
   "mcpServers": {
     "photosphere": {
       "type": "http",
-      "url": "http://localhost:<port>/mcp"
+      "url": "http://localhost:3747/mcp"
     }
   }
 }
@@ -67,7 +67,13 @@ Reload the client and you should see `photosphere` listed as a connected MCP ser
 
 ### CLI (stdio transport)
 
-Install `psi` (see [[Installation]]) so it is on your `PATH`. Then add the following block to your MCP client's config:
+`psi mcp --db <path>` starts a stdio-based MCP server. The MCP client (Claude Code or Claude Desktop) spawns and manages this process automatically based on your config; you do not need to start it manually. The process lives only for the duration of the chat session.
+
+1. Install `psi` and ensure it is on your `PATH` (see [[Installation]]).
+2. Add the following config to your MCP client.
+3. Reload the client. You should see `photosphere` listed as a connected MCP server.
+
+**Claude Code** — `.claude/settings.json` (project) or `~/.claude/settings.json` (user):
 
 ```json
 {
@@ -80,7 +86,32 @@ Install `psi` (see [[Installation]]) so it is on your `PATH`. Then add the follo
 }
 ```
 
-For an encrypted database, add `"--key", "/absolute/path/to/key.pem"` to the `args` array.
+**Claude Desktop** — edit `claude_desktop_config.json` from the app's developer settings:
+
+```json
+{
+  "mcpServers": {
+    "photosphere": {
+      "command": "psi",
+      "args": ["mcp", "--db", "/absolute/path/to/your/database"]
+    }
+  }
+}
+```
+
+For an encrypted database, add `--key` and the path to your private key PEM file:
+
+```json
+"args": ["mcp", "--db", "/path/to/database", "--key", "/path/to/key.pem"]
+```
+
+To verify the command works before connecting a client, run it directly in a terminal:
+
+```
+psi mcp --db /absolute/path/to/your/database
+```
+
+It prints `Photosphere MCP server running` to stderr, then waits for JSON-RPC input on stdin. Press Ctrl-C to exit.
 
 ## What you can do
 
@@ -115,14 +146,14 @@ Once connected, you can talk to your database in plain English. Here are some pr
 
 ## Tool reference
 
-| Tool                   | What it does                                                                      |
-|------------------------|-----------------------------------------------------------------------------------|
-| `get_database_summary` | Total files, total size, version, root hash for the open database.                |
-| `list_assets`          | Page through assets sorted by photo date, newest first.                           |
-| `get_asset_info`       | Return the full metadata record for one asset by ID.                              |
-| `search_assets`        | Filter by filename / location substring, content-type prefix, and date range.     |
-| `export_asset`         | Stream an asset's original, display, or thumbnail variant to a local file path.   |
-| `add_assets`           | Add files or directories to the database; supports `dryRun` for previews.         |
+| Tool | Parameters | What it does |
+|---|---|---|
+| `get_database_summary` | (none) | Returns the database path, total file count, total import count, total size, database version, and root hash. |
+| `list_assets` | `limit` (1-200, default 20), `pageId` (optional) | Returns a page of asset summaries sorted by photo date, newest first. Each summary includes ID, filename, content type, photo date, dimensions (width/height), location string, and GPS coordinates. Pass the returned `nextPageId` to fetch the next page. |
+| `get_asset_info` | `assetId` (UUID) | Returns the full metadata record for one asset as JSON, given its UUID. |
+| `search_assets` | `query` (substring), `contentType` (prefix, e.g. `image` or `video/mp4`), `dateFrom` / `dateTo` (ISO 8601), `limit` (1-200, default 20) | Filters assets by case-insensitive substring matched against filename and location, content-type prefix, and/or photo date range. All filters are optional. Returns asset summaries in newest-first order. |
+| `export_asset` | `assetId` (UUID), `outputPath` (absolute path), `type` (`original`, `display`, or `thumb`) | Streams the requested variant of an asset to a local file. Creates parent directories as needed. Returns the output path and written file size. |
+| `add_assets` | `paths` (array of absolute paths), `dryRun` (boolean, default `false`) | Adds files or directories to the database. With `dryRun: true`, scans paths and reports what would be imported without writing anything. Returns counts of files processed, added, already present, ignored, and failed, plus total size. |
 
 ## Troubleshooting
 
