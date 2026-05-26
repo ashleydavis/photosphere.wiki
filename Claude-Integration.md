@@ -12,7 +12,7 @@ flowchart LR
         cc["Claude Code / Claude Desktop"]
     end
     subgraph desktop["Photosphere Desktop"]
-        electron["Electron app"]
+        electron["Photosphere Desktop app"]
         mcp_http["MCP server (HTTP :3747/mcp)"]
         electron --> mcp_http
     end
@@ -67,6 +67,8 @@ Reload the client and you should see `photosphere` listed as a connected MCP ser
 
 ### CLI (stdio transport)
 
+TODO: Not sure why we have to hard code our settings to just one database!
+
 `psi mcp --db <path>` starts a stdio-based MCP server. The MCP client (Claude Code or Claude Desktop) spawns and manages this process automatically based on your config; you do not need to start it manually. The process lives only for the duration of the chat session.
 
 1. Install `psi` and ensure it is on your `PATH` (see [[Installation]]).
@@ -112,6 +114,30 @@ psi mcp --db /absolute/path/to/your/database
 ```
 
 It prints `Photosphere MCP server running` to stderr, then waits for JSON-RPC input on stdin. Press Ctrl-C to exit.
+
+## Testing your connection
+
+### HTTP transport (desktop app)
+
+1. Launch the Photosphere desktop app and open a database.
+2. Start a new Claude Code session (so it picks up the MCP config).
+3. Run this prompt to confirm the server is reachable and the database is open:
+
+```
+Summarise my Photosphere database.
+```
+
+A working connection returns the database path, total asset count, and version. If Claude reports a connection error, check that the desktop app is running. If it reports "No database is currently open", open a database in the app and try again.
+
+### stdio transport (CLI)
+
+Verify the command works before connecting a client:
+
+```sh
+psi mcp --db /absolute/path/to/your/database
+```
+
+It prints `Photosphere MCP server running` to stderr, then waits for JSON-RPC input on stdin. Press Ctrl-C to exit. Once confirmed, start a Claude Code session and run the same `get_database_summary` prompt above.
 
 ## What you can do
 
