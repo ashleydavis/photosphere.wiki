@@ -74,6 +74,10 @@ pacman -S imagemagick ffmpeg
 apk add imagemagick ffmpeg
 ```
 
+**Manual downloads:**
+- ImageMagick (AppImage): https://imagemagick.org/script/download.php#linux
+- ffmpeg (static builds, includes ffprobe): https://github.com/BtbN/FFmpeg-Builds/releases
+
 ---
 
 ## Verifying installation
