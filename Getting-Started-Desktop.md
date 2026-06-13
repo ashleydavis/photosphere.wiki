@@ -2,54 +2,9 @@ The Photosphere Desktop app is an application for managing your media file datab
 
 # Installation
 
-Get the latest release from GitHub:
-- https://github.com/ashleydavis/photosphere/releases
+**Start here:** install the desktop app before anything else. See [[Installation-Desktop]] for download links, the correct file names, and platform-specific setup steps.
 
-Find the latest numbered version, or if you are feeling lucky find the latest nightly build.
-
-Download the appropriate installer or archive for your platform:
-
-| Platform | File |
-|----------|------|
-| Windows (installer) | `photosphere-desktop-*-win-x64.exe` |
-| Windows (portable) | `photosphere-desktop-*-win-x64.zip` |
-| macOS Apple Silicon (installer) | `photosphere-desktop-*-mac-arm64.dmg` |
-| macOS Apple Silicon (portable) | `photosphere-desktop-*-mac-arm64.zip` |
-| macOS Intel (installer) | `photosphere-desktop-*-mac-x64.dmg` |
-| macOS Intel (portable) | `photosphere-desktop-*-mac-x64.zip` |
-| Linux (Debian/Ubuntu) | `photosphere-desktop-*-linux-amd64.deb` |
-| Linux (portable) | `photosphere-desktop-*-linux-x64.zip` |
-
-## Windows
-
-Run the `.exe` installer and follow the prompts, or extract the `.zip` archive and run `Photosphere.exe` directly.
-
-## macOS
-
-Open the `.dmg` file, drag Photosphere to your Applications folder, and launch it from there.
-
-**macOS Security Warning**: If you see "cannot be opened because the developer cannot be verified", right-click the app and choose **Open**, then confirm. Alternatively, remove the quarantine attribute from the terminal:
-
-```bash
-xattr -cr /Applications/Photosphere.app
-```
-
-This is required because macOS Gatekeeper quarantines downloaded binaries not signed by a registered Apple developer. This is safe for trusted applications like Photosphere.
-
-## Linux
-
-**Debian/Ubuntu**: Install the `.deb` package:
-
-```bash
-sudo dpkg -i photosphere-desktop-*-linux-amd64.deb
-```
-
-**Other distributions**: Extract the `.zip` archive and run the `photosphere` executable directly.
-
-## Dependencies
-
-Photosphere requires ImageMagick and FFmpeg to import photos and videos.
-See the **[Required Tools](Required-Tools)** page for platform-specific installation instructions and troubleshooting.
+Photosphere also requires FFmpeg and ImageMagick. See [[Required-Tools]] for instructions.
 
 # Quick Start
 

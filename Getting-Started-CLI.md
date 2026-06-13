@@ -2,38 +2,7 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 
 # Installation
 
-Get the latest release from GitHub: 
-- https://github.com/ashleydavis/photosphere/releases
-
-Find the latest numbered version or if you are feeling lucky find the latest nightly build.
-
-Download the appropriate tar or zip for your platform, unpack it and put the `psi` executable in your path:
-- Linux: `psi`
-- Windows: `psi.exe`
-- macOS: `psi`
-
-## Set permissions
-
-**Important**: After downloading, make sure the binary has execute permissions:
-
-```bash
-# On Linux/macOS
-chmod +x psi
-
-# Verify permissions
-ls -la psi
-```
-
-The binary should show execute permissions like `-rwxr-xr-x` for the user.
-
-**macOS Additional Step**: If you encounter "cannot be opened because the developer cannot be verified" or similar security warnings, you need to remove the quarantine attributes that macOS adds to downloaded files:
-
-```bash
-# Remove quarantine attributes on macOS
-xattr -c ./psi
-```
-
-This is required because macOS Gatekeeper automatically quarantines downloaded binaries that aren't code-signed by a registered Apple developer. The `xattr -c` command removes these extended attributes, allowing the binary to run normally. This is safe for trusted binaries like the Photosphere CLI.
+**Start here:** install the CLI before anything else. See [[Installation-CLI]] for download links, the correct binary names, and platform-specific setup steps.
 
 ## Building from Source
 

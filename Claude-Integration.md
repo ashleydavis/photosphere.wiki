@@ -71,7 +71,7 @@ TODO: Not sure why we have to hard code our settings to just one database!
 
 `psi mcp --db <path>` starts a stdio-based MCP server. The MCP client (Claude Code or Claude Desktop) spawns and manages this process automatically based on your config; you do not need to start it manually. The process lives only for the duration of the chat session.
 
-1. Install `psi` and ensure it is on your `PATH` (see [[Installation]]).
+1. Install `psi` and ensure it is on your `PATH` (see [[Installation-CLI]]).
 2. Add the following config to your MCP client.
 3. Reload the client. You should see `photosphere` listed as a connected MCP server.
 

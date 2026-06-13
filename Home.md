@@ -11,8 +11,8 @@ Important features:
 - Use the GUI to search, view and edit your photos and videos.
 
 Photosphere is a local-first application available as:
-- A CLI tool (build and manage databases from the command line).
-- A desktop application (Electron-based app for Windows, macOS, and Linux - COMING SOON).
+- A CLI tool (build and manage databases from the command line) - grab it from the [releases page](https://github.com/ashleydavis/photosphere/releases).
+- A desktop application app for Windows, macOS, and Linux - grab it from the [releases page](https://github.com/ashleydavis/photosphere/releases).
 - A mobile application (Android and iOS apps - COMING SOON).
 
 Note: The self-hosted server option has been discontinued for now, but may be reinstated later if there's demand for it.
@@ -25,7 +25,8 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Releases**: [Latest Photosphere releases](https://github.com/ashleydavis/photosphere/releases)
 - **Getting Started (Desktop)**: [[Getting-Started-Desktop]]
 - **Getting Started (CLI)**: [[Getting-Started-CLI]]
-- **Installation**: [[Installation]]
+- **Installation (CLI)**: [[Installation-CLI]]
+- **Installation (Desktop)**: [[Installation-Desktop]]
 - **Required Tools**: [[Required-Tools]]
 - **How It Works**: [[How It Works]]
 - **Managing Databases**: [[Managing-Databases]]
