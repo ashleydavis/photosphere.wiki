@@ -21,19 +21,22 @@ HASH=$(psi --quiet root-hash --db my-photos)
 # Commands
 
 ## `add` (alias: `a`) - Add Media Files
-**Purpose:** Add files and directories to the Photosphere media file database.
+**Purpose:** Add files and directories to the Photosphere media file database, once or over and over as new photos turn up.
 
 **Usage:**
 ```bash
 psi add <files...> [options]  # or psi a <files...> [options]
+psi add --watch [folders...] [options]
 ```
 
 **Arguments:**
-- `<files...>` - Media files or directories to add to the database (required)
+- `<files...>` - Media files or directories to add to the database (required). With `--watch`, the folders to keep importing from: leave them out and this operating system's own photo folders are used.
 
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--watch` - Keep importing what turns up in the named folders, rather than importing them once and stopping. Runs until you press Ctrl-C.
+- `--cleanup` - Delete the source files the database is confirmed to hold, once the import has finished. Only files the database really has are deleted; anything it did not take in is left alone.
 - `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `--dry-run` - Scan and report without making changes
 - `--workers <number>` - Number of parallel workers
@@ -47,7 +50,11 @@ psi add <files...> [options]  # or psi a <files...> [options]
 psi add --db ~/photos ~/my-photos
 psi add --db ~/photos ~/vacation-pics ~/family-photos
 psi add --db . /path/to/photos --verbose
+psi add --db ~/photos --watch ~/Pictures     # keep going until Ctrl-C
+psi add --db ~/photos --watch                # the same, over your photo folders
 ```
+
+**How `--watch` works:** the import reads the folders to the end, imports whatever is new, and stops. A few seconds later it starts again. Nothing is left watching the filesystem between runs, so a photo that arrives is picked up by the next pass rather than the instant it lands. A file the database already holds costs a look in the hash cache and nothing else, which is what makes running it repeatedly cheap.
 
 ---
 
@@ -823,11 +830,12 @@ psi summary --db ~/photos --verbose
 ---
 
 ## `sync` - Database Synchronization
-**Purpose:** Synchronize changes between two databases. Unlike `replicate` (which is one-directional), `sync` transfers changes in both directions so that both databases end up with the same content.
+**Purpose:** Synchronize changes between two databases, once or over and over. Unlike `replicate` (which is one-directional), `sync` transfers changes in both directions so that both databases end up with the same content.
 
 **Usage:**
 ```bash
 psi sync [options]
+psi sync --watch [options]
 ```
 
 **Options:**
@@ -835,6 +843,8 @@ psi sync [options]
 - `--dest <path>` - Destination database directory (defaults to the origin set via `psi set-origin`)
 - `-k, --key <keyfile>` - Path to source encryption key file
 - `--dk, --dest-key <keyfile>` - Path to destination encryption key file
+- `--watch` - Keep syncing as the database changes, rather than syncing once and exiting. Runs until you press Ctrl-C.
+- `--interval <seconds>` - How long to wait between syncs when watching. Defaults to 30 seconds. A value that is not a positive number is refused rather than quietly replaced by the default.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -843,7 +853,11 @@ psi sync [options]
 psi sync --db ./photos --dest ./backup
 psi sync --db . --dest s3:bucket/photos
 psi sync --db ~/photos --dest ~/backup --key source.key --dest-key backup.key
+psi sync --db ./photos --watch                  # push changes as they happen, every 30s
+psi sync --db ./photos --watch --interval 300   # every five minutes instead
 ```
+
+Importing and syncing are separate commands. `psi add --watch` takes photos in and knows nothing about the origin; `psi sync --watch` pushes what is there. Run them side by side to have a machine back itself up continuously.
 
 **How it differs from `replicate`:**
 - `replicate` copies files one-way from source to destination.
@@ -1057,6 +1071,26 @@ psi verify --db ~/photos --full
 **Exit Codes:**
 - `0` - Verification completed successfully
 - `1` - Verification failed or errors encountered
+
+---
+
+## `hash-cache` - Inspect and Manage a Database's Hash Cache
+**Purpose:** Show or clear the hash cache of one database. The cache records the content hash of every file the database has taken in, and the id it was given, so a later import can recognise a file it has already seen without reading it again. There is one cache per database.
+
+Clearing loses nothing: everything in the cache can be recomputed, and the next import simply pays the full cost once.
+
+**Usage:**
+```bash
+psi hash-cache show --db ./photos    # what the cache holds
+psi hash-cache clear --db ./photos   # throw it away and re-hash from scratch
+```
+
+**Options:**
+- `--db <path>` - The directory that contains the media file database
+- `-k, --key <keyfile>` - Encryption key file
+- `--cwd <path>` - Override the current working directory
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode
 
 ---
 
