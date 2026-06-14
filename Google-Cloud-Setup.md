@@ -54,17 +54,13 @@ Photosphere is smart about caching results, so if you have multiple photos from 
 
 ## Adding Your API Key to Photosphere
 
-### During Initial Setup
+Photosphere reads the Google API key from a linked vault secret or from the `GOOGLE_API_KEY` environment variable. There is no interactive geocoding prompt during import. Configure the key in one of these ways:
 
-When you invoke `psi add` to add media files to your database, Photosphere will ask if you want to configure reverse geocoding and prompt you for your Google API key.
+- Store it as a secret and link it to a database: `psi dbs add --geocoding-key <secret-name>` (or pick/create the geocoding key inline when registering the database).
+- Add it to the vault directly with `psi secrets add`.
+- Set the `GOOGLE_API_KEY` environment variable.
 
-### Adding Later
-
-You can add or update your API key anytime using:
-
-```bash
-psi secrets add
-```
+Once a key is configured, reverse geocoding runs automatically during import (`psi add`) for any photo or video that has GPS coordinates.
 
 ### What Happens Without an API Key?
 
@@ -72,7 +68,7 @@ If you don't provide a Google API key:
 - Your photos and videos will still be imported normally
 - GPS coordinates will be stored (if present in the files)
 - Location names will not be automatically determined
-- You can add the API key later and run a command to geocode existing photos
+- You can configure the API key later; geocoding then runs on any media imported after that with `psi add`
 
 ## Troubleshooting
 

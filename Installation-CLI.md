@@ -86,10 +86,6 @@ psi tools
 
 The `psi tools` command checks that FFmpeg and ImageMagick are properly installed and accessible.
 
-## Building from Source
-
-You need [Bun](https://bun.sh/docs/installation) to build from source. See the [source repository](https://github.com/ashleydavis/photosphere) for build instructions.
-
 ## Next Steps
 
 - [[Getting-Started-CLI]] - Detailed guide for using the Photosphere CLI

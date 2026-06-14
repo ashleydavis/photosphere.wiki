@@ -1,8 +1,8 @@
-# Cloud Storage (S3) — Setup and Configuration
+# Cloud Storage (S3), Setup and Configuration
 
-Photosphere supports S3-compatible storage for both local and cloud deployments. You can use AWS S3, DigitalOcean Spaces, MinIO, or any S3-compatible service.
+Photosphere supports S3-compatible storage for both local and cloud deployments. You can use AWS S3, DigitalOcean Spaces, MinIO, or any S3-compatible service. 
 
-For detailed instructions on setting up Digital Ocean Spaces, see [[Configuration-Digital-Ocean-Spaces]].
+I recommend Digital Ocean Spaces because it works well, relatively simply to configure and is cost effective. For detailed instructions on setting up Digital Ocean Spaces, see [[Configuration-Digital-Ocean-Spaces]].
 
 ## Configuring S3 Credentials
 
@@ -13,7 +13,7 @@ There are three ways to provide S3 credentials:
 Register your database with `psi dbs add` and link an S3 credentials secret to it. Credentials are then resolved automatically whenever you reference the database by name:
 
 ```bash
-psi dbs add      # follow the prompts — create or pick an S3 credentials secret
+psi dbs add      # follow the prompts, create or pick an S3 credentials secret
 psi summary --db my-photos   # credentials resolved automatically
 ```
 
@@ -51,4 +51,4 @@ psi add --db s3:my-bucket/photos ~/Pictures/*.jpg
 
 ## Clearing Configuration
 
-To remove stored credentials, use `psi secrets delete` and select the secret to remove.
+To remove stored credentials, use `psi secrets remove` and select the secret to remove.

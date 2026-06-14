@@ -30,6 +30,7 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Required Tools**: [[Required-Tools]]
 - **How It Works**: [[How It Works]]
 - **Managing Databases**: [[Managing-Databases]]
+- **Gallery Search**: [[Gallery-Search]]
 - **Managing Secrets**: [[Managing-Secrets]]
 - **Claude Integration**: [[Claude-Integration]]
 

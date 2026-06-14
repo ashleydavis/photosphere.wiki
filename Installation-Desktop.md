@@ -28,7 +28,7 @@ The `*` is the version number (for example `0.0.8`).
 
 ## Windows
 
-Run the `.exe` installer and follow the prompts, or extract the `.zip` archive and run `Photosphere.exe` directly.
+Run the `.exe` installer and follow the prompts, or extract the `.zip` archive and run `photosphere.exe` directly.
 
 **Windows Security Warning**: Because the app is not signed by a registered Microsoft developer, Windows SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway** to continue. 
 ## macOS

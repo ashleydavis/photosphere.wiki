@@ -1,4 +1,4 @@
-Photosphere stores sensitive credentials in a secrets vault. By default the vault uses the OS keychain — macOS Keychain, Windows Credential Vault, or the Linux Secret Service (GNOME Keyring / KWallet) — so secret values are protected by the operating system's own credential store rather than plain files on disk.
+Photosphere stores sensitive credentials in a secrets vault. By default the vault uses the OS keychain, macOS Keychain, Windows Credential Vault, or the Linux Secret Service (GNOME Keyring / KWallet), so secret values are protected by the operating system's own credential store rather than plain files on disk.
 
 Secrets are used to store S3 credentials, encryption key pairs, and API keys. They can be linked to database entries so that credentials are resolved automatically when a database is opened.
 
@@ -9,6 +9,7 @@ Secrets are used to store S3 credentials, encryption key pairs, and API keys. Th
 | **S3 credentials** | Credentials for S3-compatible object storage | Region, Access Key ID, Secret Access Key, Endpoint (optional) |
 | **Encryption key** | RSA key pair for encrypting and decrypting databases | Private key PEM |
 | **API key** | API keys for external services (e.g. geocoding) | API key value |
+| **Plain** | An arbitrary plaintext value | Value |
 
 Each secret is identified by its **name**.
 
@@ -66,11 +67,11 @@ The page displays all secrets, grouped by type. For each secret you can see its 
 
 Click **Add Secret** and choose the secret type. Fill in the fields:
 
-- **S3 credentials** — name, region, access key ID, secret access key, and optional endpoint URL (for non-AWS S3-compatible services like DigitalOcean Spaces or MinIO).
-- **Encryption key** — name, then paste or import a PEM-encoded private key. You can also generate a new RSA-4096 key pair directly. Only the private key PEM is persisted (as a raw string, not JSON-wrapped); the public key is derived from it whenever needed.
-- **API key** — name and the API key value.
+- **S3 credentials**: name, region, access key ID, secret access key, and optional endpoint URL (for non-AWS S3-compatible services like DigitalOcean Spaces or MinIO).
+- **Encryption key**: name, then paste or import a PEM-encoded private key. You can also generate a new RSA-4096 key pair directly. Only the private key PEM is persisted (as a raw string, not JSON-wrapped); the public key is derived from it whenever needed.
+- **API key**: name and the API key value.
 
-Secrets can also be created inline when adding or editing a database entry — choose **+ Create new** in the secret picker without leaving the database form.
+Secrets can also be created inline when adding or editing a database entry, choose **+ Create new** in the secret picker without leaving the database form.
 
 ## Editing a Secret
 
@@ -102,7 +103,7 @@ Interactive prompts for name, type, and value.
 
 Secret names must be unique. If you try to add a secret with a name that is already in use, the command will error and no secret will be added.
 
-When a secret name is not found (for example, when passing `--encryption-key my-photos` to `psi dbs add` and no secret with that name exists), the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
+When a secret name is not found (for example, when passing `--encryption-key my-photos` to `psi dbs add` and no secret with that name exists), the CLI displays fuzzy-matched suggestions, e.g. `Did you mean: my-photo, my-photos-old?`, to help correct typos.
 
 ## View a Secret
 
@@ -122,16 +123,16 @@ psi secrets edit --name production-key --yes --new-name production-key-2
 psi secrets edit --name production-key --yes --value new-value
 ```
 
-Prompts for a new name (pre-filled with the current name) and a new value (leave blank to keep the current one). Either or both can be changed.
+Prompts for a new name (pre-filled with the current name) and a new value (leave blank to keep the current one). Either or both can be changed. You can also supply the new value from a file with `--value-file <path>`.
 
-## Delete a Secret
+## Remove a Secret
 
 ```bash
-psi secrets delete                              # select from list
-psi secrets delete --name production-key
+psi secrets remove                              # select from list
+psi secrets remove --name production-key
 ```
 
-Deletes the secret after confirmation.
+Removes the secret after confirmation. To remove every secret in the vault, use `psi secrets clear`.
 
 ## Import an Encryption Key
 
@@ -144,7 +145,7 @@ Reads a private-key PEM file and stores it as an `encryption-key` secret. The se
 
 # Shared Secrets and Database Linking
 
-Secrets linked to database entries are stored under a vault key name that you choose when you create the secret. The user-typed name is used directly as the vault key — no auto-generated IDs.
+Secrets linked to database entries are stored under a vault key name that you choose when you create the secret. The user-typed name is used directly as the vault key, no auto-generated IDs.
 
 The desktop app and the CLI `psi dbs add` command both let you pick existing secrets or create new ones inline during database registration. When creating inline from `psi dbs add` / `psi dbs edit`, the secret name is inferred from the database name and secret type:
 
@@ -156,13 +157,13 @@ The desktop app and the CLI `psi dbs add` command both let you pick existing sec
 
 You are only prompted for an alternative name if the inferred name is already taken in the vault.
 
-When a database entry has a linked secret (e.g. `encryptionKey: "my-photos:encryption"`), opening that database looks up `my-photos:encryption` in the vault and uses the credentials automatically — no `-k` flag needed.
+When a database entry has a linked secret (e.g. `encryptionKey: "my-photos:encryption"`), opening that database looks up `my-photos:encryption` in the vault and uses the credentials automatically, no `-k` flag needed.
 
 # Default S3 Fallback
 
-When an S3 path is accessed and no database entry with linked credentials is found, `psi` looks for a vault secret named `default:s3`. This secret is created automatically the first time you go through the lazy interactive S3 setup prompt. It appears in `psi secrets list` and can be edited or deleted like any other secret.
+When an S3 path is accessed and no database entry with linked credentials is found, `psi` looks for a vault secret named `default:s3`. This secret is created automatically the first time you go through the lazy interactive S3 setup prompt. It appears in `psi secrets list` and can be edited or removed like any other secret.
 
-If `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are set, the `default:s3` vault secret is not consulted — the AWS SDK uses the environment variables directly.
+If `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are set, the `default:s3` vault secret is not consulted, the AWS SDK uses the environment variables directly.
 
 # Sharing
 
@@ -175,7 +176,7 @@ See [[Sharing-Credentials]] for full details on how LAN sharing works and its se
 
 # Related Pages
 
-- [[Managing-Databases]] — managing the database list that links to these secrets
-- [[Encryption]] — how database encryption works
-- [[Configuration-Cloud-Storage]] — S3 storage setup
-- [[Command-Reference]] — full CLI command reference (`secrets` section)
+- [[Managing-Databases]], managing the database list that links to these secrets
+- [[Encryption]], how database encryption works
+- [[Configuration-Cloud-Storage]], S3 storage setup
+- [[Command-Reference]], full CLI command reference (`secrets` section)

@@ -7,8 +7,8 @@ This page describes the architecture and implementation of the `packages/bdb` da
 `packages/bdb` is the core database library for Photosphere. It provides a BSON-based document store with sharding, B-tree sort indexes, and a three-level merkle tree hierarchy for efficient sync and integrity verification.
 
 The library is used by:
-- `packages/api` — all read and write operations on photo/video metadata
-- `apps/bdb-cli` — inspection and repair of database files on disk
+- `packages/api` and `packages/node-api`, read and write operations on photo/video metadata (queries, import, sync, replicate, repair, verify)
+- `apps/bdb-cli`, inspection and repair of database files on disk
 
 ## Package Structure
 
@@ -16,12 +16,12 @@ Key source files and their roles:
 
 | File | Purpose |
 |---|---|
-| `src/lib/database.ts` | `BsonDatabase`, `IBsonDatabase` — top-level entry point; owns the database merkle tree cache |
-| `src/lib/collection.ts` | `BsonCollection`, `IBsonCollection` — a named collection of records; owns shard caches and collection merkle tree |
-| `src/lib/shard.ts` | `BsonShard`, `IShard` — a single shard bucket; owns record map, dirty flag, and shard-level merkle ref |
-| `src/lib/sort-index.ts` | `SortIndex`, `ISortIndex` — B-tree sort index for a single field; owns leaf page cache |
+| `src/lib/database.ts` | `BsonDatabase`, `IBsonDatabase`, top-level entry point; owns the database merkle tree cache |
+| `src/lib/collection.ts` | `BsonCollection`, `IBsonCollection`, a named collection of records; owns shard caches and collection merkle tree |
+| `src/lib/shard.ts` | `BsonShard`, `IShard`, a single shard bucket; owns record map, dirty flag, and shard-level merkle ref |
+| `src/lib/sort-index.ts` | `SortIndex`, `ISortIndex`, B-tree sort index for a single field; owns leaf page cache |
 | `src/lib/merkle-tree.ts` | Helper functions for building, loading, and saving merkle trees at each level |
-| `src/lib/merkle-tree-ref.ts` | `MerkleRef`, `IMerkleRef` — lazily-loaded, committable handle for a merkle tree; used at shard, collection, and database level |
+| `src/lib/merkle-tree-ref.ts` | `MerkleRef`, `IMerkleRef`, lazily-loaded, committable handle for a merkle tree; used at shard, collection, and database level |
 | `src/lib/merge-records.ts` | Timestamp-based record merging used during sync |
 | `src/lib/update-metadata.ts` | Updates per-field timestamp metadata during writes |
 | `src/lib/update-fields.ts` | Applies partial field updates to records |
@@ -57,16 +57,17 @@ See [Database-Format.md](Database-Format.md) for the on-disk file format.
 
 Sort indexes enable efficient sorted pagination without scanning all records. Each index covers one field in one direction (`asc` or `desc`) and supports the data types `date`, `string`, and `number`.
 
-Internally each index is a B-tree whose leaf pages are linked in sorted order so sequential scans don't require traversing the tree. The tree is stored as:
-- One tree structure file (`<collectionName>/<fieldName>-<direction>.dat`)
-- One leaf page file per page (`<collectionName>/<fieldName>-<direction>/<pageId>.dat`)
+Internally each index is a B-tree whose leaf pages are linked in sorted order so sequential scans don't require traversing the tree. On disk each index lives in its own directory:
+- The tree structure file: `indexes/<collectionName>/<fieldName>_<direction>/tree.dat`
+- One leaf page file per page, named by its page ID with no extension: `indexes/<collectionName>/<fieldName>_<direction>/<pageId>`
 
-Key operations:
-- `ensureSortIndex(field, direction, type)` — creates the index and builds it from all existing records; no-op if already exists
-- `loadSortIndex(field, direction)` — loads an existing index from disk into the cache
-- `getSorted(field, direction, pageId?)` — returns one page of sorted records
-- `findByValue(value)` — returns all records matching an exact value
-- `findByRange(min, max, options)` — returns records in a range
+A sort index is accessed via `collection.sortIndex(fieldName, direction)`, which returns an `ISortIndex` with these operations:
+- `ensure(collection, type, progressCallback?)`, builds the index from all existing records; a no-op if already built
+- `exists()`, reports whether the index has been built
+- `getPage(pageId?)`, returns one page of sorted records (the first page when `pageId` is omitted)
+- `findByValue(value)`, returns all records matching an exact value
+- `findByRange(options)`, returns records within a range
+- `drop()`, deletes the index from disk
 
 ## Merkle Trees
 
@@ -79,13 +80,13 @@ Database merkle tree
             └─ Record hashes (one per record)
 ```
 
-When any record changes, only the affected shard, collection, and database merkle nodes need to be updated — O(log n) rather than a full rebuild.
+When any record changes, only the affected shard, collection, and database merkle nodes need to be updated, O(log n) rather than a full rebuild.
 
 Sync works by comparing database merkle hashes first. If they match, nothing has changed. If they differ, the sync descends the tree to find exactly which shards differ, then transfers only those records.
 
 ## The Commit/Flush Pattern
 
-All data loaded from disk is kept in an in-memory cache. All write operations update only the cache and set dirty flags — nothing touches disk until `commit()` is called.
+All data loaded from disk is kept in an in-memory cache. All write operations update only the cache and set dirty flags, nothing touches disk until `commit()` is called.
 
 ### Dirty flag propagation
 
@@ -93,7 +94,7 @@ Dirty flags propagate upward automatically:
 
 1. `SortIndex` becomes dirty → calls `onDirty()` callback → `BsonCollection.markDirty()`
 2. `BsonCollection` becomes dirty (shard, merkle, or sort index) → calls `onDirty()` callback → `BsonDatabase.dirty = true`
-3. Each `markDirty()` is idempotent — fires the upward callback only on the first transition per commit cycle
+3. Each `markDirty()` is idempotent, fires the upward callback only on the first transition per commit cycle
 
 ### `commit()`
 
@@ -109,7 +110,7 @@ After `commit()`, dirty flags are cleared but the in-memory cache remains popula
 
 ### `flush()`
 
-Ejects all cached data from memory. **Throws** if there are uncommitted changes — the caller must `commit()` first.
+Ejects all cached data from memory. **Throws** if there are uncommitted changes, the caller must `commit()` first.
 
 Use `flush()` before acquiring a write lock to ensure no stale data from a previous session is in memory.
 
@@ -127,69 +128,21 @@ try {
 }
 ```
 
-This pattern is used in `apply-database-ops.ts`, `import.ts`, and `sync.ts`.
+This pattern is used in `apply-database-ops.ts`, `import.ts`, and `sync.ts` (all under `packages/node-api/src/lib/`).
 
 ## Write Locking
 
-Write locks prevent concurrent writes from multiple processes (e.g. two sync operations running simultaneously). Locks are file-based and scoped to a session ID.
+Write locks prevent concurrent writes from multiple processes (e.g. two sync operations running simultaneously). Locks are file-based and scoped to a session ID. The lock implementation lives in `packages/api/src/lib/write-lock.ts`.
 
 The pattern is always: `flush()` → acquire lock → write operations → `commit()` → release lock.
 
-Files that acquire write locks:
-- `packages/api/src/lib/apply-database-ops.ts` — applying metadata ops from a client
-- `packages/api/src/lib/import.ts` — importing newly uploaded assets
-- `packages/api/src/lib/sync.ts` — syncing between source and target databases
-
-## IPsi — unified database wrapper
-
-`packages/api/src/lib/photosphere.ts` provides `IPsi` and its concrete implementation `Psi`, which wrap all the lower-level database primitives into a single object.
-
-### Why IPsi?
-
-Before `IPsi`, every CLI command received an `IInitResult` bag of loose fields (`assetStorage`, `bsonDatabase`, `metadataCollection`, `sessionId`, …) and then called free functions from `media-file-database.ts` and `write-lock.ts` by threading those fields through every call. `IPsi` consolidates this into one object with a clean interface.
-
-### Interface
-
-```typescript
-interface IPsi {
-    database(): IBsonDatabase;                       // BSON DB + collections
-    files(): IMerkleRef<IDatabaseMetadata>;          // lazy handle for the files merkle tree
-    metadata(): IBsonCollection<IAsset>;             // metadata collection
-
-    acquireWriteLock(): Promise<void>;
-    refreshWriteLock(): Promise<void>;
-    releaseWriteLock(): Promise<void>;
-    commit(): Promise<void>;
-    flush(): void;
-
-    summary(): Promise<IDatabaseSummary>;
-    stream(assetId, assetType): Promise<NodeJS.ReadableStream>;
-    write(assetId, assetType, contentType, buffer): Promise<void>;
-    writeStream(assetId, assetType, contentType, stream, length): Promise<void>;
-    remove(assetId, recordDeleted): Promise<void>;
-}
-```
-
-### Construction
-
-`Psi` is instantiated directly and takes five parameters:
-
-```typescript
-const psi = new Psi(assetStorage, rawStorage, sessionId, uuidGenerator, timestampProvider);
-```
-
-Internally it calls `createMediaFileDatabase()` to obtain the `BsonDatabase` and `metadataCollection`. All callers see only the `IBsonDatabase` / `IBsonCollection` interfaces.
-
-### IInitResult integration
-
-`IInitResult` in `apps/cli/src/lib/init-cmd.ts` now includes a `psi` field populated by both `loadDatabase()` and `createDatabase()`. The existing `bsonDatabase` and `metadataCollection` fields are derived from `psi.database()` and `psi.metadata()` for backward compatibility while CLI commands migrate to using `psi` directly.
-
-### IMerkleRef generics
-
-`IMerkleRef<T>` and `MerkleRef<T>` in `packages/bdb/src/lib/merkle-tree-ref.ts` are generic (defaulting to `T = undefined`). This allows `Psi.files()` to return a typed `IMerkleRef<IDatabaseMetadata>` while existing `BsonDatabase` usages continue to use the default `IMerkleRef<undefined>` without changes.
+Files that acquire write locks (all under `packages/node-api/src/lib/`):
+- `apply-database-ops.ts`, applying metadata ops from a client
+- `import.ts`, importing newly uploaded assets
+- `sync.ts`, syncing between source and target databases
 
 ## Record Merging
 
 During sync, records from two databases may both have modifications. `mergeRecords()` in `merge-records.ts` performs a field-level merge based on timestamps: for each field, the version with the newer timestamp wins.
 
-This is why each `IInternalRecord` carries `metadata` with per-field timestamps — it enables correct three-way merges without a conflict resolution UI.
+This is why each `IInternalRecord` carries `metadata` with per-field timestamps, it enables correct three-way merges without a conflict resolution UI.

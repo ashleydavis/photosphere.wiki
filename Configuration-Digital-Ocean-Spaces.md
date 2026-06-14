@@ -44,23 +44,7 @@ This guide explains how to create a Digital Ocean account, set up Spaces (S3-com
 
 ## Environment Variables Configuration
 
-### For Photosphere Backend
-
-Add these environment variables to your `.env` file:
-
-```bash
-# S3 Storage Configuration
-ASSET_STORAGE_CONNECTION=s3:your-space-name/collections
-DATABASE_CONNECTION=s3:your-space-name/database
-
-# AWS/S3 Credentials (works with Digital Ocean Spaces)
-AWS_ACCESS_KEY_ID=your-spaces-access-key
-AWS_SECRET_ACCESS_KEY=your-spaces-secret-key
-AWS_REGION=us-east-1 # Always use us-east-1 for Digital Ocean
-AWS_ENDPOINT=https://nyc3.digitaloceanspaces.com  # Replace nyc3 with your region
-```
-
-### For Photosphere CLI
+A database stored in Spaces is addressed with an `s3:` path, e.g. `--db s3:your-space-name/your-photos`. The S3 credentials are supplied either through environment variables or the secrets vault.
 
 #### Option 1: Environment Variables
 
@@ -108,13 +92,6 @@ psi add --db s3:my-photosphere-storage/collections/my-photos ~/Pictures/*.jpg
 psi list --db s3:my-photosphere-storage/collections/my-photos
 ```
 
-### Backend Usage
-
-With the environment variables configured, the backend will automatically use Spaces for:
-- Storing photo and video assets
-- Saving database files
-- Managing collections
-
 ## Troubleshooting
 
 Common issues and solutions:
@@ -126,4 +103,4 @@ Common issues and solutions:
 ## Related Documentation
 
 - [[Configuration-CLI]] - CLI configuration details
-- [[Getting-Started]] - Getting started with Photosphere
+- [[Getting-Started-CLI]] - Getting started with the Photosphere CLI

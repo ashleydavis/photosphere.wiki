@@ -1,4 +1,4 @@
-Photosphere maintains a list of configured databases in `~/.config/photosphere/databases.json`. Each entry stores a name, path, and optional references to shared secrets (S3 credentials, encryption keys, geocoding API keys). When you open a database that has linked secrets, credentials are resolved automatically.
+Photosphere maintains a list of configured databases in `~/.config/photosphere/databases.toml`. Each entry stores a name, path, and optional references to shared secrets (S3 credentials, encryption keys, geocoding API keys). When you open a database that has linked secrets, credentials are resolved automatically.
 
 # Desktop App
 
@@ -12,14 +12,14 @@ The page displays a table of all configured databases with their name and path. 
 
 There are two ways to add a database:
 
-- **Create Database** — initialises a new empty database on disk and registers it. You choose a directory (local filesystem or S3), and optionally link secrets for encryption and cloud storage.
-- **Add Existing Database** — registers an existing database that was created elsewhere (e.g. via the CLI or on another machine). You provide the path and Photosphere reads the database metadata.
+- **Create Database**: initialises a new empty database on disk and registers it. You choose a directory (local filesystem or S3), and optionally link secrets for encryption and cloud storage.
+- **Add Existing Database**: registers an existing database that was created elsewhere (e.g. via the CLI or on another machine). You provide the path and Photosphere reads the database metadata.
 
 When adding or creating a database you can link shared secrets:
 
-- **S3 credentials** — required for databases stored on S3-compatible storage. Select an existing secret or create one inline.
-- **Encryption key** — required for encrypted databases. Select an existing key or create one inline.
-- **Geocoding API key** — optional; enables automatic reverse-geocoding of photo GPS coordinates.
+- **S3 credentials**: required for databases stored on S3-compatible storage. Select an existing secret or create one inline.
+- **Encryption key**: required for encrypted databases. Select an existing key or create one inline.
+- **Geocoding API key**: optional; enables automatic reverse-geocoding of photo GPS coordinates.
 
 ## Editing a Database
 
@@ -27,22 +27,22 @@ Click the edit icon next to a database entry to change its name, description, pa
 
 ## Removing a Database
 
-Click the delete icon to remove a database entry from the list. This does **not** delete the database files on disk — it only removes the entry from the configured list.
+Click the delete icon to remove a database entry from the list. This does **not** delete the database files on disk, it only removes the entry from the configured list.
 
 ## Replicating a Database
 
 Click the replicate icon next to a database entry to copy it to a new location. The dialog asks for a destination path and a replication mode:
 
-- **Partial** (default) — copies only metadata and merkle trees. Original photos and videos are fetched on demand from the source when you view them. Choose this when you want a small, browsable replica of a remote database.
-- **Full** — copies every original, display, and thumbnail file. Choose this when you want a complete, standalone copy that does not depend on the source remaining reachable.
+- **Partial** (default), copies only metadata and merkle trees. Original photos and videos are fetched on demand from the source when you view them. Choose this when you want a small, browsable replica of a remote database.
+- **Full**: copies every original, display, and thumbnail file. Choose this when you want a complete, standalone copy that does not depend on the source remaining reachable.
 
-You can optionally link a destination encryption key (to create an encrypted replica) and, when the destination is an S3 path, destination S3 credentials. Both are picked from your existing shared secrets — to use a new key, create it on the **Manage Secrets** page first.
+You can optionally link a destination encryption key (to create an encrypted replica) and, when the destination is an S3 path, destination S3 credentials. Both are picked from your existing shared secrets, to use a new key, create it on the **Manage Secrets** page first.
 
 Replication runs in the background; the dialog shows progress and a success notification when done. The destination is automatically added as a new entry on this page, with its `origin` set to the source path so future syncs know where to pull from.
 
 To replicate to an *existing* encrypted database, register that destination on this page first so the replica can inherit its credentials. Cancellation mid-replication is not supported in v1; the dialog can be dismissed once the run finishes.
 
-The CLI equivalent is `psi replicate` — see [[Command-Reference]] for the full flag list.
+The CLI equivalent is `psi replicate`, see [[Command-Reference]] for the full flag list.
 
 ## Opening a Database
 
@@ -112,9 +112,9 @@ psi add --db my-photos ~/new-pics
 psi verify --db my-photos
 ```
 
-If the entry has linked secrets, they are resolved automatically — no need for `--key` or S3 configuration flags. Credentials are fetched lazily: S3 credentials are only loaded when an S3 path is actually accessed, encryption keys only when an encrypted database is opened, and geocoding keys only when geocoding is needed. If the `--db` value doesn't match any entry in `databases.json`, it is treated as a raw path and existing manual config flows apply.
+If the entry has linked secrets, they are resolved automatically, no need for `--key` or S3 configuration flags. Credentials are fetched lazily: S3 credentials are only loaded when an S3 path is actually accessed, encryption keys only when an encrypted database is opened, and geocoding keys only when geocoding is needed. If the `--db` value doesn't match any entry in `databases.toml`, it is treated as a raw path and existing manual config flows apply.
 
-If the name is not found, the CLI displays fuzzy-matched suggestions — e.g. `Did you mean: my-photo, my-photos-old?` — to help correct typos.
+If the name is not found, the CLI displays fuzzy-matched suggestions, e.g. `Did you mean: my-photo, my-photos-old?`, to help correct typos.
 
 # Sharing
 
@@ -130,14 +130,14 @@ See [[Sharing-Credentials]] for full details on how LAN sharing works and its se
 The database list is stored at:
 
 ```
-~/.config/photosphere/databases.json
+~/.config/photosphere/databases.toml
 ```
 
 This file is shared between the desktop app and the CLI. Changes made in one are visible in the other.
 
 # Related Pages
 
-- [[Managing-Secrets]] — managing the secrets that databases link to
-- [[Getting-Started-Desktop]] — desktop app quick start guide
-- [[Getting-Started-CLI]] — CLI quick start guide
-- [[Command-Reference]] — full CLI command reference (`dbs` section)
+- [[Managing-Secrets]], managing the secrets that databases link to
+- [[Getting-Started-Desktop]], desktop app quick start guide
+- [[Getting-Started-CLI]], CLI quick start guide
+- [[Command-Reference]], full CLI command reference (`dbs` section)

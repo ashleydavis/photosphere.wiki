@@ -3,10 +3,11 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 # Global Options
 These options are available for most commands:
 
-- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.json` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.json`. If the name is not found, fuzzy-matched suggestions are displayed (e.g. `Did you mean: my-photo?`).
+- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.toml` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.toml`. If the name is not found, fuzzy-matched suggestions are displayed (e.g. `Did you mean: my-photo?`).
 - `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use. If a vault secret name is not found in interactive mode, you will be prompted to add the key by pasting PEM text or importing from a file; in non-interactive mode (`--yes`) the command exits with an error instead.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+- `--version` - Print the `psi` version and exit
 
 # Commands
 
@@ -24,6 +25,7 @@ psi add <files...> [options]  # or psi a <files...> [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `--dry-run` - Scan and report without making changes
 - `--workers <number>` - Number of parallel workers
 - `--cwd <path>` - Override the current working directory
@@ -75,6 +77,7 @@ psi check <files...> [options]  # or psi chk <files...> [options]
 **Options:**
 - `--db <path>` - The directory containing the media file database (defaults to current directory)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `--workers <number>` - Number of parallel workers
 - `--timeout <ms>` - Timeout in milliseconds
 - `--cwd <path>` - Override the current working directory
@@ -101,10 +104,10 @@ psi compare [options]  # or psi cmp [options]
 **Options:**
 - `--db <path>` - Source database directory (required)
 - `--dest <path>` - Destination database directory (required)
-- `--sk, --source-key <keyfile>` - Source encryption key path(s); comma-separated list
+- `-k, --key <keyfile>` - Source encryption key path(s); comma-separated list
 - `--dk, --dest-key <keyfile>` - Destination encryption key path(s); comma-separated list
 - `--full` - Show all differences without truncation
-- `--max <number>` - Maximum number of items per category to display
+- `--max <number>` - Maximum number of items per category to display (default: 10)
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -113,7 +116,7 @@ psi compare [options]  # or psi cmp [options]
 psi compare --db ~/photos --dest ~/backup/photos
 psi compare --db ~/photos --dest s3:backup-bucket/photos
 psi compare --db s3:source-bucket/photos --dest ~/local-copy
-psi compare --db ~/photos --dest ~/backup --sk source.key --dk backup.key
+psi compare --db ~/photos --dest ~/backup --key source.key --dk backup.key
 ```
 
 **Exit Codes:**
@@ -147,7 +150,7 @@ Prints the database UUID to stdout.
 ---
 
 ## `dbs` (alias: `d`) - Database List Management
-**Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.json`. Each entry has a name, path, and optional links to shared secrets (S3 credentials, encryption keys, geocoding API keys).
+**Purpose:** Manage the list of configured databases stored in `~/.config/photosphere/databases.toml`. Each entry has a name, path, and optional links to shared secrets (S3 credentials, encryption keys, geocoding API keys).
 
 ### `dbs list` (aliases: `dbs l`, `dbs ls`)
 List all configured databases (name and path).
@@ -164,6 +167,15 @@ Interactively add a new database entry with optional secret linking.
 ```bash
 psi dbs add
 ```
+
+**Options:**
+- `--yes` - Skip interactive prompts
+- `--name <name>` - Database name
+- `--description <desc>` - Description
+- `--path <path>` - Database path
+- `--s3-cred <name>` - Vault secret name for S3 credentials
+- `--encryption-key <name>` - Vault secret name for encryption key
+- `--geocoding-key <name>` - Vault secret name for geocoding API key
 
 ### `dbs view` (alias: `dbs v`)
 Show all fields of a database entry. If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from. Name lookup is case-insensitive.
@@ -191,9 +203,9 @@ psi dbs edit --name my-photos --yes --path /new/path
 - `--new-name <name>` - New database name
 - `--description <desc>` - New description
 - `--path <path>` - New database path
-- `--s3-cred-id <name>` - Vault secret name for S3 credentials
-- `--encryption-key-id <name>` - Vault secret name for encryption key
-- `--geocoding-key-id <name>` - Vault secret name for geocoding API key
+- `--s3-cred <name>` - Vault secret name for S3 credentials
+- `--encryption-key <name>` - Vault secret name for encryption key
+- `--geocoding-key <name>` - Vault secret name for geocoding API key
 
 ### `dbs remove`
 Remove a database entry from the list (does not delete database files). If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from.
@@ -209,6 +221,13 @@ psi dbs remove --name my-photos --yes   # skip confirmation
 - `--yes` - Skip confirmation prompt
 - `--name <name>` - Database name
 - `--path <path>` - Database path
+
+### `dbs clear`
+Remove all database entries from the list (does not delete database files).
+
+```bash
+psi dbs clear
+```
 
 ### `dbs send`
 Share a database configuration (with resolved secrets) to another device over the LAN.
@@ -239,12 +258,12 @@ If an incoming secret name already exists in your vault, you will be prompted to
 See [[Sharing-Credentials]] for details on the security architecture.
 
 **Automatic Secret Resolution:**
-When `--db` is used with any command, Photosphere checks `databases.json` for a matching entry (by path or by name). If found, linked secrets are auto-resolved — no need for separate `--key` or S3 config flags.
+When `--db` is used with any command, Photosphere checks `databases.toml` for a matching entry (by path or by name). If found, linked secrets are auto-resolved, no need for separate `--key` or S3 config flags.
 
 ```bash
 # Register a database
 psi dbs add
-# Then use it by name — secrets are auto-resolved
+# Then use it by name, secrets are auto-resolved
 psi summary --db my-photos
 psi add --db my-photos ~/new-pics
 ```
@@ -428,9 +447,12 @@ psi info <files...> [options]  # or psi inf <files...> [options]
 ```
 
 **Arguments:**
-- `<files...>` - Media files to analyze (required)
+- `<files...>` - File path(s), asset ID(s), or hash(es) to analyze (required). When looking up by asset ID or hash, `--db` is required.
 
 **Options:**
+- `--db <path>` - The directory containing the media file database (only needed for asset ID or hash lookups)
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
+- `--cwd <path>` - Override the current working directory
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -465,6 +487,8 @@ psi init [options]  # or psi i [options]
 - `--db <path>` - The directory that will contain the media file database (defaults to current directory)
 - `-g, --generate-key` - Generate encryption keys if they don't exist
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
+- `--session-id <id>` - Session ID for tracking progress
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -683,6 +707,7 @@ psi replicate [options]  # or psi rep [options]
 - `-k, --key <keyfile>` - Path to source encryption key file
 - `--dk, --dest-key <keyfile>` - Path to destination encryption key file
 - `-g, --generate-key` - Generate encryption keys if they don't exist
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -698,9 +723,9 @@ psi replicate --db ~/photos --dest ~/local-cache --partial
 
 **Partial replication (`--partial`):**
 
-A partial replica stores only the database's structural files (Merkle trees and sort-index metadata) — it does **not** copy asset, display, or thumb files, and does not copy shard data. This makes the initial copy very fast and keeps the destination's disk footprint minimal.
+A partial replica stores only the database's structural files (Merkle trees and sort-index metadata), it does **not** copy asset, display, or thumb files, and does not copy shard data. This makes the initial copy very fast and keeps the destination's disk footprint minimal.
 
-When the backend serves a partial database, any missing file is fetched transparently from the **origin** (the source path stored in `.db/config.json`) and cached locally on first access. From the GUI's perspective the database behaves identically to a full one — photos load as they are viewed, without any manual intervention.
+When the backend serves a partial database, any missing file is fetched transparently from the **origin** (the source path stored in `.db/config.json`) and cached locally on first access. From the GUI's perspective the database behaves identically to a full one, photos load as they are viewed, without any manual intervention.
 
 To later convert a partial replica into a full one, run a normal replicate in the opposite direction:
 ```bash
@@ -894,6 +919,12 @@ Interactively add a new secret.
 psi secrets add
 ```
 
+**Options:**
+- `--name <name>` - Secret name
+- `--type <type>` - Secret type
+- `--value <value>` - Secret value
+- `--yes` - Skip interactive prompts
+
 ### `secrets list` (aliases: `secrets l`, `secrets ls`)
 List all secrets (values are masked).
 
@@ -926,30 +957,34 @@ psi secrets edit --name abc12345 --yes --value new-value
 - `--name <name>` - Secret name to edit (identifier)
 - `--new-name <name>` - New secret name
 - `--value <value>` - New secret value
+- `--value-file <path>` - Read the new secret value from a file
 
-### `secrets delete`
-Delete a named secret (with confirmation prompt). If `--name` is omitted, an interactive prompt lists all secrets to choose from.
+### `secrets remove`
+Remove a named secret (with confirmation prompt). If `--name` is omitted, an interactive prompt lists all secrets to choose from.
 
 ```bash
-psi secrets delete
-psi secrets delete --name old-key
+psi secrets remove
+psi secrets remove --name old-key
+```
+
+### `secrets clear`
+Remove all secrets from the vault.
+
+```bash
+psi secrets clear
 ```
 
 ### `secrets import`
-Import a PEM private key (and optional public key) as an encryption key secret.
+Import a PEM private key as an encryption key secret. The secret name is taken from the file name with any `.key` suffix stripped. The public key is always derived from the private key.
 
 ```bash
 psi secrets import
 psi secrets import --yes --private-key /path/to/key.key
-psi secrets import --yes --private-key /path/to/key.key --public-key /path/to/key.pub
 ```
-
-If the `.pub` file is not found alongside the private key, the public key is derived automatically from the private key. You can also supply an explicit path with `--public-key`.
 
 | Option | Description |
 |--------|-------------|
 | `--private-key <path>` | Path to the PEM private key file (`.key`) |
-| `--public-key <path>` | Path to the PEM public key file (optional; derived from private key if omitted) |
 | `--yes` | Skip interactive prompts (requires `--private-key`) |
 
 ### `secrets send`
@@ -978,9 +1013,9 @@ Starts a receiver, generates and displays a 4-digit pairing code, and waits for 
 See [[Sharing-Credentials]] for details on the security architecture.
 
 **Secret Naming Conventions:**
-- `<name>` — All secrets use plain names. Secrets linked to database entries (S3, encryption, API keys) use an 8-character alphanumeric ID (e.g. `abc12345`) generated automatically when you create them through `psi dbs add` or the desktop database form.
+- All secrets use plain, user-chosen names; there are no auto-generated IDs. When a secret is created inline through `psi dbs add` or the desktop database form, its name is inferred from the database name and secret type: `<dbname>:s3`, `<dbname>:encryption`, or `<dbname>:geocoding`. You are prompted for an alternative only if the inferred name is already taken.
 
-**Name lookup:** When a secret name is not found, the CLI displays fuzzy-matched suggestions (e.g. `Did you mean: abc12344, abc12346?`) to help correct typos.
+**Name lookup:** When a secret name is not found, the CLI displays fuzzy-matched suggestions (e.g. `Did you mean: my-photo, my-photos-old?`) to help correct typos.
 
 ---
 
@@ -1000,6 +1035,7 @@ psi verify [options]  # or psi ver [options]
 - `--timeout <ms>` - Timeout in milliseconds
 - `--cwd <path>` - Override the current working directory
 - `-k, --key <keyfile>` - Path to the private key file for encryption
+- `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
@@ -1012,6 +1048,49 @@ psi verify --db ~/photos --full
 **Exit Codes:**
 - `0` - Verification completed successfully
 - `1` - Verification failed or errors encountered
+
+---
+
+## `hash-cache` - Show Hash Cache Info
+**Purpose:** Display information about the local hash cache.
+
+**Usage:**
+```bash
+psi hash-cache [options]
+```
+
+**Options:**
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode
+
+---
+
+## `mcp` - Start MCP Server
+**Purpose:** Start an MCP (Model Context Protocol) server over stdio so Claude-compatible clients can access your databases. The server starts with no database open; the client selects one at runtime via the `list_databases` and `open_database` tools (there is no `--db` flag). See [[Claude-Integration]].
+
+**Usage:**
+```bash
+psi mcp [options]
+```
+
+**Options:**
+- `--cwd <path>` - Override the current working directory
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode
+
+---
+
+## `news` - Show News and Updates
+**Purpose:** Display the latest update notification and all news items for Photosphere.
+
+**Usage:**
+```bash
+psi news [options]
+```
+
+**Options:**
+- `-v, --verbose` - Enables verbose logging
+- `-y, --yes` - Non-interactive mode
 
 ---
 

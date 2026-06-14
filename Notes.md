@@ -17,7 +17,7 @@ Various notes on design descisions for Photosphere.
 
 ### Database identity
 
-Each new database (created by the `init`) commmand has it's own identity represented by randomly allocated uuid. The database uuid is stored in the files merkle tree in `.db/tree.dat`.
+Each new database (created by the `init`) commmand has it's own identity represented by randomly allocated uuid. The database uuid is stored in the files merkle tree in `.db/files.dat`.
 
 Creating a new database replica with the `replicate` command the new database inherits the database uuid of the source database. This is how we can know these two databases are related and have the same identity.
 
@@ -44,16 +44,14 @@ Using `replicate` or `sync` between two existing databases requires that they ha
 ### Hash cache removal
 
 - A v2 Photosphere database had two files, one for the merkle tree and the other for the hash cache. Both files redundantly included hashes for files in the database. The hash cache also included the size and date of each file in the database. I found an issue where the hash for a file was out of sync between the hash cache and the merkle tree. This made me think that there should be only one source of truth in the database for file hashes and because these hashes have to be in the merkle tree (it being the central data structure of the database). So the hash cache had to be removed to simplify and bullet proof the database design. This only required moving the file date into the merkle tree (for leaf nodes only) so it wasn't a big deal. The `psi upgrade` command takes care of the data rewrite and deletes the old hash cache file. 
-- I think earlier the hash cache was the write choice for fast mapping of file name to its precomputed hash, the hash caching being sorted and able to be binary searched. But since then the merkle tree was upgraded to include a sorted index on the merkle tree, so although the tree itself doesn't list files in sorted order (fil- Databases have multiple merkle trees.
-    - Show hashes in summary.
-es appended to the tree in an order determined by the user) the sorted file data structure that is after the tree makes the tree indexed and provides fast mapping of file name to both its hash and its location in the merkle tree. This makes the fast lookup provided by the hash cache no longer useful.
+- I think earlier the hash cache was the right choice for fast mapping of file name to its precomputed hash, the hash caching being sorted and able to be binary searched. But since then the merkle tree was upgraded to include a sorted index on the merkle tree, so although the tree itself doesn't list files in sorted order (files appended to the tree in an order determined by the user) the sorted file data structure that is after the merkle tree indexes it and provides fast mapping of file name to both its hash and its location in the merkle tree. This makes the fast lookup provided by the hash cache no longer useful.
 - I have kept the local hash cache which has nothing to do with the database now. Its only purpose is to record hashes and provide fast lookup for local files that haven't yet been added to the database. This makes it extremely fast to subsquently validate and rehash a file that has been seen before (but not necessarily have been added to the database).
 
 ### Write locking
 
 - Acquiring a write lock on a media file database prevents multiple processes from being able to write to a database at the same time. 
 - Not having a write locking mechansim can cause problems if two processes have the database open, with data cached in memory and then try to write to the database. This can cause inconsistencies and at worst corruption. So the idea of a "write lock" stops two or more processes from writing to the database at the same time. 
-- I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. server/ui and cli tool) from writing shared data at the same time and corrupting the database.
+- I've added write locking so that when shared database files are updated (e.g. the merkle tree, database shard, sort index, etc) that they are only updated once the write lock is obtained. If the write lock can't be obtained it doesn't update those shared files. This will prevent multiple processes (e.g. the desktop app and cli tool) from writing shared data at the same time and corrupting the database.
 - There are various files (like the assets themselves that can't conflict because they are named by uuids and are immutable) that don't need a write lock to be able to update the database, but for the moment it was simpler just to open a write lock before adding an asset and then releasing it after. This is because the adding of assets is interspersed with updating shared files in the database so it's simpiler to have a write lock around the whole transaction, but later I'll want to organize it so that the assets are added first then then the shared database files are updated, that will minimize the amount of time it needs to hold the write lock.
 - Use the script apps/cli/write-lock-smoke-test.sh to stress test the write locking mechanism.
 - It's a good idea to have only one write lock for writing to any files in the local database.
@@ -62,8 +60,8 @@ es appended to the tree in an order determined by the user) the sorted file data
 ### Orphaned assets
 
 - It will be quite natural to have assets in the database that don't have corresponding entries in the database. This is because the addition of assets could be killed or could crash after assets are added but before their metadata is written to the database. 
-- It's also possible, after a future refactor, that assets could be added but then the program (e.g. server or cli tool) fails to get the write lock to update the database metadata (well in this case it should be ok to clean up the orphaned assets).
-- In the future I'll need a way to scan the database and clean up orphaned assets. Maybe some kind of `clean` or "local repair" function will be useful. Maybe the `upgrade` command simple do this.
+- It's also possible, after a future refactor, that assets could be added but then the program (e.g. the desktop app or cli tool) fails to get the write lock to update the database metadata (well in this case it should be ok to clean up the orphaned assets).
+- The `psi find-orphans` and `psi remove-orphans` commands scan the database for orphaned assets and clean them up.
 
 ### Replicate vs sync
 
@@ -72,7 +70,7 @@ es appended to the tree in an order determined by the user) the sorted file data
 
 ### Merkle trees
 
-- Photosphere uses one merkle tree for protected files (`.db/tree.dat`) and multiple merkle trees for the BSON database (under the `metadata/` diretory).
+- Photosphere uses one merkle tree for protected files (`.db/files.dat`) and multiple merkle trees for the BSON database (under the `.db/bson/` directory).
 - A merkle tree allows two databases to be quickly compared for differences (no matter how many files) and is good for:
     - Detecting corrupted or missing files.
     - Knowing which files need to be sync'd.

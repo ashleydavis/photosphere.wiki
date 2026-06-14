@@ -4,17 +4,17 @@ Photosphere includes a search box that filters the photos and videos shown in th
 
 ## Opening the Search Box
 
-Click the search icon in the navigation bar to open the search input. Type your query and press **Enter** to apply it. Press **Escape** or click the close button to dismiss the search.
+Click the search icon in the navigation bar to open the search input. The search applies automatically as you type (after a short pause). You can press **Enter** to apply it immediately. Press **Escape** or click the close button to dismiss the search.
 
 ## Free-Text Search
 
-Type any word to search across all standard fields (filename, description, location, labels, and others).
+Type any word to search across the standard fields: the original file name and path, location, description, and labels.
 
 ```
 beach
 ```
 
-Multiple words are combined with AND logic — all terms must match:
+Multiple words are combined with AND logic, all terms must match:
 
 ```
 beach sydney
@@ -51,7 +51,7 @@ Wrap the value in double quotes to match a label that contains spaces:
 .labels="one thing"
 ```
 
-### OR — either label
+### OR, either label
 
 Use `|` to match items that have a label matching **any** of the alternatives:
 
@@ -60,7 +60,7 @@ Use `|` to match items that have a label matching **any** of the alternatives:
 .labels="one thing"|"another label"
 ```
 
-### AND — all labels present
+### AND, all labels present
 
 Use `&` to match items that have labels matching **all** of the specified values:
 

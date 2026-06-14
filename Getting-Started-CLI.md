@@ -4,25 +4,6 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 
 **Start here:** install the CLI before anything else. See [[Installation-CLI]] for download links, the correct binary names, and platform-specific setup steps.
 
-## Building from Source
-
-You need to install [Bun](https://bun.sh/docs/installation) to build from source code.
-
-```bash
-# Clone the repository
-git clone git@github.com:ashleydavis/photosphere.git
-cd photosphere
-
-# Install dependencies
-bun install
-
-# Build the CLI tool
-cd apps/cli
-bun run build-linux   # For Linux
-bun run build-win     # For Windows
-bun run build-mac     # For macOS
-```
-
 # Required Tools
 
 Photosphere requires ImageMagick and FFmpeg to import photos and videos.
@@ -72,7 +53,7 @@ Browse the files in your database with interactive pagination:
 psi list
 ```
 
-This shows all files sorted by date (newest first) with their asset IDs, filenames, dimensions, and other metadata. Use Enter to see more files or Escape to exit. The asset IDs shown can be used with the export command.
+This shows all files sorted by date (newest first) with their asset IDs, filenames, dimensions, and other metadata. Press Enter (or any key) to show the next page, and Ctrl+C to exit. The asset IDs shown can be used with the export command.
 
 ## 5. Verify Database Integrity
 
@@ -164,6 +145,25 @@ psi summary --db my-photos   # use a database by name (secrets auto-resolved)
 ```
 
 See [[Managing-Databases]] for full details.
+
+# Where to Store Your Database
+
+A Photosphere database can live on your local filesystem or on S3-compatible cloud storage. The recommended setup is:
+
+1. Keep your primary database on your local disk. It is fast and works offline.
+2. Replicate it to the cloud (`psi replicate --dest s3:...`) for an encrypted, off-site backup. Re-run replicate to keep the backup up to date.
+3. On space-limited devices, create a partial (lazy) replica (`psi replicate --dest ... --partial`). It stores only metadata and thumbnails; full-size originals are pulled from the cloud on demand, keeping the on-device footprint small.
+
+```mermaid
+flowchart TD
+    local[("Local database<br/>(full, primary)")]
+    cloud[("Cloud backup<br/>(full, encrypted)")]
+    device[("Space-limited device<br/>(partial lazy replica)")]
+
+    local -->|"psi replicate"| cloud
+    cloud -->|"psi replicate --partial"| device
+    device -.->|"pull originals on demand"| cloud
+```
 
 # Cloud Storage (S3)
 

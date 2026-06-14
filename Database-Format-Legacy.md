@@ -14,11 +14,11 @@ A database is a single root directory. All paths below are relative to that root
 |------|-------------|
 | `README.md` | Auto-generated warning and usage instructions. |
 | `.db/` | Database-level control and integrity data. |
-| `.db/tree.dat` | **Files Merkle tree** — hashes of asset/display/thumb files and metadata; used for sync and verify. |
+| `.db/tree.dat` | **Files Merkle tree**: hashes of asset/display/thumb files and metadata; used for sync and verify. |
 | `asset/` | Original imported media files (one file per asset, keyed by asset UUID, no extension). |
 | `display/` | Display-sized derivatives (e.g. max 1000px, JPEG). One file per asset, keyed by UUID. |
 | `thumb/` | Thumbnail derivatives (e.g. max 300px, JPEG). One file per asset, keyed by UUID. |
-| `metadata/` | **BSON database root** — all structured metadata and indexes live under this prefix. |
+| `metadata/` | **BSON database root**: all structured metadata and indexes live under this prefix. |
 
 
 ---
@@ -31,7 +31,7 @@ Structured metadata is stored in a BSON-based layout with sharded collections an
 
 | Path | Description |
 |------|-------------|
-| `metadata/db.dat` | **Database Merkle tree** — one root hash per collection; used for replication and integrity. |
+| `metadata/db.dat` | **Database Merkle tree**: one root hash per collection; used for replication and integrity. |
 
 Format: versioned Merkle tree serialization (current version 5), stored without a trailing checksum.
 
@@ -41,9 +41,9 @@ Each collection is a directory under `metadata/` (e.g. `metadata/metadata` for t
 
 #### Collection directory contents
 
-- **Shard files** — one file per shard, named by shard ID (e.g. `0`, `1`, …, `96`). No extension. Shard ID is `md5(recordId)[0:8] % numShards` (default 100 shards).
-- **Shard Merkle trees** — next to each shard file: `<shardId>.dat` (e.g. `96.dat`). Used to build the collection Merkle tree.
-- **Collection Merkle tree** — `metadata/<collectionName>/collection.dat` (e.g. `metadata/metadata/collection.dat`). Aggregates shard root hashes.
+- **Shard files**: one file per shard, named by shard ID (e.g. `0`, `1`, …, `96`). No extension. Shard ID is `md5(recordId)[0:8] % numShards` (default 100 shards).
+- **Shard Merkle trees**: next to each shard file: `<shardId>.dat` (e.g. `96.dat`). Used to build the collection Merkle tree.
+- **Collection Merkle tree**: `metadata/<collectionName>/collection.dat` (e.g. `metadata/metadata/collection.dat`). Aggregates shard root hashes.
 
 ### 2.3 Shard file format (collection shards)
 
@@ -51,17 +51,17 @@ Shard files are versioned binary blobs with an optional SHA-256 checksum.
 
 **Generic serialized file layout (when checksum is enabled):**
 
-- `[4 bytes]` — Version (uint32 LE).
-- `[payload]` — Version-specific payload.
-- `[32 bytes]` — SHA-256 checksum of `version + payload`.
+- `[4 bytes]`, Version (uint32 LE).
+- `[payload]`, Version-specific payload.
+- `[32 bytes]`, SHA-256 checksum of `version + payload`.
 
 **Shard payload (version 2; version 1 is legacy, fields-only):**
 
-- `[4 bytes]` — Record count (uint32 LE).
+- `[4 bytes]`, Record count (uint32 LE).
 - For each record (sorted by `_id`):
-  - `[16 bytes]` — Record ID as raw UUID bytes (no dashes, 16 bytes hex decoded).
-  - `[BSON]` — Record fields (BSON document; `_id` is stored separately).
-  - `[BSON]` — Metadata (version 2 only): `{ timestamp?, fields? }` for field-level timestamps.
+  - `[16 bytes]`, Record ID as raw UUID bytes (no dashes, 16 bytes hex decoded).
+  - `[BSON]`, Record fields (BSON document; `_id` is stored separately).
+  - `[BSON]`, Metadata (version 2 only): `{ timestamp?, fields? }` for field-level timestamps.
 
 Record IDs are normalized to 16-byte hex (UUID without dashes) for shard keying; on read they are formatted back to standard UUID string.
 
@@ -71,9 +71,9 @@ Sort indexes live under `metadata/sort_indexes/<collectionName>/<fieldName>_<dir
 
 Each index directory contains:
 
-- **`tree.dat`** — B-tree metadata and node descriptors (version 2). Same versioned + checksummed wrapper as above.
-- **`<pageId>`** — Leaf page files; page IDs are UUIDs. Each file is a serialized page of index entries (version 1, with checksum).
-- **`build.checkpoint`** — Optional JSON checkpoint for incremental index builds.
+- **`tree.dat`**: B-tree metadata and node descriptors (version 2). Same versioned + checksummed wrapper as above.
+- **`<pageId>`**: Leaf page files; page IDs are UUIDs. Each file is a serialized page of index entries (version 1, with checksum).
+- **`build.checkpoint`**: Optional JSON checkpoint for incremental index builds.
 
 **`tree.dat` payload (version 2):**
 
@@ -114,14 +114,14 @@ A database can be **full** or **partial**. The layout and file formats are the s
 
 **Full database:** All asset files are stored: `asset/`, `display/`, and `thumb/` each have one file per asset. The BSON metadata collection and `.db/` are complete. This is the normal case after import or after a full replicate.
 
-**Partial database:** Only **thumb** files and root-level files (e.g. `README.md`) are stored. The `asset/` and `display/` directories are missing or sparse — original and display-sized media are not on disk. The BSON metadata under `metadata/` is still complete (all asset records and indexes are present), so the catalog is intact; only the full-size and display-size binaries are omitted. Partial databases are created by replicating with the partial option (e.g. “only copy thumb directory assets”).
+**Partial database:** Only **thumb** files and root-level files (e.g. `README.md`) are stored. The `asset/` and `display/` directories are missing or sparse, original and display-sized media are not on disk. The BSON metadata under `metadata/` is still complete (all asset records and indexes are present), so the catalog is intact; only the full-size and display-size binaries are omitted. Partial databases are created by replicating with the partial option (e.g. “only copy thumb directory assets”).
 
 The **partial flag** is stored in the files Merkle tree: in `.db/tree.dat`, the database metadata has `isPartial: true` when the database is partial. Tools use this to:
 
 - **Verify:** Treat missing `asset/` and `display/` files as expected, not as removed or corrupt.
 - **Sync:** When syncing *to* a partial database, only copy thumb and root-level files; do not copy asset or display files into the partial target.
 
-So a partial database has the same directory structure and metadata as a full one, but only thumbnails (and optionally README) on disk. Missing files can be filled in lazily as required—for example, when a user browses the photo gallery, missing asset or display files can be downloaded from a remote database as they are viewed—or in bulk via a full replicate.
+So a partial database has the same directory structure and metadata as a full one, but only thumbnails (and optionally README) on disk. Missing files can be filled in lazily as required, for example, when a user browses the photo gallery, missing asset or display files can be downloaded from a remote database as they are viewed, or in bulk via a full replicate.
 
 ---
 
@@ -146,9 +146,9 @@ The database can use an **encrypted storage** backend for media and BSON data. W
 
 Each encrypted file is stored as:
 
-- **\[512 bytes\]** — RSA-encrypted AES-256 key (decrypt with the private key to obtain the per-file symmetric key).
-- **\[16 bytes\]** — AES initialization vector (IV).
-- **\[remaining bytes\]** — Payload encrypted with AES-256-CBC using the decrypted key and IV.
+- **\[512 bytes\]**: RSA-encrypted AES-256 key (decrypt with the private key to obtain the per-file symmetric key).
+- **\[16 bytes\]**: AES initialization vector (IV).
+- **\[remaining bytes\]**: Payload encrypted with AES-256-CBC using the decrypted key and IV.
 
 The decrypted payload is the same as the unencrypted file (e.g. a versioned serialized blob or raw media).
 
@@ -158,12 +158,12 @@ The decrypted payload is the same as the unencrypted file (e.g. a versioned seri
 
 The metadata collection stores asset records. Main fields:
 
-- `_id` — UUID string.
+- `_id`, UUID string.
 - `origFileName`, `origPath?`, `contentType`, `width`, `height`, `hash`.
 - `coordinates?`, `location?`, `duration?`, `fileDate`, `photoDate?`, `uploadDate`.
 - `properties?`, `labels?`, `description?`, `deleted?`.
-- `micro` — base64 micro thumbnail.
-- `color` — `[number, number, number]` (e.g. dominant color).
+- `micro`, base64 micro thumbnail.
+- `color`, `[number, number, number]` (e.g. dominant color).
 
 Sort indexes used in practice: `hash` (asc), `photoDate` (desc).
 
