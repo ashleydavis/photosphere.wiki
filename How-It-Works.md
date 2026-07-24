@@ -190,7 +190,7 @@ Media files are imported into a Photosphere database by scanning source paths on
 
 - **CLI**: `psi add` scans one or more paths and imports any new photos and videos it finds
 - **Desktop app**: imports from configured source folders on the local file system, running automatically in the background
-- **Mobile app**: imports new photos and videos as they are taken or saved to the device, running automatically in the background
+- **Mobile app**: imports photos and videos you select via the in-app picker; there is no automatic background import yet (see Automatic Import below, which is planned)
 
 During import, each file is hashed, a thumbnail and display image are generated, metadata is extracted, and the file's record and Merkle tree are updated. Files already present in the database (matched by content hash) are skipped.
 
@@ -422,7 +422,7 @@ When a photo or video has GPS coordinates in its metadata, it is tagged internal
 
 Reverse geocoding is not done automatically on import, it is deferred:
 - **CLI**: `psi geocode` processes a batch of all photos and videos tagged as pending; only those not yet geocoded are processed
-- **GUI**: the desktop and mobile apps perform reverse geocoding automatically in the background, working through pending photos and videos without user intervention
+- **GUI**: the desktop app performs reverse geocoding automatically in the background, working through pending photos and videos without user intervention; there is no equivalent background geocoding on mobile yet
 
 Reverse geocoding requires a Google Maps API key, which is stored in the user's password manager and retrieved automatically when needed.
 

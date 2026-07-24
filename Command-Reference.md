@@ -1051,20 +1051,6 @@ psi verify --db ~/photos --full
 
 ---
 
-## `hash-cache` - Show Hash Cache Info
-**Purpose:** Display information about the local hash cache.
-
-**Usage:**
-```bash
-psi hash-cache [options]
-```
-
-**Options:**
-- `-v, --verbose` - Enables verbose logging
-- `-y, --yes` - Non-interactive mode
-
----
-
 ## `mcp` - Start MCP Server
 **Purpose:** Start an MCP (Model Context Protocol) server over stdio so Claude-compatible clients can access your databases. The server starts with no database open; the client selects one at runtime via the `list_databases` and `open_database` tools (there is no `--db` flag). See [[Claude-Integration]].
 
