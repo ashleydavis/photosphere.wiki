@@ -127,13 +127,62 @@ See [[Sharing-Credentials]] for full details on how LAN sharing works and its se
 
 # Storage Location
 
-The database list is stored at:
+The database list is stored in `databases.toml`. Every platform uses the same file format; only the location differs.
 
-```
-~/.config/photosphere/databases.toml
+| Platform | Location |
+| --- | --- |
+| Desktop app and CLI | `~/.config/photosphere/databases.toml` (override the directory with `PHOTOSPHERE_CONFIG_DIR`) |
+| Android | `/data/data/au.com.codecapers.photosphere/files/databases.toml`, the app's private files directory |
+| iOS | `databases.toml` in the app's `Documents` directory, inside the app sandbox |
+
+On desktop the file is shared between the desktop app and the CLI, so changes made in one are visible in the other.
+
+On mobile it sits at the root of the same storage directory the databases themselves live in. That is why a mobile entry's `path` is a bare name like `50-assets` rather than an absolute path: paths are resolved against that root. On a debug build the Android copy can be read with:
+
+```bash
+adb shell run-as au.com.codecapers.photosphere cat files/databases.toml
 ```
 
-This file is shared between the desktop app and the CLI. Changes made in one are visible in the other.
+## File Format
+
+The file has one `recent_database_names` array and one `[[databases]]` table per configured database. Because `recent_database_names` is a document-level key, it must appear before the first `[[databases]]` table, otherwise TOML reads it as belonging to that table.
+
+```toml
+recent_database_names = ["Holiday photos", "my-photos"]
+
+[[databases]]
+name = "my-photos"
+description = "Everything since 2010"
+path = "/home/alice/photos/main"
+
+[[databases]]
+name = "Holiday photos"
+description = ""
+path = "s3:my-bucket:/holiday"
+origin = "s3:my-bucket:/holiday"
+s3_key = "default:s3"
+encryption_key = "holiday-key"
+geocoding_key = "google-geocoding"
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `recent_database_names` | `string[]` | yes | Names of recently opened databases, most recent first, capped at 5. Names that no longer match an entry are ignored when read and dropped when next written. |
+| `name` | `string` | yes | Display name, and the identity of the entry. Compared case-insensitively, so two entries cannot differ only by case. |
+| `description` | `string` | yes | Free text shown alongside the name. Empty string when unset. |
+| `path` | `string` | yes | Where the database lives. An absolute path or an `s3:bucket:/path` URL on desktop; a name relative to the app's private storage directory on mobile. |
+| `origin` | `string` | no | Replication origin, refreshed from the database's own config each time it is opened. |
+| `s3_key` | `string` | no | Name of the stored secret holding the S3 credentials. |
+| `encryption_key` | `string` | no | Name of the stored secret holding the encryption key pair. |
+| `geocoding_key` | `string` | no | Name of the stored secret holding the geocoding API key. |
+
+Note the snake_case keys: they are the on-disk names, and differ from the camelCase used in the code.
+
+No secret values appear in this file. The fields above hold the *names* of secrets, which are resolved from the OS keychain on desktop and the device keychain on mobile. See [[Managing-Secrets]].
+
+A missing file means no databases are configured, which is the normal state of a fresh install. Anything that can write the file can register a database: on desktop that includes the CLI and a text editor, and on mobile a deploy script writing into the app sandbox.
 
 # Related Pages
 

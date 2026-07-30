@@ -7,7 +7,16 @@ These options are available for most commands:
 - `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use. If a vault secret name is not found in interactive mode, you will be prompted to add the key by pasting PEM text or importing from a file; in non-interactive mode (`--yes`) the command exits with an error instead.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
+
+These options belong to `psi` itself rather than to a command, so they go **before** the command name:
+
+- `-q, --quiet` - Suppress the CLI's optional output: the update and news notifications printed before a command runs. The command's own output is unaffected. Use this when reading `psi` output from a script, where a notification arriving on its own schedule would otherwise land in the middle of what you are parsing. A notification suppressed this way is not marked as seen, so it still appears next time you run without `--quiet`.
 - `--version` - Print the `psi` version and exit
+
+```bash
+# The notifications would otherwise print into the output being read
+HASH=$(psi --quiet root-hash --db my-photos)
+```
 
 # Commands
 
@@ -1068,6 +1077,8 @@ psi mcp [options]
 
 ## `news` - Show News and Updates
 **Purpose:** Display the latest update notification and all news items for Photosphere.
+
+Every other command prints the next unseen news item (and any available update) before it runs. This command shows the whole feed on demand instead, so it never prints that leading notification itself. To turn the notification off for the other commands, use [`--quiet`](#global-options).
 
 **Usage:**
 ```bash
