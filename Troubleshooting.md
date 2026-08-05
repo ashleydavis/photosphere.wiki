@@ -17,6 +17,12 @@ For more detailed usage instructions, see the Getting Started guides for [CLI](G
 - Make sure you have write permissions to the database directory
 - Run with `sudo` only if absolutely necessary
 
+## `psi` hangs with no output in a script or background job
+
+Pass `-y` / `--yes`. Without it a command that shows a progress spinner takes hold of the terminal to watch for keystrokes, and a process that does that from a background process group is stopped by the operating system and never resumes. It looks like the command hanging: no output, no progress, no error. This is why `--yes` is the right flag for scripts, cron jobs, CI and anything else running with nobody at the keyboard, not just for skipping prompts.
+
+The same applies to other tools a script drives, for the same reason: `ffmpeg` needs `-nostdin`.
+
 ## Bun segmentation fault
 If running `psi` triggers a "Bun segmentation fault", it can be caused by using too many workers. Try limiting parallelism by setting workers to one:
 
