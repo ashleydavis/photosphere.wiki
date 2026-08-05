@@ -21,6 +21,7 @@ S3 credentials are never stored in a config file. When a database has no linked 
 | `PHOTOSPHERE_VAULT_DIR` | Overrides the vault directory path (only used with the `plaintext` backend) | `~/.config/photosphere/vault/` |
 | `PHOTOSPHERE_CONFIG_DIR` | Overrides the Photosphere config directory | `~/.config/photosphere/` |
 | `PHOTOSPHERE_LOG_DIR` | Overrides the directory where log files are written | System temp directory |
+| `PHOTOSPHERE_TMP_DIR` | Overrides where Photosphere puts its temporary files (the hash cache and log directory among them). Photosphere writes into a `tmp` subdirectory of the path you give, so anything else already there is left alone. Point it at a larger disk when the system temp directory is small, or at a directory of your own so several Photosphere processes on one machine do not share scratch space. | System temp directory |
 | `PHOTOSPHERE_NEWS_URL` | Overrides the URL of the news feed. The desktop app checks it at startup and the CLI checks it before running a command (except `news` and `bug`, or when `--quiet` is given). Accepts `http://`, `https://`, and `file://` URLs. | `https://raw.githubusercontent.com/ashleydavis/photosphere/main/news.yaml` |
 
 ## Example: plaintext vault for scripting or CI
