@@ -15,7 +15,6 @@ The on-disk keys use `snake_case`.
 | Key | Type | Description |
 |-----|------|-------------|
 | `theme` | `"light"` \| `"dark"` \| `"system"` | UI colour theme. Defaults to `"system"` (follows the OS setting). |
-| `last_database` | `string` | Path of the last database that was opened. Used to auto-reopen on launch. |
 | `last_folder` | `string` | Last directory shown in the file-open dialog. Used to restore the dialog to a sensible starting location. |
 | `last_download_folder` | `string` | Last directory used when downloading assets. |
 | `recent_searches` | `string[]` | Ordered list of recently executed gallery searches, most recent first. Capped at 10 entries. |
@@ -28,13 +27,10 @@ The on-disk keys use `snake_case`.
 | `default_database_path` | `string` | The database automatic import writes to. Set the first time automatic import runs, which creates a `photosphere-default` database under the application data directory when there is nothing here yet. This is never the database on screen: a photo can land in this one while you are looking at another. |
 | `auto_import_sources` | array of tables | The places automatic import takes photos from. Each table has `type = "folder"`, a `path`, and `recurse`. Leave the key out and this operating system's own photo folders are used. |
 
-The list of recently opened databases is not stored here. It lives in the database registry (`databases.toml`).
-
 ## Example
 
 ```toml
 theme = "dark"
-last_database = "/home/alice/photos/main"
 last_folder = "/home/alice/photos"
 last_download_folder = "/home/alice/Downloads"
 recent_searches = ["holiday", ".date=2023", ".location=Sydney"]
