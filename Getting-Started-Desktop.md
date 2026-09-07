@@ -106,12 +106,12 @@ You can store your database on S3-compatible cloud storage. See [[Configuration-
 
 # Configuration
 
-The desktop app stores preferences in `~/.config/photosphere/desktop.toml`, including:
+The desktop app stores your settings in `~/.config/photosphere/config.yaml`, including:
 
 - UI theme (light, dark, or system)
-- Last opened database (auto-reopened on launch)
 - Recent gallery searches, last download folder, and the FPS indicator toggle
+- Automatic import and automatic syncing settings
 
-The list of recently opened databases is stored separately in the database registry (`databases.toml`), not in the desktop preferences file.
+The list of databases, and the one reopened on launch, are stored separately in the database registry (`databases.toml`), not in the settings file.
 
-See [[Configuration-Desktop]] for the full list of configuration keys.
+See [[Configuration-File]] for the full list of configuration keys, and [[Configuration-Desktop]] for what the desktop app does with them.

@@ -33,6 +33,7 @@ export PHOTOSPHERE_VAULT_DIR=/path/to/vault
 
 # Related Configuration
 
+- [[Configuration-File]]: the settings file `PHOTOSPHERE_CONFIG_DIR` moves
 - [[Configuration-CLI]]: CLI tool configuration
 - [[Managing-Secrets]]: how secrets are stored and managed
 - [[Configuration-Digital-Ocean-Spaces]]: setting up DigitalOcean Spaces as S3-compatible storage
