@@ -110,7 +110,7 @@ Preferences that only apply where there is a window and a file dialog.
 | `sync` | Not used | Read and written | Read and written |
 | `desktop` | Not used | Read and written | Not used |
 
-The CLI takes its instructions from the command line, so the only part of this file it uses is the `news` section, shared with the desktop app so an item announced by one is not announced again by the other.
+The CLI takes its instructions from the command line.
 
 A section an app does not use is left alone rather than removed.
 
