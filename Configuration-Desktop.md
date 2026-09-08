@@ -13,10 +13,7 @@ The app writes the file as you change settings, so there is nothing to edit by h
 | Theme toggle, and the configuration dialog | `theme` |
 | Configuration dialog, Automatic import card | the `auto_import` section |
 | Configuration dialog, Syncing card | the `sync` section |
-| File-open and download dialogs | `desktop.last_folder`, `desktop.last_download_folder` |
-| Gallery search box | `desktop.recent_searches` |
-| Developer section of the sidebar | `developer_mode`, `desktop.show_fps_indicator`, `desktop.dev_tools_open` |
-| News toasts, when you dismiss one | the `news` section |
+| Developer section of the sidebar | `developer_mode`, `desktop.show_fps_indicator` |
 
 The `desktop` section is written by the desktop app alone. The CLI leaves it untouched.
 

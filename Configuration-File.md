@@ -29,12 +29,6 @@ theme: dark
 developer_mode: false
 
 desktop:
-  last_folder: /home/alice/photos
-  last_download_folder: /home/alice/Downloads
-  recent_searches:
-    - holiday
-    - .date=2023
-    - .location=Sydney
   show_fps_indicator: false
 
 auto_import:
@@ -52,11 +46,6 @@ sync:
   only_on_wifi: true
   database_path: /home/alice/photos
   pause_between_runs_ms: 300000
-
-news:
-  shown_news_ids:
-    - release-0-9-0
-  last_shown_update_version: 0.9.1
 ```
 
 A section appears only once its feature has been set, so a fresh install has a much shorter file than this. That is how Photosphere tells "you have not chosen this yet" from "you switched it off": a new installation is started with syncing on, and a decision to switch it off is left alone.
@@ -110,22 +99,7 @@ Preferences that only apply where there is a window and a file dialog.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `last_folder` | `string` | none | Last directory shown in the file-open dialog. |
-| `last_download_folder` | `string` | none | Last directory used when downloading assets. |
-| `recent_searches` | `string[]` | empty | Recently executed gallery searches, most recent first, capped at 10. |
 | `show_fps_indicator` | `boolean` | `false` | Whether the FPS indicator overlay is shown. |
-| `dev_tools_open` | `boolean` | `false` | Whether the developer tools were open when the app closed, so they can be reopened on startup. |
-
-## `news`
-
-What the notification system has already shown, so it does not show it twice. Shared between the desktop app and the CLI on the same machine.
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `shown_news_ids` | `string[]` | empty | News items already shown on this installation. |
-| `last_shown_update_version` | `string` | none | The release version you have already been told about. |
-
-This has nothing to do with the published news feed, which is fetched over the network. See `PHOTOSPHERE_NEWS_URL` in [[Environment-Variables]].
 
 # Which app uses which settings
 
@@ -135,7 +109,6 @@ This has nothing to do with the published news feed, which is fetched over the n
 | `auto_import` | Not used | Read and written | Read and written |
 | `sync` | Not used | Read and written | Read and written |
 | `desktop` | Not used | Read and written | Not used |
-| `news` | Read and written | Read and written | Not used |
 
 The CLI takes its instructions from the command line, so the only part of this file it uses is the `news` section, shared with the desktop app so an item announced by one is not announced again by the other.
 
