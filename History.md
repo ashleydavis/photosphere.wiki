@@ -67,5 +67,23 @@ At the end of 2025 Photosphere was a working CLI tool with encrypted local-first
 - **April:** 
   - OS keychain vault for storing secrets. 
   - Secure sharing of encrypted database credentials over local network (wired and wifi).
-
+- **August**
+  - Commenced implemementation of the mobile versions (Android and iOS) of Photosphere.
+    - This went well except to get the existing TypeScript background tasks working on mobile I had to introduce two separate JavaScript virtual machines to cover each of Android and iOS because I couldn't just run background JavaScript tasks in the WebUI, I actually had to run background tasks on the device where JavaScript wasn't supported, hence the introduction of 3rd party JS VMs. It seemed very risky to introduce new 3rd party components here except for the fact that AI was doing the work. I pushed this very far and got it 95% working, but along the way I decide it might be better to aim for a common native implementation for background tasks on all platforms and thus remove the risk and performance issues in running 3rd party JS VMs on mobile devices.
+- **September**
+  - I am now considering native implementation on all platforms in Zig:
+    - All major Photosphere tasks will be ported to Zig
+      - The core code (CLI commands and background tasks are ported to Zig and be faithful to and comparable with the TypeScript code).
+    - Reasons for Zig:
+      - Zig is more deterministic and can be tested using a form of determinitistic simulation testing.
+      - Zig is closer to the metal and will perform much better on mobile.
+        - It will eliminiate the JavaScript that was 
+      - Zig is simple which I like and reads well compare to TypeScript.
+      - C libraries for Imagemagick and Ffmpeg can be directly integrated which means I can strip the external tools.
+    - If I could implement my own Capacitor-style framework (native projects, zig core, webview for UI) I can achieve a much smaller desktop builds and have one framework for all platfroms.
+      - The UI stays as TypeScript preserving the UI investment so far.
+    - Much of this is (as always) not achieveable without AI (because its too much work for one person, but that has been true for the last couple of years as I have ramped up my use of AI coding).
+      
 As of mid-2026 Photosphere has a cross-platform Electron desktop app, full encryption with OS keychain integration, bidirectional sync via cloud storage, and secure local network credential sharing. A fully local-first system with no required server.
+
+Towards the end of 2026 Photosphere might me moving to Zig for all platforms with some native code per platform (e.g. Swift, Kotlan). The user-interface remains web based and implemented in TypeScript.
