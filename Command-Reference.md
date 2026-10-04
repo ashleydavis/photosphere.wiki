@@ -256,7 +256,11 @@ psi dbs send --path /data/photos
 
 If neither `--name` nor `--path` is given, an interactive prompt lists all configured databases to choose from. You can review and edit the database fields and choose which linked secrets to include before sending. A security warning is displayed before proceeding.
 
-The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+The command searches for a receiver on the LAN (60-second timeout by default, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+
+| Option | Description |
+|--------|-------------|
+| `--timeout <seconds>` | How long to wait for the receiver, as a whole number of seconds of at least 1 (default 60). When it runs out the command prints `No device found within <seconds> seconds.` and finishes. |
 
 See [[Sharing-Credentials]] for details on the security architecture.
 
@@ -267,7 +271,11 @@ Receive a database configuration from another device over the LAN.
 psi dbs receive
 ```
 
-Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout, Ctrl+C to cancel). When a sender delivers the payload, you can review and edit the name, description, path, and choose which secrets to import before saving.
+Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout by default, Ctrl+C to cancel). When a sender delivers the payload, you can review and edit the name, description, path, and choose which secrets to import before saving.
+
+| Option | Description |
+|--------|-------------|
+| `--timeout <seconds>` | How long to wait for the sender, as a whole number of seconds of at least 1 (default 60). When it runs out the command prints `No device connected within <seconds> seconds.` and finishes. |
 
 If an incoming secret name already exists in your vault, you will be prompted to resolve the conflict: reuse the existing secret, replace it with the incoming one, or save the incoming one under a new name. In non-interactive mode (`--yes`), conflicts are resolved by reusing the existing secret.
 
@@ -1020,7 +1028,11 @@ psi secrets send --name abc12345
 
 If `--name` is omitted, an interactive prompt lists all vault secrets to choose from. A security warning is displayed before proceeding.
 
-The command searches for a receiver on the LAN (60-second timeout, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+The command searches for a receiver on the LAN (60-second timeout by default, Ctrl+C to cancel). When a receiver is found, you enter the 4-digit pairing code shown on the receiver's screen.
+
+| Option | Description |
+|--------|-------------|
+| `--timeout <seconds>` | How long to wait for the receiver, as a whole number of seconds of at least 1 (default 60). When it runs out the command prints `No receiver found within <seconds> seconds.` and finishes. |
 
 See [[Sharing-Credentials]] for details on the security architecture.
 
@@ -1031,7 +1043,11 @@ Receive a secret from another device over the LAN.
 psi secrets receive
 ```
 
-Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout, Ctrl+C to cancel). When a sender delivers the payload, you can review the secret type and edit the name before saving.
+Starts a receiver, generates and displays a 4-digit pairing code, and waits for a sender (60-second timeout by default, Ctrl+C to cancel). When a sender delivers the payload, you can review the secret type and edit the name before saving.
+
+| Option | Description |
+|--------|-------------|
+| `--timeout <seconds>` | How long to wait for the sender, as a whole number of seconds of at least 1 (default 60). When it runs out the command prints `No sender connected within <seconds> seconds.` and finishes. |
 
 See [[Sharing-Credentials]] for details on the security architecture.
 

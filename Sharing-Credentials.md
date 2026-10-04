@@ -164,7 +164,7 @@ Starts a receiver and waits for a sender. Enter the 4-digit pairing code shown o
 # Tips
 
 - Only run one receiver at a time on a device. If two receivers are running, the sender connects to whichever it discovers first and verifies it knows the correct pairing code, but it's simpler to avoid the ambiguity.
-- The share times out after 60 seconds if no connection is made. You can cancel at any time with Ctrl+C (CLI) or the Cancel button (desktop).
+- The share times out after 60 seconds if no connection is made. In the CLI, `--timeout <seconds>` on `psi dbs send`, `psi dbs receive`, `psi secrets send` and `psi secrets receive` changes how long to wait. You can cancel at any time with Ctrl+C (CLI) or the Cancel button (desktop).
 - Imported secrets are automatically linked to the imported database entry.
 - The sender and receiver must be on the same local network (same subnet for UDP broadcast to work).
 

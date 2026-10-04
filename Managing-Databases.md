@@ -121,7 +121,7 @@ If the name is not found, the CLI displays fuzzy-matched suggestions, e.g. `Did 
 You can share a database configuration (including linked secrets) to another device over the LAN. This is useful for setting up a new device with the same databases and credentials without manually copying secrets.
 
 - **Desktop:** Click **Share** on a database entry to send it, or **Receive Database** to receive one from another device.
-- **CLI:** Use `psi dbs send` and `psi dbs receive`.
+- **CLI:** Use `psi dbs send` and `psi dbs receive`. Both wait 60 seconds for the other device; `--timeout <seconds>` waits for a different number of seconds.
 
 See [[Sharing-Credentials]] for full details on how LAN sharing works and its security architecture.
 
