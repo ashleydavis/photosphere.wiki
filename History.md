@@ -70,6 +70,9 @@ At the end of 2025 Photosphere was a working CLI tool with encrypted local-first
 - **August**
   - Commenced implemementation of the mobile versions (Android and iOS) of Photosphere.
     - This went well except to get the existing TypeScript background tasks working on mobile I had to introduce two separate JavaScript virtual machines to cover each of Android and iOS because I couldn't just run background JavaScript tasks in the WebUI, I actually had to run background tasks on the device where JavaScript wasn't supported, hence the introduction of 3rd party JS VMs. It seemed very risky to introduce new 3rd party components here except for the fact that AI was doing the work. I pushed this very far and got it 95% working, but along the way I decide it might be better to aim for a common native implementation for background tasks on all platforms and thus remove the risk and performance issues in running 3rd party JS VMs on mobile devices.
+    - Epiphany: Could every platform just depend on the CLI tool? Can the CLI tool be implemented natively on Zig?
+      - No, the mobile apps can't depened on some kind of packaged CLI tool. Would have been good if this worked though because the CLI tool is much easier to test than desktop or mobile apps.
+    - Revised epiphany: All platforms could depend on a shared Zig library! This makes it much easier to test the core code once and have it work on all platforms, even ones like mobile where it's a bit harder to test.
 - **September**
   - I am now considering native implementation on all platforms in Zig:
     - All major Photosphere tasks will be ported to Zig
