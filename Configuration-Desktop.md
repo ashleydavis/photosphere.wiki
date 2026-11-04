@@ -21,7 +21,7 @@ The `desktop` section is written by the desktop app alone. The CLI leaves it unt
 
 Switching automatic import on or off, or changing which folders it watches, takes effect without restarting the app: the main process reads the same file the interface has just written and starts or stops the task.
 
-Switching automatic import on also creates a private photo database under the application data directory, lists it as "My Photos", and marks it as the one automatic import writes to.
+Switching automatic import on also creates a private photo database at `dbs/photosphere-default` in the application data directory, lists it as "My Photos", and marks it as the one automatic import writes to.
 
 # How automatic import runs
 
@@ -36,7 +36,7 @@ To free up space, the automatic import settings card has a button that finds pho
 
 # The database list
 
-The databases you have opened, and the one reopened on launch, are in `databases.toml` beside the settings file. That is a separate file and is not part of your settings. See [[Configuration-Databases]].
+The databases you have added are in `databases.toml` beside the settings file. The recently opened databases and the one reopened on launch are in `state.yaml`, also beside it. See [[Configuration-Databases]].
 
 # Related Configuration
 

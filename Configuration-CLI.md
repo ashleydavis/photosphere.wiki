@@ -38,6 +38,8 @@ The CLI supports multiple storage backends:
 | Filesystem (implicit) | `path/to/directory` | `./my-photos` |
 | S3-compatible | `s3:bucket-name/path` | `s3:my-bucket/photos` |
 
+A simple name, a single folder name such as `my-photos`, opens `my-photos` in the working directory when a database is there, otherwise `dbs/my-photos` in the desktop app's data directory when a database is there. A new database given by a simple name is created in the working directory.
+
 # Encryption Keys
 
 Encryption keys protect Photosphere databases. Pass them via the `--key`, `--dest-key`, or `--source-key` options, or set `PSI_ENCRYPTION_KEY` to avoid repeating `-k` on every command.

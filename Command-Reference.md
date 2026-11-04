@@ -3,7 +3,7 @@ The Photosphere CLI (`psi`) is a command-line tool for managing your media file 
 # Global Options
 These options are available for most commands:
 
-- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.toml` (defaults to current directory). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.toml`. If the name is not found, fuzzy-matched suggestions are displayed (e.g. `Did you mean: my-photo?`).
+- `--db <name-or-path>` - The directory that contains the media file database, or a database name from `databases.toml` (defaults to the current directory when it holds a database, otherwise the CLI shows a picker). When a name is given, the path and linked secrets (S3, encryption, geocoding) are resolved automatically from `~/.config/photosphere/databases.toml`. If the name is not found, fuzzy-matched suggestions are displayed (e.g. `Did you mean: my-photo?`). A simple name such as `my-photos` that matches no entry opens `my-photos` in the current directory when a database is there, otherwise `dbs/my-photos` in the desktop app's data directory when a database is there, otherwise `my-photos` in the current directory, which is where `psi init` creates it. Any other relative path is opened against the current directory.
 - `-k, --key <keyfile-or-secret>` - Encryption key(s); comma-separated list (first key is the default/write key). Each entry is either a file path to a PEM key file or a vault secret name. Same for `--dest-key` and `--source-key` where used. The `PSI_ENCRYPTION_KEY` environment variable provides the same capability as `-k` for scripted use. If a vault secret name is not found in interactive mode, you will be prompted to add the key by pasting PEM text or importing from a file; in non-interactive mode (`--yes`) the command exits with an error instead.
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults). Prompts are skipped and nothing takes hold of the terminal: progress spinners still print their frames, but they no longer switch the terminal into raw mode to watch for keystrokes. Pass it whenever `psi` runs with nobody at the keyboard, such as a script, a cron job, CI, or a background job. A command that takes hold of the terminal from a background process group is stopped by the operating system and never resumes, which looks like `psi` hanging with no output.
@@ -33,7 +33,7 @@ psi add --watch [folders...] [options]
 - `<files...>` - Media files or directories to add to the database (required). With `--watch`, the folders to keep importing from: leave them out and this operating system's own photo folders are used.
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--watch` - Keep importing what turns up in the named folders, rather than importing them once and stopping. Runs until you press Ctrl-C.
 - `--cleanup` - Delete the source files the database is confirmed to hold, once the import has finished. Only files the database really has are deleted; anything it did not take in is left alone.
@@ -91,7 +91,7 @@ psi check <files...> [options]  # or psi chk <files...> [options]
 - `<files...>` - Media files or directories to check against the database (required)
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--tools` - Enables output from media processing tools (ImageMagick, ffmpeg, etc.)
 - `--workers <number>` - Number of parallel workers
@@ -149,7 +149,7 @@ psi database-id [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -303,7 +303,7 @@ psi decrypt [options]
 ```
 
 **Options:**
-- `--db <path>` - Database directory to decrypt (defaults to current directory)
+- `--db <path>` - Database directory to decrypt (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Key path(s) for reading the encrypted database; comma-separated list
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (required for scripted use)
@@ -329,7 +329,7 @@ psi encrypt [options]
 ```
 
 **Options:**
-- `--db <path>` - Database directory to encrypt or re-encrypt (defaults to current directory)
+- `--db <path>` - Database directory to encrypt or re-encrypt (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Key path(s); comma-separated; first key is the default write key and legacy-read key, all keys are available for reading current-format files
 - `-g, --generate-key` - Generate key(s) if they don't exist
 - `-v, --verbose` - Enables verbose logging
@@ -384,7 +384,7 @@ psi export <asset-id> <output-path> [options]  # or psi exp <asset-id> <output-p
 - `<output-path>` - The path where the asset should be exported (required)
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-t, --type <type>` - Type of asset to export: `original`, `display`, or `thumb` (default: `original`)
 - `-v, --verbose` - Enables verbose logging
@@ -533,7 +533,7 @@ psi list [options]  # or psi ls [options]  or psi l [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--page-size <size>` - Number of files to display per page (default: 20)
 - `-v, --verbose` - Enables verbose logging
@@ -578,7 +578,7 @@ psi origin [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -606,7 +606,7 @@ psi remove <asset-id> [options]  # or psi rm <asset-id> [options]
 - `<asset-id>` - The unique ID of the asset to remove (required)
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -664,7 +664,7 @@ psi repair [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database to repair (defaults to current directory)
+- `--db <path>` - The directory containing the media file database to repair (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `--source <path>` - The source database directory to repair from (required)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--sk, --source-key <keyfile>` - Path to source encryption key file
@@ -722,7 +722,7 @@ psi replicate [options]  # or psi rep [options]
 ```
 
 **Options:**
-- `--db <path>` - Source database directory (defaults to current directory)
+- `--db <path>` - Source database directory (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `--dest <path>` - Destination directory for replicated database (required)
 - `--partial` - Create a partial replica (see below)
 - `--full` - Force full replication (opposite of `--partial`)
@@ -773,7 +773,7 @@ psi root-hash [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -801,7 +801,7 @@ psi set-origin <path> [options]
 - `<path>` - Path or URI of the origin database (required)
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -823,7 +823,7 @@ psi summary [options]  # or psi sum [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
@@ -847,7 +847,7 @@ psi sync --watch [options]
 ```
 
 **Options:**
-- `--db <path>` - Source database directory (defaults to current directory)
+- `--db <path>` - Source database directory (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `--dest <path>` - Destination database directory (defaults to the origin set via `psi set-origin`)
 - `-k, --key <keyfile>` - Path to source encryption key file
 - `--dk, --dest-key <keyfile>` - Path to destination encryption key file
@@ -913,7 +913,7 @@ psi upgrade [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (skip confirmation prompt)
@@ -1067,7 +1067,7 @@ psi verify [options]  # or psi ver [options]
 ```
 
 **Options:**
-- `--db <path>` - The directory containing the media file database (defaults to current directory)
+- `--db <path>` - The directory containing the media file database (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
 - `--full` - Force full verification (bypass cached hash optimization)
 - `-p, --path <path>` - Verify only files matching this path
 - `--workers <number>` - Number of parallel workers

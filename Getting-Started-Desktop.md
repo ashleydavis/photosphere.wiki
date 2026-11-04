@@ -105,13 +105,13 @@ flowchart TD
 You can store your database on S3-compatible cloud storage. See [[Configuration-Cloud-Storage]] for setup and configuration.
 
 # Configuration
-
+The desktop app stores your settings in `~/.config/photosphere/config.yaml`, including:
 The desktop app stores your settings in `~/.config/photosphere/config.yaml`, including:
 
-- UI theme (light, dark, or system)
+- The FPS indicator toggle
 - Recent gallery searches, last download folder, and the FPS indicator toggle
 - Automatic import and automatic syncing settings
-
-The list of databases, and the one reopened on launch, are stored separately in the database registry (`databases.toml`), not in the settings file.
+The list of databases is stored separately in `databases.toml`. Recent gallery searches, the last download folder, the recently opened databases and the one reopened on launch are stored in `state.yaml`.
+The list of databases is stored separately in the database registry (`databases.toml`). The recently opened databases and the one reopened on launch are stored in `state.yaml`.
 
 See [[Configuration-File]] for the full list of configuration keys, and [[Configuration-Desktop]] for what the desktop app does with them.

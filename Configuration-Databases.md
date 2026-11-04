@@ -9,21 +9,18 @@ Every platform uses the same format. Only the location differs.
 | Platform | Location |
 | --- | --- |
 | Desktop app and CLI | `~/.config/photosphere/databases.toml` (override the directory with `PHOTOSPHERE_CONFIG_DIR`) |
-| Android | `/data/data/au.com.codecapers.photosphere/files/databases.toml`, the app's private files directory |
-| iOS | `databases.toml` in the app's `Documents` directory, inside the app sandbox |
+| Android | `/data/data/au.com.codecapers.photosphere.ziggy/files/databases.toml`, the app's private files directory |
+| iOS | `.config/photosphere/databases.toml` under the app's home directory, inside the app sandbox |
 
 On desktop the desktop app and the CLI share one file, so a database you add in one is there in the other.
 
-On mobile the file sits at the root of the same storage directory your databases live in, so an entry's `path` is a plain name like `holiday` rather than a full path.
+An entry's `path` can be a simple name, a single folder name such as `holiday`. The desktop and mobile app open it at `dbs/holiday` in the app's data directory. [[Managing-Databases]] says how the CLI opens one.
 
 A missing file means no databases are registered, which is how a fresh install starts.
 
 # Example
 
 ```toml
-recent_database_names = ["Holiday photos", "my-photos"]
-last_database = "/home/alice/photos/main"
-
 [[databases]]
 name = "my-photos"
 description = "Everything since 2010"
@@ -32,19 +29,16 @@ path = "/home/alice/photos/main"
 [[databases]]
 name = "Holiday photos"
 description = ""
-path = "s3:my-bucket:/holiday"
-origin = "s3:my-bucket:/holiday"
+path = "s3:my-bucket/holiday"
+origin = "s3:my-bucket/holiday"
 s3_key = "default:s3"
 encryption_key = "holiday-key"
 geocoding_key = "google-geocoding"
 ```
 
-# Settings
+# Recent Databases
 
-| Setting | Type | Required | Description |
-| --- | --- | --- | --- |
-| `recent_database_names` | `string[]` | yes | Names of recently opened databases, most recent first, capped at 5. A name that no longer matches an entry is ignored, and dropped the next time the file is written. |
-| `last_database` | `string` | no | The database to reopen the next time the app starts. Absent when no database is open, so the app starts on the welcome screen. |
+The recently opened databases and the one reopened the next time the app starts are kept in `state.yaml`, beside this file.
 
 # Database Entries
 
@@ -54,7 +48,7 @@ One `[[databases]]` block per database.
 | --- | --- | --- | --- |
 | `name` | `string` | yes | The name you refer to the database by, and what the app shows in its lists. Compared without regard to case, so two entries cannot differ only by capitalisation. |
 | `description` | `string` | yes | Free text shown beside the name. Empty when there is none. |
-| `path` | `string` | yes | Where the database lives. A full path or an `s3:bucket:/path` URL on desktop, or a plain name on mobile. |
+| `path` | `string` | yes | Where the database lives: a full path, an `s3:bucket/path` path, a simple name such as `holiday` (opened at `dbs/holiday` in the app's data directory) or another relative path (opened against the working directory). |
 | `origin` | `string` | no | The database this one replicates from. |
 | `s3_key` | `string` | no | Name of the stored secret holding the S3 credentials for this database. |
 | `encryption_key` | `string` | no | Name of the stored secret holding the encryption key pair. |

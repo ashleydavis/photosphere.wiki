@@ -112,7 +112,7 @@ psi add --db my-photos ~/new-pics
 psi verify --db my-photos
 ```
 
-If the entry has linked secrets, they are resolved automatically, no need for `--key` or S3 configuration flags. Credentials are fetched lazily: S3 credentials are only loaded when an S3 path is actually accessed, encryption keys only when an encrypted database is opened, and geocoding keys only when geocoding is needed. If the `--db` value doesn't match any entry in `databases.toml`, it is treated as a raw path and existing manual config flows apply.
+If the entry has linked secrets, they are resolved automatically, no need for `--key` or S3 configuration flags. Credentials are fetched lazily: S3 credentials are only loaded when an S3 path is actually accessed, encryption keys only when an encrypted database is opened, and geocoding keys only when geocoding is needed. If the `--db` value doesn't match any entry in `databases.toml`, it is treated as a raw path and existing manual config flows apply. A simple name such as `my-photos` opens `my-photos` in the working directory when a database is there, otherwise `dbs/my-photos` in the desktop app's data directory when a database is there. Otherwise it is `my-photos` in the working directory, which is where `psi init` creates a new database.
 
 If the name is not found, the CLI displays fuzzy-matched suggestions, e.g. `Did you mean: my-photo, my-photos-old?`, to help correct typos.
 
@@ -132,12 +132,14 @@ The database list is stored in `databases.toml`. Every platform uses the same fi
 | Platform | Location |
 | --- | --- |
 | Desktop app and CLI | `~/.config/photosphere/databases.toml` (override the directory with `PHOTOSPHERE_CONFIG_DIR`) |
-| Android | `/data/data/au.com.codecapers.photosphere/files/databases.toml`, the app's private files directory |
-| iOS | `databases.toml` in the app's `Documents` directory, inside the app sandbox |
+| Android | `/data/data/au.com.codecapers.photosphere.ziggy/files/databases.toml`, the app's private files directory |
+| iOS | `.config/photosphere/databases.toml` under the app's home directory, inside the app sandbox |
 
 On desktop the file is shared between the desktop app and the CLI, so changes made in one are visible in the other.
 
-On mobile it sits at the root of the same storage directory the databases themselves live in, so a mobile entry's `path` is a plain name like `holiday` rather than a full path.
+An entry's `path` can be a simple name, a single folder name such as `holiday`. The desktop and mobile app open it at `dbs/holiday` in the app's data directory.
+
+The recently opened databases and the one reopened on launch are kept in `state.yaml`, beside `databases.toml`.
 
 No secret values appear in this file. It holds the *names* of secrets, which are resolved from the OS keychain on desktop and the device keychain on mobile. See [[Managing-Secrets]].
 

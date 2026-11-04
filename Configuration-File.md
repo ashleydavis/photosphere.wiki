@@ -1,6 +1,6 @@
 # The Configuration File
 
-Photosphere keeps its settings in one file, `config.yaml`. Every setting the app remembers between runs lives in it: the theme, the automatic import sources, the syncing toggles, the folders the pickers reopen, and the news items already shown.
+Photosphere keeps its settings in `config.yaml`: the theme, the automatic import sources and the syncing toggles. What the app remembers between runs, such as the folders the pickers reopen, the news items already shown and the recent databases, is in `state.yaml` in the same directory.
 
 The desktop app and the CLI share the one file on a machine, so a setting changed in one is seen by the other. This page describes the file itself. [[Configuration-Desktop]] and [[Configuration-CLI]] cover what each of them does with it.
 
@@ -14,11 +14,11 @@ The list of databases is a separate file. See [[Configuration-Databases]].
 | macOS | `~/.config/photosphere/config.yaml` |
 | Windows | `%USERPROFILE%\.config\photosphere\config.yaml` |
 | Android | `config.yaml` at the root of the app's storage sandbox |
-| iOS | `config.yaml` at the root of the app's storage sandbox |
+| iOS | `.config/photosphere/config.yaml` under the app's home directory, inside its storage sandbox |
 
-`PHOTOSPHERE_CONFIG_DIR` moves the whole config directory, `config.yaml` and `databases.toml` together. That is the supported way to run two installations side by side. See [[Environment-Variables]].
+`PHOTOSPHERE_CONFIG_DIR` moves the whole config directory, `config.yaml`, `state.yaml` and `databases.toml` together. That is the supported way to run two installations side by side. See [[Environment-Variables]].
 
-A phone has no `~/.config`, so the mobile apps put the file in their own storage sandbox. That sandbox goes when the app is uninstalled, which is why an uninstall forgets everything.
+The mobile apps keep the file in their own storage sandbox. That sandbox goes when the app is uninstalled, which is why an uninstall forgets everything.
 
 # What it looks like
 
