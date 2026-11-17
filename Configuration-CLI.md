@@ -2,7 +2,7 @@ This guide covers all configuration options available for the Photosphere CLI to
 
 # The Settings File
 
-The CLI shares `~/.config/photosphere/config.yaml` with the desktop app. [[Configuration-File]] documents the file: where it lives, every section and key, the defaults, and how to edit it by hand.
+The CLI shares `~/.config/photosphere/config.toml` with the desktop app. [[Configuration-File]] documents the file: where it lives, every section and key, the defaults and the defaults.
 
 The settings in the rest of the file belong to the apps: the CLI takes its instructions from the command line.
 
@@ -66,6 +66,6 @@ See [[Encryption]] for full details on how encryption works and how to use `psi 
 
 # Related Configuration
 
-- [[Configuration-File]] - The settings file (`~/.config/photosphere/config.yaml`), shared by the CLI and the desktop app.
+- [[Configuration-File]] - The settings file (`~/.config/photosphere/config.toml`), shared by the CLI and the desktop app.
 - [[Configuration-Desktop]] - What the desktop app does with those settings.
 - [[Configuration-Digital-Ocean-Spaces]] - Digital Ocean Spaces setup for S3-compatible storage

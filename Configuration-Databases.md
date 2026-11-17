@@ -38,7 +38,7 @@ geocoding_key = "google-geocoding"
 
 # Recent Databases
 
-The recently opened databases and the one reopened the next time the app starts are kept in `state.yaml`, beside this file.
+The recently opened databases and the one reopened the next time the app starts are kept in `state.json`, beside this file.
 
 # Database Entries
 

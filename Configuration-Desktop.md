@@ -1,6 +1,6 @@
 # Desktop Configuration
 
-The desktop app (and the dev server used during development) stores your settings in `~/.config/photosphere/config.yaml`, the same file the CLI uses. [[Configuration-File]] documents the file: where it lives on each platform, every section and key, the defaults, and how to edit it by hand.
+The desktop app (and the dev server used during development) stores your settings in `~/.config/photosphere/config.toml`, the same file the CLI uses. [[Configuration-File]] documents the file: where it lives on each platform, every section and key, the defaults and the defaults.
 
 This page covers what the desktop app in particular does with it.
 
@@ -36,7 +36,7 @@ To free up space, the automatic import settings card has a button that finds pho
 
 # The database list
 
-The databases you have added are in `databases.toml` beside the settings file. The recently opened databases and the one reopened on launch are in `state.yaml`, also beside it. See [[Configuration-Databases]].
+The databases you have added are in `databases.toml` beside the settings file. The recently opened databases and the one reopened on launch are in `state.json` in the state directory. See [[Configuration-Databases]].
 
 # Related Configuration
 

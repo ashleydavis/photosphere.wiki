@@ -139,7 +139,7 @@ On desktop the file is shared between the desktop app and the CLI, so changes ma
 
 An entry's `path` can be a simple name, a single folder name such as `holiday`. The desktop and mobile app open it at `dbs/holiday` in the app's data directory.
 
-The recently opened databases and the one reopened on launch are kept in `state.yaml`, beside `databases.toml`.
+The recently opened databases and the one reopened on launch are kept in `state.json`, beside `databases.toml`.
 
 No secret values appear in this file. It holds the *names* of secrets, which are resolved from the OS keychain on desktop and the device keychain on mobile. See [[Managing-Secrets]].
 

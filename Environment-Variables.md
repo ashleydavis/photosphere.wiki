@@ -20,6 +20,7 @@ S3 credentials are never stored in a config file. When a database has no linked 
 | `PHOTOSPHERE_VAULT_TYPE` | Selects the vault backend: `keychain` (OS keychain) or `plaintext` (JSON files on disk) | `keychain` |
 | `PHOTOSPHERE_VAULT_DIR` | Overrides the vault directory path (only used with the `plaintext` backend) | `~/.config/photosphere/vault/` |
 | `PHOTOSPHERE_CONFIG_DIR` | Overrides the Photosphere config directory | `~/.config/photosphere/` |
+| `PHOTOSPHERE_STATE_DIR` | Overrides the directory the app keeps its remembered state in | `~/.local/state/photosphere/` |
 | `PHOTOSPHERE_DATA_DIR` | Replaces the app's data directory for databases: a simple database name such as `my-photos` goes to `dbs/my-photos` inside it | The app's own data directory |
 | `PHOTOSPHERE_LOG_DIR` | Overrides the directory where the app writes its log files | `logs` in the app's data directory |
 | `PHOTOSPHERE_TMP_DIR` | Overrides where Photosphere puts its temporary files (the CLI's log directory among them). Photosphere writes into a `tmp` subdirectory of the path you give, so anything else already there is left alone. Point it at a larger disk when the system temp directory is small, or at a directory of your own so several Photosphere processes on one machine do not share scratch space. | System temp directory |
@@ -34,7 +35,7 @@ export PHOTOSPHERE_VAULT_DIR=/path/to/vault
 
 # Related Configuration
 
-- [[Configuration-File]]: the settings file `PHOTOSPHERE_CONFIG_DIR` moves
+- [[Configuration-File]]: the settings file `PHOTOSPHERE_CONFIG_DIR` moves and the state file `PHOTOSPHERE_STATE_DIR` moves
 - [[Configuration-CLI]]: CLI tool configuration
 - [[Managing-Secrets]]: how secrets are stored and managed
 - [[Configuration-Digital-Ocean-Spaces]]: setting up DigitalOcean Spaces as S3-compatible storage
