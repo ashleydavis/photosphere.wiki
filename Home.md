@@ -26,6 +26,7 @@ Early development of Photosphere was covered in the book [The Feedback-Driven De
 - **Releases**: [Latest Photosphere releases](https://github.com/ashleydavis/photosphere/releases)
 - **Getting Started (Desktop)**: [[Getting-Started-Desktop]]
 - **Getting Started (CLI)**: [[Getting-Started-CLI]]
+- **Importing Google Takeout**: [[Importing-Google-Takeout]]
 - **Installation (CLI)**: [[Installation-CLI]]
 - **Installation (Desktop)**: [[Installation-Desktop]]
 - **Required Tools**: [[Required-Tools]]
