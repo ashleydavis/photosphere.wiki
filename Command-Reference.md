@@ -665,24 +665,31 @@ psi repair [options]
 
 **Options:**
 - `--db <path>` - The directory containing the media file database to repair (defaults to the current directory when it holds a database, otherwise the CLI shows a picker)
-- `--source <path>` - The source database directory to repair from (required)
+- `--source <path>` - The source database directory to repair from (required unless the database has an origin configured)
 - `-k, --key <keyfile>` - Path to the private key file for encryption
 - `--sk, --source-key <keyfile>` - Path to source encryption key file
 - `--full` - Force full verification (bypass cached hash optimization)
+- `--commit` - Make the repair changes (required unless `--dry-run` is used)
+- `--dry-run` - Show what repair would change without making any changes (required unless `--commit` is used)
 - `-v, --verbose` - Enables verbose logging
 - `-y, --yes` - Non-interactive mode (use command line arguments and defaults)
 
 **Examples:**
 ```bash
 # Repair corrupted files from a backup database
-psi repair --db ~/photos --source ~/backup/photos
+psi repair --db ~/photos --source ~/backup/photos --commit
+
+# Show what repair would change without making changes
+psi repair --db ~/photos --source ~/backup/photos --dry-run
 
 # Force full repair verification of all files
-psi repair --db ~/photos --source ~/backup/photos --full
+psi repair --db ~/photos --source ~/backup/photos --full --commit
 
+# Repair using the database's configured origin
+psi repair --db ~/photos --key target.key --commit
 
 # Repair with encryption keys
-psi repair --db ~/photos --source ~/backup/photos --key target.key --source-key backup.key
+psi repair --db ~/photos --source ~/backup/photos --key target.key --source-key backup.key --commit
 ```
 
 **Repair Process:**
@@ -692,6 +699,10 @@ The repair command will:
 3. **Identify corrupted files** (using hash comparison) and replace them
 4. **Verify repairs** by computing hashes of restored files
 5. **Update metadata** to reflect repaired state
+
+Every `--commit` repair reads the database's own storage listing, updates each matching tree leaf's size and modified time, recalculates the tree's total sizes and saves the merkle tree. Content hashes are not changed. `--dry-run` runs the same checks and reports what would change without writing any files, records or tree changes.
+
+`psi repair` requires exactly one of `--commit` or `--dry-run`. With neither flag, it prints usage and tells the user to use `--dry-run` or `--commit`. With both flags, it prints usage and says both cannot be used at once.
 
 **Output Information:**
 - **Files processed** - Total number of files checked
@@ -1059,7 +1070,7 @@ See [[Sharing-Credentials]] for details on the security architecture.
 ---
 
 ## `verify` (alias: `ver`) - Database Verification
-**Purpose:** Verify the integrity of the Photosphere media file database by checking file hashes against cached values.
+**Purpose:** Verify the integrity of the Photosphere media file database by checking stored file size and modified time against the merkle tree and re-hashing files whose details differ.
 
 **Usage:**
 ```bash

@@ -346,9 +346,9 @@ flowchart LR
 
 ## Integrity and Repair
 
-`psi verify` checks every file against its record in the Merkle tree. It checks file size and last-modified timestamp, if both match the recorded values, the file is considered unmodified without re-hashing. If either has changed, the content is re-hashed and the new hash is checked against the recoreded hash. The `--full` option forces content re-hashing of every file regardless of size or timestamp. Verify identities files that changed or become corrupted.
+`psi verify` checks every file against its record in the Merkle tree. The recorded size and last-modified time are those of the stored file in this database's storage. If both match the storage listing, the file is considered unmodified without re-hashing. If either has changed, the content is re-hashed and the new hash is checked against the recorded content hash. The `--full` option forces content re-hashing of every file regardless of size or timestamp. Verify identifies files that changed or became corrupted. Every `psi repair --commit` updates the recorded size and modified time from the database's own storage, without changing file contents or content hashes. `psi repair --dry-run` runs the same checks and reports what would change without writing.
 
-`psi repair` restores missing or corrupted files in a database. It detects missing or corrupt files (in the same way as `psi verify`). Missing files and corrupted files in the database are restored from the "source" database.
+`psi repair --commit` restores missing or corrupted files in a database. It detects missing or corrupt files (in the same way as `psi verify`). Missing files and corrupted files in the database are restored from the "source" database. `psi repair --dry-run` runs the same checks and reports what would change without writing. `psi repair` requires one of those two flags; neither or both prints usage.
 
 ```mermaid
 flowchart LR

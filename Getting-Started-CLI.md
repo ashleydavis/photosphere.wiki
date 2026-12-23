@@ -99,10 +99,13 @@ If files become corrupted or missing, you can repair them from a backup database
 
 ```bash
 # Repair corrupted files from a backup
-psi repair --source ~/backup/my-photos
+psi repair --source ~/backup/my-photos --commit
+
+# Show what repair would change without making changes
+psi repair --source ~/backup/my-photos --dry-run
 
 # Force full verification and repair
-psi repair --source ~/backup/my-photos --full
+psi repair --source ~/backup/my-photos --full --commit
 
 ```
 
@@ -111,6 +114,9 @@ The repair command will:
 - Restore any missing files from the backup
 - Replace corrupted files with clean versions from the backup
 - Verify file integrity after repair
+- Refresh merkle tree metadata from the database storage listing
+
+Use `--commit` to make the repair happen or `--dry-run` to see what would change without writing.
 
 **Important**: Always create regular backups with `psi replicate` so you have a clean source to repair from.
 

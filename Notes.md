@@ -71,6 +71,7 @@ Using `replicate` or `sync` between two existing databases requires that they ha
 ### Merkle trees
 
 - Photosphere uses one merkle tree for protected files (`.db/files.dat`) and multiple merkle trees for the BSON database (under the `.db/bson/` directory).
+- A leaf of the files merkle tree records the content hash of the unencrypted content and the actual size and last modified time of the stored file in the database that owns the tree. Compare and sync use the content hash; verify checks the stored size and modified time against the storage listing. Sync and replication record the target storage's stored size and modified time in the target tree, and `psi repair --commit` refreshes an existing tree from its own storage on every repair. `psi repair --dry-run` reports what would change without writing.
 - A merkle tree allows two databases to be quickly compared for differences (no matter how many files) and is good for:
     - Detecting corrupted or missing files.
     - Knowing which files need to be sync'd.
